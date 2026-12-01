@@ -12,7 +12,7 @@ $title     = 'サービス';
 $post_id   = get_queried_object_id();
 $site_name = get_bloginfo('name');
 
-$service_title       = $post_id ? get_the_title($post_id) : '複合機';
+$service_title       = $post_id ? get_the_title($post_id) : 'UTM';
 $service_url         = $post_id ? get_permalink($post_id) : home_url('/');
 $service_archive_url = get_post_type_archive_link('service') ?: home_url('/service/');
 $service_image_url   = $post_id && has_post_thumbnail($post_id)
@@ -21,12 +21,12 @@ $service_image_url   = $post_id && has_post_thumbnail($post_id)
 $post_slug = $post_id ? get_post_field('post_name', $post_id) : 'service';
 
 $default_seo_title = sprintf(
-  '複合機のリース・購入・入れ替え | 愛知・岐阜・三重・静岡 | %s',
+  'UTMの導入・購入・入れ替え | 愛知・岐阜・三重・静岡 | %s',
   $site_name
 );
 
 $default_description = sprintf(
-  '愛知・岐阜・三重・静岡で法人向け複合機の新規導入・入れ替え・リース・購入なら%s。月間印刷枚数やA3利用、カウンター料金、保守内容を確認し、自社に合う機種と契約をご提案します。現地調査・見積もりは無料です。',
+  '愛知・岐阜・三重・静岡で法人向けUTM（統合脅威管理）の新規導入・入れ替え・リース・購入なら%s。ネットワーク環境や利用端末数、セキュリティ対策の状況、保守内容を確認し、自社に合った機器と契約をご提案します。ウイルス感染や不正アクセス、情報漏えいなどのセキュリティリスク対策をサポートします。現地調査・見積もりは無料です。',
   $site_name
 );
 
@@ -42,7 +42,7 @@ if ('' === $service_description) {
 
 $GLOBALS['ts_meta_description_override'] = $service_description;
 
-$service_schema_name = '法人向け複合機の導入・入れ替え・リース・購入';
+$service_schema_name = '法人向けUTM（統合脅威管理）の導入・入れ替え・リース・購入';
 
 $faq_items = [
   [
@@ -126,7 +126,7 @@ get_header('service');
       '@type'      => 'FAQPage',
       '@id'        => $faq_id,
       'url'        => $service_url . '#hukugouki_qa',
-      'name'       => '複合機の導入・リース・購入に関するよくある質問',
+      'name'       => 'UTMの導入・購入・入れ替えに関するよくある質問',
       'inLanguage' => 'ja-JP',
       'mainEntity' => array_map(function ($faq_item) {
         return [
@@ -230,25 +230,25 @@ get_header('service');
     </script>
   <?php endif; ?>
 
-  <section class="camera_mv hukugouki_mv">
+  <section class="camera_mv hukugouki_mv utm_mv">
     <div class="camera_mv--contents container -lg">
       <div class="camera_mv--block">
         <span class="camera_mv--area">愛知・岐阜・三重・静岡対応</span>
-        <p class="camera_mv--lead">複合機の新規導入・コスト見直しを検討中の中小企業様</p>
+        <p class="camera_mv--lead">UTMの購入・導入を検討中の中小企業様</p>
         <h1 class="camera_mv--ttl">
-          <span class="camera_mv--txt"><span class="camera_mv--strong">複合機</span>の見直しで</span>
-          <span class="camera_mv--txt"><span class="camera_mv--strong">コスト</span>や<span class="camera_mv--strong">無駄</span>を削減！</span>
+          <span class="camera_mv--txt">企業の<span class="camera_mv--strong">ネットワーク</span>を守る</span>
+          <span class="camera_mv--txt">セキュリティ対策を<span class="camera_mv--strong">1台に</span></span>
         </h1>
-        <p class="camera_mv--supplement">複合機の購入・リース・入れ替え相談に対応<br>最適な導入プランをご提案します</p>
+        <p class="camera_mv--supplement">企業規模やネットワーク環境に合わせた<br>UTMの導入プランをご提案します</p>
         <ul>
-          <li>毎月の固定コストを<br><span>しっかり削減</span></li>
-          <li>無駄のない契約内容へ<br><span>最適化</span></li>
-          <li><span>日々の業務ロスを</span><br>大幅に改善</li>
-          <li>複合機のコストを<br><span>明確に見える化</span></li>
+          <li><span>不正アクセス</span><br>の防止</li>
+          <li><span>ウイルス感染</span><br>低減</li>
+          <li><span>情報漏洩</span><br>低減</li>
+          <li><span>セキュリティ管理</span><br>効率化</li>
         </ul>
       </div>
       <div class="camera_mv--image">
-        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_catch_hukugouki.png'); ?>" alt="複合機の見直しサービスのイメージ" width="667" height="490" loading="eager" fetchpriority="high" decoding="async">
+        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_catch_utm.png'); ?>" alt="UTMのイメージ" width="671" height="306" loading="eager" fetchpriority="high" decoding="async">
       </div>
     </div>
     <img class="camera_mv--bg hukugouki_mv--bg" src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_bg.jpg'); ?>" alt="" width="1920" height="750" loading="eager" fetchpriority="high" decoding="async">

@@ -2012,6 +2012,13 @@
   .hukugouki_mv--bg {
     height: 800px;
   }
+
+  @media (width <= 1300px) {
+    // .hukugouki_mv--bg
+    .hukugouki_mv--bg {
+      height: 1000px;
+    }
+  }
 }
 
 .hukugouki_lead {
@@ -2102,5 +2109,18 @@
     p {
       font-size: var(--fz18);
     }
+  }
+}
+
+
+
+// ---------------------------------------------
+//  UTMページ　専用
+// ---------------------------------------------
+
+.utm_mv {
+  // .hukugouki_mv--bg
+  .utm_mv--bg {
+    height: 800px;
   }
 }

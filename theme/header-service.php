@@ -40,10 +40,6 @@
       $ts_meta_desc = ts_get_custom_seo_description($ts_object_id);
     }
 
-    if ('' === trim((string) $ts_meta_desc) && array_key_exists($ts_post_slug, $custom_descriptions)) {
-      $ts_meta_desc = $custom_descriptions[$ts_post_slug];
-    }
-
     if ('' === trim((string) $ts_meta_desc) && function_exists('ts_get_fallback_meta_description')) {
       $ts_meta_desc = ts_get_fallback_meta_description();
     }

@@ -62,6 +62,8 @@ if ('' === $service_description) {
   $service_description = $default_description;
 }
 
+$GLOBALS['ts_meta_description_override'] = $service_description;
+
 // タイトルタグ生成
 $seo_title = sprintf(
   '%sの設置・工事 | %s',
