@@ -75,7 +75,17 @@ $faq_items = [
   ],
 ];
 
-$has_seo_plugin = ts_is_major_seo_plugin_active();
+$has_seo_plugin = function_exists('ts_is_major_seo_plugin_active')
+  ? ts_is_major_seo_plugin_active()
+  : (
+    defined('WPSEO_VERSION') ||
+    defined('RANK_MATH_VERSION') ||
+    defined('AIOSEO_VERSION') ||
+    defined('SEOPRESS_VERSION') ||
+    defined('SLIM_SEO_VERSION') ||
+    class_exists('The_SEO_Framework\\Load') ||
+    function_exists('rank_math')
+  );
 
 //タイトルタグの差し替え
 if (!$has_seo_plugin) {
@@ -100,6 +110,19 @@ get_header('service');
     $service_id    = $service_url . '#service';
     $faq_id        = $service_url . '#faq';
 
+    $service_provider = [
+      '@id' => $organization_id,
+    ];
+
+    // SEOプラグイン利用時は、テーマ側の LocalBusiness ノードが出ない場合でも provider を自己完結させる。
+    if ($has_seo_plugin) {
+      $service_provider = [
+        '@type' => 'Organization',
+        'name'  => $site_name,
+        'url'   => home_url('/'),
+      ];
+    }
+
     $service_schema = [
       '@type'       => 'Service',
       '@id'         => $service_id,
@@ -107,9 +130,7 @@ get_header('service');
       'serviceType' => $service_schema_name,
       'description' => $service_description,
       'url'         => $service_url,
-      'provider'    => [
-        '@id' => $organization_id,
-      ],
+      'provider'    => $service_provider,
       'areaServed'  => [
         ['@type' => 'AdministrativeArea', 'name' => '愛知県'],
         ['@type' => 'AdministrativeArea', 'name' => '岐阜県'],
