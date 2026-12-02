@@ -1,11 +1,12 @@
 <?php
 /*
 Template Name: UTM
-Template Post Type:service
+Template Post Type: service
 */
 
 /*
-タイトルタグ・メタディスクリプションなどは「header-service.php」を参照
+タイトル・description の既定値はここで定義し、管理画面のSEO設定を優先する。
+meta description の出力は header-service.php、OGP の出力は settings/ogp.php を参照。
 */
 
 $title     = 'サービス';
@@ -30,12 +31,7 @@ $default_description = sprintf(
   $site_name
 );
 
-$seo_title = function_exists('ts_get_custom_seo_title') ? ts_get_custom_seo_title($post_id) : '';
-if ('' === $seo_title) {
-  $seo_title = $default_seo_title;
-}
-
-$service_description = function_exists('ts_get_custom_seo_description') ? ts_get_custom_seo_description($post_id) : '';
+$service_description = ts_get_custom_seo_description($post_id);
 if ('' === $service_description) {
   $service_description = $default_description;
 }
@@ -83,29 +79,24 @@ $faq_items = [
   ],
 ];
 
-$has_seo_plugin = function_exists('ts_is_major_seo_plugin_active')
-  ? ts_is_major_seo_plugin_active()
-  : (
-    defined('WPSEO_VERSION') ||
-    defined('RANK_MATH_VERSION') ||
-    defined('AIOSEO_VERSION') ||
-    defined('SEOPRESS_VERSION') ||
-    defined('SLIM_SEO_VERSION') ||
-    class_exists('The_SEO_Framework\\Load') ||
-    function_exists('rank_math')
-  );
+$has_seo_plugin = ts_is_major_seo_plugin_active();
 
-//タイトルタグの差し替え
+// 既定タイトル。保存済みのSEOタイトルは settings/seo-meta.php の優先度99で適用される。
 if (!$has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($document_title) use ($seo_title) {
+  add_filter('pre_get_document_title', function ($document_title) use ($default_seo_title) {
     if (is_singular('service')) {
-      return $seo_title;
+      return $default_seo_title;
     }
     return $document_title;
   }, 20);
 }
 
 get_header('service');
+
+// テーマが出力した meta description と構造化データの説明をそろえる。
+if (!$has_seo_plugin) {
+  $service_description = $GLOBALS['ts_meta_description_override'] ?? $service_description;
+}
 ?>
 
 <main class="single_<?php echo esc_attr($post_slug); ?> single_detail_page">
@@ -154,7 +145,7 @@ get_header('service');
     $faq_schema = [
       '@type'      => 'FAQPage',
       '@id'        => $faq_id,
-      'url'        => $service_url . '#hukugouki_qa',
+      'url'        => $service_url . '#utm_qa',
       'name'       => 'UTMの導入・購入・入れ替えに関するよくある質問',
       'inLanguage' => 'ja-JP',
       'mainEntity' => array_map(function ($faq_item) {
@@ -172,14 +163,7 @@ get_header('service');
     $schema_graph = [$service_schema, $faq_schema];
 
     if (!$has_seo_plugin) {
-      $provider_schema = function_exists('ts_get_local_business_schema')
-        ? ts_get_local_business_schema()
-        : [
-          '@type' => 'LocalBusiness',
-          '@id'   => $organization_id,
-          'name'  => $site_name,
-          'url'   => home_url('/'),
-        ];
+      $provider_schema = ts_get_local_business_schema();
 
       $schema_graph = [
         $provider_schema,
@@ -272,7 +256,7 @@ get_header('service');
         <ul>
           <li><span>不正アクセス</span><br>の防止</li>
           <li><span>ウイルス感染</span><br>低減</li>
-          <li><span>情報漏洩</span><br>低減</li>
+          <li><span>情報漏えい</span><br>低減</li>
           <li><span>セキュリティ管理</span><br>効率化</li>
         </ul>
       </div>
@@ -283,7 +267,7 @@ get_header('service');
     <img class="camera_mv--bg" src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_bg.jpg'); ?>" alt="" width="1920" height="750" loading="eager" fetchpriority="high" decoding="async">
   </section>
 
-  <section class="camera_lead hukugouki_lead">
+  <section class="camera_lead hukugouki_lead" style="background: #00195b;">
     <div class="container -md">
       <h2>
         UTMの導入で<br>
@@ -291,7 +275,7 @@ get_header('service');
       </h2>
       <ul>
         <li><span>サイバー攻撃</span>や<span>ウイルス感染</span>から会社を守りたい</li>
-        <li><span>情報漏洩</span>や<span>社内の機密情報</span>の漏えいが心配</li>
+        <li><span>顧客情報</span>や<span>社内の機密情報</span>の漏えいが心配</li>
         <li>自社に適した<span>UTMのメーカーや機種が分からない</span></li>
         <li>UTMの<span>導入費用やランニングコストを抑えたい</span></li>
         <li>セキュリティに詳しい人材がいなくて、<span>導入後の運用が不安</span></li>
@@ -323,14 +307,14 @@ get_header('service');
         <ol>
           <li>
             <h3>最適なUTMを提案</h3>
-            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/reason_02.png'); ?>" alt="利用状況に合った複合機提案のイメージ" width="240" height="240" loading="lazy" decoding="async">
+            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/reason_02.png'); ?>" alt="UTMの機種選定について相談するイラスト" width="240" height="240" loading="lazy" decoding="async">
             <p>
               UTMは、企業の規模やネットワーク環境によって適した機種が異なります。利用人数や接続端末数、通信量、必要なセキュリティ機能などを丁寧に確認し、お客様の事業内容や課題に合わせて、性能と運用時の使いやすさを考慮した最適なUTMの導入プランをご提案します。
             </p>
           </li>
           <li>
             <h3>費用と性能のバランスを重視</h3>
-            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/reason_03.png'); ?>" alt="複合機のリース・購入相談のイメージ" width="240" height="240" loading="lazy" decoding="async">
+            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/reason_03.png'); ?>" alt="導入条件を確認する担当者のイラスト" width="240" height="240" loading="lazy" decoding="async">
             <p>
               UTMの導入では、本体価格だけでなく、ライセンス費用や保守費用などの継続的なコストも重要です。<br>
               必要なセキュリティ機能や通信性能を考慮し、過剰なスペックや不要な費用を抑えながら、お客様のご予算やご要望に合わせた費用対効果の高い導入プランをご提案します。
@@ -338,14 +322,14 @@ get_header('service');
           </li>
           <li>
             <h3>導入から運用までサポート</h3>
-            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/reason_04.png'); ?>" alt="コスト最適化のイメージ" width="240" height="240" loading="lazy" decoding="async">
+            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/reason_04.png'); ?>" alt="導入後のサポートを行う担当者のイラスト" width="240" height="240" loading="lazy" decoding="async">
             <p>
               UTMの機種選定から設置、初期設定、導入後の運用まで一貫してサポートします。セキュリティに関する専門知識がないお客様にも分かりやすくご説明し、導入時の疑問や日々の運用上のお悩みに対応することで、安心してUTMをご利用いただける環境づくりを支援します。
             </p>
           </li>
           <li>
             <h3>愛知・岐阜・三重・静岡に対応</h3>
-            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/reason_01.png'); ?>" alt="東海4県への複合機導入対応のイメージ" width="240" height="240" loading="lazy" decoding="async">
+            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/reason_01.png'); ?>" alt="迅速に対応する担当者のイラスト" width="240" height="240" loading="lazy" decoding="async">
             <p>
               愛知・岐阜・三重・静岡の東海4県に対応し、地域に根差したサービスをご提供します。UTMの購入や導入に関するご相談から、導入後のお困りごとまで、お客様との距離の近さを活かしたきめ細かな対応で、地元中小企業のネットワークセキュリティ対策をサポートします。
             </p>
@@ -475,11 +459,10 @@ get_header('service');
           <dl>
             <dt>愛知県名古屋市 不動産会社様</dt>
             <dd>
-              不動産会社のお客様では、顧客の個人情報や契約書、物件情報などを日常的に取り扱っており、メールやインターネットを経由したウイルス感染、情報漏えいへの対策が課題でした。既存のネット
-              ワーク環境や接続端末数、業務システムの利用状況を確認したうえで、社内ネットワークを総合的に保護するUTMをご提案。導入後は、不審な通信や危険なWebサイトへのアクセスを制御できる環境が整い、顧客情報や契約データを取り扱う業務のセキュリティ強化につながりました。
+              不動産会社のお客様では、顧客の個人情報や契約書、物件情報などを日常的に取り扱っており、メールやインターネットを経由したウイルス感染、情報漏えいへの対策が課題でした。既存のネットワーク環境や接続端末数、業務システムの利用状況を確認したうえで、社内ネットワークを総合的に保護するUTMをご提案。導入後は、不審な通信や危険なWebサイトへのアクセスを制御できる環境が整い、顧客情報や契約データを取り扱う業務のセキュリティ強化につながりました。
             </dd>
           </dl>
-          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_01_utm.jpg'); ?>" alt="名古屋市の自動車部品工場に導入したA3カラー複合機" width="500" height="350" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_01_utm.jpg'); ?>" alt="不動産会社の接客業務イメージ" width="500" height="350" loading="lazy" decoding="async">
         </div>
       </article>
       <article>
@@ -492,7 +475,7 @@ get_header('service');
               既存のネットワーク環境と運用体制を確認したうえで、複数のセキュリティ機能をまとめて管理できるUTMをご提案。導入後は、ネットワーク側のセキュリティ対策を一元化できるようになり、管理の負担を抑えながら本来の業務に集中できる環境が整いました。
             </dd>
           </dl>
-          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_02_utm.jpg'); ?>" alt="岐阜市の税理士事務所で複合機コストを見直した事例" width="500" height="350" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_02_utm.jpg'); ?>" alt="法律事務所の六法全書と弁護士バッジのイメージ" width="500" height="350" loading="lazy" decoding="async">
         </div>
       </article>
       <article>
@@ -505,21 +488,21 @@ get_header('service');
               ネットワークの接続端末数や業務システムの利用状況、必要な通信性能を確認したうえで、業務環境に適したUTMをご提案。導入後は、ネットワークを経由する脅威への対策が強化され、安定した事業運営を支えるセキュリティ環境が整いました。
             </dd>
           </dl>
-          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_03_utm.jpg'); ?>" alt="四日市市の建設会社に導入した図面対応A3複合機" width="500" height="350" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_03_utm.jpg'); ?>" alt="卸売会社のネットワーク機器のイメージ" width="500" height="350" loading="lazy" decoding="async">
         </div>
       </article>
       <article>
-        <h3>静岡県静岡市　建設会社様</h3>
+        <h3>建設会社にUTMを導入し、拠点間の安全な情報共有を支援</h3>
         <div class="camera_construction--inner">
           <dl>
-            <dt>静岡県浜松市　店舗運営会社様</dt>
+            <dt>静岡県 建設会社様</dt>
             <dd>
               建設会社のお客様では、本社や営業所、現場事務所など複数の拠点で業務を行っており、工事関連書類や見積書、工程表などを安全に共有するための通信環境の整備が課題でした。
               各拠点のネットワーク構成や通信状況を確認したうえで、VPN機能を備えたUTMをご提案。
               導入後は、拠点間で暗号化された通信を利用できる環境が整い、セキュリティ対策と情報共有の効率化を両立できるようになりました。
             </dd>
           </dl>
-          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_04_utm.jpg'); ?>" alt="浜松市の店舗兼事務所に導入した省スペース型複合機" width="500" height="350" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_04_utm.jpg'); ?>" alt="建設会社でパソコンを使って打ち合わせをするイメージ" width="500" height="350" loading="lazy" decoding="async">
         </div>
       </article>
     </div>

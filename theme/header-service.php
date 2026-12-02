@@ -2,6 +2,7 @@
 <html <?php language_attributes(); ?>>
 
 <head>
+  <meta charset="<?php echo esc_attr(get_bloginfo('charset')); ?>">
   <!-- Google Tag Manager -->
   <script>
     (function(w, d, s, l, i) {
@@ -20,72 +21,31 @@
   </script>
   <!-- End Google Tag Manager -->
 
-  <meta charset="<?php echo esc_attr(get_bloginfo('charset')); ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="format-detection" content="telephone=no">
 
   <?php
-  $ts_has_seo_plugin = function_exists('ts_is_major_seo_plugin_active')
-    ? ts_is_major_seo_plugin_active()
-    : (
-      defined('WPSEO_VERSION') ||
-      defined('RANK_MATH_VERSION') ||
-      defined('AIOSEO_VERSION') ||
-      defined('SEOPRESS_VERSION') ||
-      defined('SLIM_SEO_VERSION') ||
-      class_exists('The_SEO_Framework\\Load') ||
-      function_exists('rank_math')
-    );
-
-  $ts_object_id = get_queried_object_id();
+  $ts_has_seo_plugin = ts_is_major_seo_plugin_active();
   $ts_meta_desc = '';
 
-  if (! $ts_has_seo_plugin) {
-    $ts_meta_desc = isset($GLOBALS['ts_meta_description_override'])
-      ? (string) $GLOBALS['ts_meta_description_override']
-      : '';
+  if (!$ts_has_seo_plugin) {
+    $ts_meta_desc = ts_normalize_meta_text($GLOBALS['ts_meta_description_override'] ?? '', 160);
 
-    if ('' === trim((string) $ts_meta_desc) && $ts_object_id && function_exists('ts_get_custom_seo_description')) {
-      $ts_meta_desc = ts_get_custom_seo_description($ts_object_id);
-    }
-
-    if ('' === trim((string) $ts_meta_desc) && function_exists('ts_get_fallback_meta_description')) {
+    if ('' === $ts_meta_desc) {
       $ts_meta_desc = ts_get_fallback_meta_description();
     }
 
-    if ('' === trim((string) $ts_meta_desc) && $ts_object_id) {
-      $ts_meta_desc = get_post_field('post_excerpt', $ts_object_id);
-
-      if (empty($ts_meta_desc)) {
-        $content = get_post_field('post_content', $ts_object_id);
-        $ts_meta_desc = wp_strip_all_tags(strip_shortcodes((string) $content));
-      }
-    }
-
-    if (empty(trim((string) $ts_meta_desc))) {
+    if ('' === $ts_meta_desc) {
+      $ts_object_id = is_singular() ? get_queried_object_id() : 0;
       $title = $ts_object_id ? wp_strip_all_tags(get_the_title($ts_object_id)) : '';
       $ts_meta_desc = $title
         ? "{$title}について。トータルスマート株式会社のサービスページです。"
         : 'トータルスマート株式会社のサービスページです。';
-    }
-
-    if (function_exists('ts_normalize_meta_text')) {
       $ts_meta_desc = ts_normalize_meta_text($ts_meta_desc, 160);
-    } else {
-      $ts_meta_desc = html_entity_decode((string) $ts_meta_desc, ENT_QUOTES, get_bloginfo('charset') ?: 'UTF-8');
-      $ts_meta_desc = wp_strip_all_tags($ts_meta_desc);
-      $ts_meta_desc = preg_replace('/\s+/u', ' ', $ts_meta_desc);
-      $ts_meta_desc = trim((string) $ts_meta_desc);
-
-      if (function_exists('mb_strlen') && mb_strlen($ts_meta_desc, 'UTF-8') > 160) {
-        $ts_meta_desc = rtrim(mb_substr($ts_meta_desc, 0, 160, 'UTF-8')) . '…';
-      }
     }
 
-    // OGP 側も同じ description を使う。
-    if (function_exists('ts_resolve_saved_seo_description')) {
-      $ts_meta_desc = ts_resolve_saved_seo_description($ts_meta_desc);
-    }
+    // 保存済みのSEO設定を優先し、OGP 側にも同じ description を渡す。
+    $ts_meta_desc = ts_resolve_saved_seo_description($ts_meta_desc);
     if ('' !== $ts_meta_desc) {
       $GLOBALS['ts_meta_description_override'] = $ts_meta_desc;
     }
@@ -122,7 +82,7 @@
   <!-- End Google Tag Manager (noscript) -->
 
   <?php
-  $service_post = is_singular() ? get_post() : null;
+  $service_post = is_singular() ? get_queried_object() : null;
   $service_page_url = $service_post ? get_permalink($service_post) : '';
   $service_nav_map = [
     'camera' => [
@@ -166,9 +126,18 @@
       ['anchor' => 'utm_area', 'label' => '対応エリア'],
     ]
   ];
-  $service_nav_items = $service_post
-    ? ($service_nav_map[$service_post->post_name] ?? [])
-    : [];
+  // 投稿スラッグが変更されても、選択されたサービステンプレートを優先する。
+  $service_nav_key = $service_post ? $service_post->post_name : '';
+  if ($service_post) {
+    $service_template = get_page_template_slug($service_post->ID);
+    foreach (array_keys($service_nav_map) as $key) {
+      if ($service_template === 'single-' . $key . '.php') {
+        $service_nav_key = $key;
+        break;
+      }
+    }
+  }
+  $service_nav_items = $service_nav_map[$service_nav_key] ?? [];
 
   $render_service_nav = static function ($items, $page_url) {
     if (empty($items) || empty($page_url)) {
