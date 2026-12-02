@@ -28,23 +28,18 @@ if ($ts_current_paged > 1) {
 
 $GLOBALS['ts_meta_description_override'] = $ts_archive_description;
 
-$ts_has_seo_plugin = ts_is_major_seo_plugin_active();
-
 /**
  * このアーカイブ専用の title を付与
- * SEOプラグインがある場合はそちらを優先
  */
-if (!$ts_has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($title) use ($ts_doc_title, $ts_site_name, $ts_taxonomy_slug) {
-    if (!(is_post_type_archive('information') || is_tax($ts_taxonomy_slug))) {
-      return $title;
-    }
+add_filter('pre_get_document_title', function ($title) use ($ts_doc_title, $ts_site_name, $ts_taxonomy_slug) {
+  if (!(is_post_type_archive('information') || is_tax($ts_taxonomy_slug))) {
+    return $title;
+  }
 
-    return $ts_doc_title . ' | ' . $ts_site_name;
-  }, 20);
+  return $ts_doc_title . ' | ' . $ts_site_name;
+}, 20);
 
-  // canonical は functions.php の共通処理で出力する。
-}
+// canonical は functions.php の共通処理で出力する。
 
 get_header();
 ?>

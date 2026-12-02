@@ -10,22 +10,17 @@ $ts_archive_url         = get_post_type_archive_link('introduction') ?: home_url
 $ts_archive_description = '導入実績一覧ページです。最新設備を導入いただいた企業の事例や活用方法、業務効率化や顧客満足度向上につながった実例をご紹介しています。';
 $ts_site_name           = get_bloginfo('name');
 
-$ts_has_seo_plugin = ts_is_major_seo_plugin_active();
-
 /**
  * このアーカイブ専用の title を付与
- * SEOプラグインがある場合はそちらを優先
  */
-if (! $ts_has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($title) use ($ts_archive_title, $ts_site_name) {
-    if (is_post_type_archive('introduction')) {
-      return $ts_archive_title . ' | ' . $ts_site_name;
-    }
-    return $title;
-  }, 20);
+add_filter('pre_get_document_title', function ($title) use ($ts_archive_title, $ts_site_name) {
+  if (is_post_type_archive('introduction')) {
+    return $ts_archive_title . ' | ' . $ts_site_name;
+  }
+  return $title;
+}, 20);
 
-  // canonical は functions.php の共通処理で出力する。
-}
+// canonical は functions.php の共通処理で出力する。
 
 get_header();
 ?>

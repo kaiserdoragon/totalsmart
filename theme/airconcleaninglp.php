@@ -19,10 +19,6 @@ $tracking_tel_intl  = '+81-800-111-3816';
 
 // tel: hrefは数字列（端末互換性重視）に正規化（表示テキストはそのまま）
 $tracking_tel_href = preg_replace('/[^0-9]/', '', $tracking_tel_local); // 08001113816
-$main_tel_href     = preg_replace('/[^0-9]/', '', $main_tel_local);     // 0529325450
-
-// SEOの制御はこのテンプレート内で完結させる。共通ファイルは変更しない。
-$has_seo_plugin = ts_is_major_seo_plugin_active();
 
 // 本文で案内している対象・作業内容・対応地域に合わせる。
 $meta_title = '業務用エアコンクリーニング｜愛知・岐阜・三重・静岡｜トータルスマート株式会社';
@@ -31,28 +27,23 @@ $meta_description = wp_strip_all_tags($meta_description);
 $meta_title = ts_resolve_saved_seo_title($meta_title);
 $meta_description = ts_resolve_saved_seo_description($meta_description);
 
-if (!$has_seo_plugin) {
-  // title-tag 対応時にも、このLPのタイトルをWordPress標準出力へ反映する。
-  // 共通のタイトルフィルター（優先度10）の後に適用する。
-  add_filter('pre_get_document_title', static function ($title) use ($page_id, $meta_title) {
-    if (!is_page() || (int) get_queried_object_id() !== (int) $page_id) {
-      return $title;
-    }
-    return $meta_title;
-  }, 20);
+// title-tag 対応時にも、このLPのタイトルをWordPress標準出力へ反映する。
+// 共通のタイトルフィルター（優先度10）の後に適用する。
+add_filter('pre_get_document_title', static function ($title) use ($page_id, $meta_title) {
+  if (!is_page() || (int) get_queried_object_id() !== (int) $page_id) {
+    return $title;
+  }
+  return $meta_title;
+}, 20);
 
-  // このLPには既存のcanonical・OGP・JSON-LD出力があるため、
-  // 同じリクエストの共通出力のみ止める。他のテンプレートには影響しない。
-  // robots/noindex、CSS/JS、フォーム、計測用のフックは変更しない。
-  remove_action('wp_head', 'ts_output_fallback_seo_meta', 1);
-  remove_action('wp_head', 'rel_canonical', 10);
-  remove_action('wp_head', 'output_ogp', 10);
-  remove_action('wp_head', 'ts_output_website_schema_json_ld', 20);
-}
+// このLP専用のcanonical・OGP・JSON-LDと重複する共通出力を止める。
+remove_action('wp_head', 'ts_output_fallback_seo_meta', 1);
+remove_action('wp_head', 'rel_canonical', 10);
+remove_action('wp_head', 'output_ogp', 10);
+remove_action('wp_head', 'ts_output_website_schema_json_ld', 20);
 
 // ---------------------------
 // JSON-LD（表示内容と整合）
-// ※SEOプラグインがschemaを出す場合が多いのでガード
 // ---------------------------
 // オプションは単独のクリーニング料金ではなく、分解洗浄への追加料金。
 $cleaning_option = [
@@ -176,9 +167,9 @@ $ld_json = [
   '@graph' => [$website, $primary_image, $business, $service, $webpage],
 ];
 
-add_action('wp_head', static function () use ($ld_json, $has_seo_plugin) {
+add_action('wp_head', static function () use ($ld_json) {
   static $printed = false;
-  if ($printed || is_admin() || $has_seo_plugin) {
+  if ($printed || is_admin()) {
     return;
   }
   $json = wp_json_encode(
@@ -248,28 +239,26 @@ add_action('wp_head', static function () use ($ld_json, $has_seo_plugin) {
     <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
   </noscript>
 
-  <?php if (!$has_seo_plugin): ?>
-    <?php if (!current_theme_supports('title-tag')): ?>
-      <title><?php echo esc_html($meta_title); ?></title>
-    <?php endif; ?>
-
-    <meta name="description" content="<?php echo esc_attr($meta_description); ?>">
-    <link rel="canonical" href="<?php echo esc_url($page_url); ?>">
-
-    <!-- OG（SEOプラグイン導入時は重複回避） -->
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="ja_JP">
-    <meta property="og:site_name" content="トータルスマート株式会社">
-    <meta property="og:title" content="<?php echo esc_attr($meta_title); ?>">
-    <meta property="og:description" content="<?php echo esc_attr($meta_description); ?>">
-    <meta property="og:url" content="<?php echo esc_url($page_url); ?>">
-    <meta property="og:image" content="<?php echo esc_url($mv_url); ?>">
-
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="<?php echo esc_attr($meta_title); ?>">
-    <meta name="twitter:description" content="<?php echo esc_attr($meta_description); ?>">
-    <meta name="twitter:image" content="<?php echo esc_url($mv_url); ?>">
+  <?php if (!current_theme_supports('title-tag')): ?>
+    <title><?php echo esc_html($meta_title); ?></title>
   <?php endif; ?>
+
+  <meta name="description" content="<?php echo esc_attr($meta_description); ?>">
+  <link rel="canonical" href="<?php echo esc_url($page_url); ?>">
+
+  <!-- OGP / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="トータルスマート株式会社">
+  <meta property="og:title" content="<?php echo esc_attr($meta_title); ?>">
+  <meta property="og:description" content="<?php echo esc_attr($meta_description); ?>">
+  <meta property="og:url" content="<?php echo esc_url($page_url); ?>">
+  <meta property="og:image" content="<?php echo esc_url($mv_url); ?>">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<?php echo esc_attr($meta_title); ?>">
+  <meta name="twitter:description" content="<?php echo esc_attr($meta_description); ?>">
+  <meta name="twitter:image" content="<?php echo esc_url($mv_url); ?>">
 
   <link rel="icon" href="<?php echo esc_url(get_theme_file_uri('/img/icons/favicon.ico')); ?>">
   <link rel="apple-touch-icon" sizes="180x180" href="<?php echo esc_url(get_theme_file_uri('/img/icons/apple-touch-icon.png')); ?>">

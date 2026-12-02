@@ -50,22 +50,17 @@ $ts_archive_description = ($ts_is_tax && $ts_current_term instanceof WP_Term)
   ? $ts_current_term->name . 'カテゴリのよくある質問一覧ページです。'
   : 'よくある質問一覧ページです。サービス内容、契約、料金、導入までの流れなど、よくあるご質問をまとめています。';
 
-$ts_has_seo_plugin = ts_is_major_seo_plugin_active();
-
 /**
  * このアーカイブ専用の title を付与
- * SEOプラグインがある場合はそちらを優先
  */
-if (!$ts_has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($document_title) use ($ts_doc_title, $ts_site_name, $taxonomy_slug) {
-    if (is_post_type_archive('question') || is_tax($taxonomy_slug)) {
-      return $ts_doc_title . ' | ' . $ts_site_name;
-    }
-    return $document_title;
-  }, 20);
+add_filter('pre_get_document_title', function ($document_title) use ($ts_doc_title, $ts_site_name, $taxonomy_slug) {
+  if (is_post_type_archive('question') || is_tax($taxonomy_slug)) {
+    return $ts_doc_title . ' | ' . $ts_site_name;
+  }
+  return $document_title;
+}, 20);
 
-  // canonical は functions.php の共通処理で出力する。
-}
+// canonical は functions.php の共通処理で出力する。
 
 // カテゴリ一覧は「投稿が0件でも」出す
 $categories = get_terms([

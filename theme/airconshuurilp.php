@@ -11,8 +11,6 @@ $home_url = esc_url_raw(home_url('/'));
 $logo_url = esc_url_raw(get_theme_file_uri('shuurilp/img/logo.png'));
 $mv_url   = esc_url_raw(get_theme_file_uri('shuurilp/img/mv.jpg'));
 
-$has_seo_plugin = ts_is_major_seo_plugin_active();
-
 // タイトル（テーマがtitle-tag対応なら wp_get_document_title() が最適）
 $meta_title = wp_get_document_title();
 if (empty($meta_title)) {
@@ -149,12 +147,10 @@ $ld_json = [
   '@graph' => [$website, $primary_image, $business, $service, $webpage, $faqpage],
 ];
 
-if (!$has_seo_plugin) {
-  remove_action('wp_head', 'output_ogp');
-}
+// このLP専用のOGPと重複する共通出力を止める。
+remove_action('wp_head', 'output_ogp');
 
-add_action('wp_head', static function () use ($ld_json, $has_seo_plugin) {
-  if ($has_seo_plugin) return;
+add_action('wp_head', static function () use ($ld_json) {
   echo "\n" . '<script type="application/ld+json">'
     . wp_json_encode($ld_json, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
     . '</script>' . "\n";
@@ -188,24 +184,22 @@ add_action('wp_head', static function () use ($ld_json, $has_seo_plugin) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="format-detection" content="telephone=no">
 
-  <?php if (!$has_seo_plugin): ?>
-    <?php if (!current_theme_supports('title-tag')): ?>
-      <title><?php echo esc_html($meta_title); ?></title>
-    <?php endif; ?>
-    <meta name="description" content="<?php echo esc_attr($meta_description); ?>">
-
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="ja_JP">
-    <meta property="og:site_name" content="株式会社トータルスマート">
-    <meta property="og:title" content="<?php echo esc_attr($og_title); ?>">
-    <meta property="og:description" content="<?php echo esc_attr($og_description); ?>">
-    <meta property="og:url" content="<?php echo esc_url($page_url); ?>">
-    <meta property="og:image" content="<?php echo esc_url($og_image); ?>">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="<?php echo esc_attr($og_title); ?>">
-    <meta name="twitter:description" content="<?php echo esc_attr($og_description); ?>">
-    <meta name="twitter:image" content="<?php echo esc_url($og_image); ?>">
+  <?php if (!current_theme_supports('title-tag')): ?>
+    <title><?php echo esc_html($meta_title); ?></title>
   <?php endif; ?>
+  <meta name="description" content="<?php echo esc_attr($meta_description); ?>">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="株式会社トータルスマート">
+  <meta property="og:title" content="<?php echo esc_attr($og_title); ?>">
+  <meta property="og:description" content="<?php echo esc_attr($og_description); ?>">
+  <meta property="og:url" content="<?php echo esc_url($page_url); ?>">
+  <meta property="og:image" content="<?php echo esc_url($og_image); ?>">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<?php echo esc_attr($og_title); ?>">
+  <meta name="twitter:description" content="<?php echo esc_attr($og_description); ?>">
+  <meta name="twitter:image" content="<?php echo esc_url($og_image); ?>">
 
   <link rel="preload" as="image" href="<?php echo esc_url(get_theme_file_uri('shuurilp/img/logo.avif')); ?>" type="image/avif">
   <link rel="preload" as="image" href="<?php echo esc_url(get_theme_file_uri('shuurilp/img/mv_sp.avif')); ?>" type="image/avif" media="(max-width: 767px)">

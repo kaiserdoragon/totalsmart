@@ -78,22 +78,17 @@ if ($is_information) {
 
 $seo_title = $current_title . ' | ' . $archive_title . ' | ' . $site_name;
 
-$has_seo_plugin = ts_is_major_seo_plugin_active();
-
 /**
  * この詳細ページ専用の title を付与
- * SEOプラグインがある場合はそちらを優先
  */
-if (!$has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($document_title) use ($seo_title, $post_type) {
-    if (is_singular($post_type)) {
-      return $seo_title;
-    }
-    return $document_title;
-  }, 20);
+add_filter('pre_get_document_title', function ($document_title) use ($seo_title, $post_type) {
+  if (is_singular($post_type)) {
+    return $seo_title;
+  }
+  return $document_title;
+}, 20);
 
-  // canonical は functions.php の共通処理で出力する。
-}
+// canonical は functions.php の共通処理で出力する。
 
 get_header();
 ?>

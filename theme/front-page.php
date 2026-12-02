@@ -1,23 +1,18 @@
 <?php
 $site_home_url   = home_url('/');
-$ts_site_name    = get_bloginfo('name');
 $ts_poster_url   = get_theme_file_uri('/img/top/mv_video.jpg');
-$ts_has_seo_plugin = ts_is_major_seo_plugin_active();
 
 /**
  * フロントページ専用の title を付与
- * SEOプラグインがある場合はそちらを優先
  */
-if (!$ts_has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($document_title) use ($ts_site_name) {
-    if (is_front_page()) {
-      return 'トータルスマート株式会社 | コスト削減・設備工事・オフィス支援';
-    }
-    return $document_title;
-  }, 20);
+add_filter('pre_get_document_title', function ($document_title) {
+  if (is_front_page()) {
+    return 'トータルスマート株式会社 | コスト削減・設備工事・オフィス支援';
+  }
+  return $document_title;
+}, 20);
 
-  // canonical は functions.php の共通処理で出力する。
-}
+// canonical は functions.php の共通処理で出力する。
 
 /**
  * ヒーロー動画ポスター画像を先読み

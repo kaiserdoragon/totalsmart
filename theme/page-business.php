@@ -29,22 +29,17 @@ if ('' === $page_description) {
 
 $seo_title = '事業内容 | ' . $site_name;
 
-$has_seo_plugin = ts_is_major_seo_plugin_active();
-
 /**
  * この固定ページ専用の title を付与
- * SEOプラグインがある場合はそちらを優先
  */
-if (!$has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($document_title) use ($seo_title, $page_id) {
-    if (is_page($page_id)) {
-      return $seo_title;
-    }
-    return $document_title;
-  }, 20);
+add_filter('pre_get_document_title', function ($document_title) use ($seo_title, $page_id) {
+  if (is_page($page_id)) {
+    return $seo_title;
+  }
+  return $document_title;
+}, 20);
 
-  // canonical は functions.php の共通処理で出力する。
-}
+// canonical は functions.php の共通処理で出力する。
 
 get_header();
 ?>

@@ -6,21 +6,16 @@ defined('ABSPATH') || exit;
 
 $page_id  = get_queried_object_id();
 $page_url = esc_url_raw(get_permalink($page_id));
-$home_url = esc_url_raw(home_url('/'));
 
 $logo_url = esc_url_raw(get_theme_file_uri('airconchangelp/img/logo.png'));
 $mv_url   = esc_url_raw(get_theme_file_uri('airconchangelp/img/mv.jpg'));
 $page_modified = get_post_modified_time('c', true, $page_id);
 
-// NAP（代表番号）と、広告計測等で使う番号（表示している番号）を分離
+// 代表電話番号
 $main_tel_local     = '052-932-5450';
-$main_tel_intl      = '+81-52-932-5450';
 
 // tel: hrefは数字列（端末互換性重視）に正規化（表示テキストはそのまま）
 $main_tel_href     = preg_replace('/[^0-9]/', '', $main_tel_local);     // 0529325450
-
-// SEOプラグインの有無（重複出力回避）
-$has_seo_plugin = ts_is_major_seo_plugin_active();
 
 // このLP専用の検索結果向けタイトル・説明文
 $meta_description = '愛知・岐阜・三重・静岡の業務用エアコン交換・入れ替え。機器選定、本体販売、撤去・フロン回収、取付工事、試運転まで一括対応。法人・店舗・工場・施設向けに無料でお見積もりします。';
@@ -135,13 +130,11 @@ $ld_json = [
 remove_action('wp_head', 'ts_output_fallback_seo_meta', 1);
 remove_action('wp_head', 'output_ogp');
 
-if (!$has_seo_plugin) {
-  add_filter('pre_get_document_title', static function ($title) use ($meta_title) {
-    return $meta_title;
-  }, 20);
-}
+add_filter('pre_get_document_title', static function ($title) use ($meta_title) {
+  return $meta_title;
+}, 20);
 
-// Service / FAQはページ固有情報のため、SEOプラグインの有無にかかわらず出力する。
+// このページのService / FAQを出力する。
 add_action('wp_head', static function () use ($ld_json) {
   static $printed = false;
   if ($printed || is_admin()) {
@@ -220,31 +213,29 @@ add_action('wp_head', static function () use ($ld_json) {
     <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
   </noscript>
 
-  <?php if (!$has_seo_plugin): ?>
-    <?php if (!current_theme_supports('title-tag')): ?>
-      <title><?php echo esc_html($meta_title); ?></title>
-    <?php endif; ?>
-
-    <meta name="description" content="<?php echo esc_attr($meta_description); ?>">
-    <link rel="canonical" href="<?php echo esc_url($page_url); ?>">
-
-    <!-- OG（SEOプラグイン導入時は重複回避） -->
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="ja_JP">
-    <meta property="og:site_name" content="株式会社トータルスマート">
-    <meta property="og:title" content="<?php echo esc_attr($meta_title); ?>">
-    <meta property="og:description" content="<?php echo esc_attr($meta_description); ?>">
-    <meta property="og:url" content="<?php echo esc_url($page_url); ?>">
-    <meta property="og:image" content="<?php echo esc_url($mv_url); ?>">
-    <meta property="og:image:width" content="5760">
-    <meta property="og:image:height" content="3042">
-    <meta property="og:image:alt" content="業務用エアコンの交換・入れ替えサービス">
-
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="<?php echo esc_attr($meta_title); ?>">
-    <meta name="twitter:description" content="<?php echo esc_attr($meta_description); ?>">
-    <meta name="twitter:image" content="<?php echo esc_url($mv_url); ?>">
+  <?php if (!current_theme_supports('title-tag')): ?>
+    <title><?php echo esc_html($meta_title); ?></title>
   <?php endif; ?>
+
+  <meta name="description" content="<?php echo esc_attr($meta_description); ?>">
+  <link rel="canonical" href="<?php echo esc_url($page_url); ?>">
+
+  <!-- OGP / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="株式会社トータルスマート">
+  <meta property="og:title" content="<?php echo esc_attr($meta_title); ?>">
+  <meta property="og:description" content="<?php echo esc_attr($meta_description); ?>">
+  <meta property="og:url" content="<?php echo esc_url($page_url); ?>">
+  <meta property="og:image" content="<?php echo esc_url($mv_url); ?>">
+  <meta property="og:image:width" content="5760">
+  <meta property="og:image:height" content="3042">
+  <meta property="og:image:alt" content="業務用エアコンの交換・入れ替えサービス">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<?php echo esc_attr($meta_title); ?>">
+  <meta name="twitter:description" content="<?php echo esc_attr($meta_description); ?>">
+  <meta name="twitter:image" content="<?php echo esc_url($mv_url); ?>">
 
   <link rel="icon" href="<?php echo esc_url(get_theme_file_uri('/img/icons/favicon.ico')); ?>">
   <link rel="apple-touch-icon" sizes="180x180" href="<?php echo esc_url(get_theme_file_uri('/img/icons/apple-touch-icon.png')); ?>">

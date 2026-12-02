@@ -12,28 +12,23 @@ $ts_archive_url         = ($ts_current_paged > 1) ? get_pagenum_link($ts_current
 $ts_archive_description = 'サービス一覧ページです。オフィスや店舗向けに、防犯、通信、省エネ、OA機器などの各種サービスをワンストップでご紹介しています。';
 $ts_site_name           = get_bloginfo('name');
 
-$ts_has_seo_plugin = ts_is_major_seo_plugin_active();
-
 /**
  * このアーカイブ専用の title を付与
- * SEOプラグインがある場合はそちらを優先
  */
-if (!$ts_has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($title) use ($ts_archive_title, $ts_site_name, $ts_current_paged) {
-    if (!is_post_type_archive('service')) {
-      return $title;
-    }
+add_filter('pre_get_document_title', function ($title) use ($ts_archive_title, $ts_site_name, $ts_current_paged) {
+  if (!is_post_type_archive('service')) {
+    return $title;
+  }
 
-    $doc_title = $ts_archive_title;
-    if ($ts_current_paged > 1) {
-      $doc_title .= ' ' . $ts_current_paged . 'ページ目';
-    }
+  $doc_title = $ts_archive_title;
+  if ($ts_current_paged > 1) {
+    $doc_title .= ' ' . $ts_current_paged . 'ページ目';
+  }
 
-    return $doc_title . ' | ' . $ts_site_name;
-  }, 20);
+  return $doc_title . ' | ' . $ts_site_name;
+}, 20);
 
-  // canonical は functions.php の共通処理で出力する。
-}
+// canonical は functions.php の共通処理で出力する。
 
 get_header();
 ?>

@@ -52,24 +52,18 @@ if ('' === $service_description) {
 
 $service_description = ts_resolve_saved_seo_description($service_description);
 
-$has_seo_plugin = ts_is_major_seo_plugin_active();
-
 /**
  * この詳細ページ専用の title を付与
- * SEOプラグインがある場合はそちらを優先
  * サービス詳細ページのタイトルタグの制御
  */
-if (!$has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($document_title) use ($service_title, $title, $site_name) {
-    if (is_singular('service')) {
-      // return $service_title . ' | ' . $title . ' | ' . $site_name;
-      return $service_title . ' | ' . $site_name;
-    }
-    return $document_title;
-  }, 20);
+add_filter('pre_get_document_title', function ($document_title) use ($service_title, $site_name) {
+  if (is_singular('service')) {
+    return $service_title . ' | ' . $site_name;
+  }
+  return $document_title;
+}, 20);
 
-  // canonical は functions.php の共通処理で出力する。
-}
+// canonical は functions.php の共通処理で出力する。
 
 get_header();
 ?>

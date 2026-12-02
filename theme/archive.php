@@ -38,18 +38,14 @@ if ($ts_current_paged > 1) {
   $ts_doc_title .= ' ' . $ts_current_paged . 'ページ目';
 }
 
-$ts_has_seo_plugin = ts_is_major_seo_plugin_active();
+add_filter('pre_get_document_title', function ($document_title) use ($ts_doc_title, $ts_site_name) {
+  if (is_home() || is_post_type_archive('post') || is_category()) {
+    return $ts_doc_title . ' | ' . $ts_site_name;
+  }
+  return $document_title;
+}, 20);
 
-if (!$ts_has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($document_title) use ($ts_doc_title, $ts_site_name) {
-    if (is_home() || is_post_type_archive('post') || is_category()) {
-      return $ts_doc_title . ' | ' . $ts_site_name;
-    }
-    return $document_title;
-  }, 20);
-
-  // canonical は functions.php の共通処理で出力する。
-}
+// canonical は functions.php の共通処理で出力する。
 
 get_header();
 ?>

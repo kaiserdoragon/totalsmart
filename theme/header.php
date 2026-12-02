@@ -53,8 +53,6 @@
   <meta name="format-detection" content="telephone=no">
 
   <?php
-  $ts_has_seo_plugin = ts_is_major_seo_plugin_active();
-
   $ts_meta_desc = '';
   $ts_meta_desc_override = isset($GLOBALS['ts_meta_description_override'])
     ? (string) $GLOBALS['ts_meta_description_override']
@@ -136,7 +134,7 @@
     <title><?php echo esc_html(wp_get_document_title()); ?></title>
   <?php endif; ?>
 
-  <?php if (!$ts_has_seo_plugin && $ts_meta_desc !== '') : ?>
+  <?php if ($ts_meta_desc !== '') : ?>
     <meta name="description" content="<?php echo esc_attr($ts_meta_desc); ?>">
   <?php endif; ?>
 
