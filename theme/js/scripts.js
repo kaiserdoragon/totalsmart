@@ -59,6 +59,17 @@ document.addEventListener("DOMContentLoaded", function () {
 //  アンカーリンクのスムーススクロール
 // ---------------------------------------------
 
+function getScrollHeaderHeight() {
+  const header = document.querySelector(".header");
+
+  // サービス詳細ページのSP・タブレットではヘッダーの高さを補正しない
+  const isServiceMobile =
+    document.body.classList.contains("single-service") &&
+    window.matchMedia("(max-width: 1024px)").matches;
+
+  return header && !isServiceMobile ? header.offsetHeight : 0;
+}
+
 const anchors = document.querySelectorAll('a[href*="#"]:not(.is-noscroll)');
 
 anchors.forEach((element) => {
@@ -89,9 +100,8 @@ anchors.forEach((element) => {
     // 【重要】ブラウザのデフォルト動作（一瞬でジャンプする挙動）を確実に防ぐ
     e.preventDefault();
 
-    // ヘッダーの高さを取得（固定ヘッダーの場合は必須）
-    const header = document.querySelector(".header");
-    const headerHeight = header ? header.offsetHeight : 0;
+    // スクロール位置の補正に使用するヘッダーの高さを取得
+    const headerHeight = getScrollHeaderHeight();
 
     // スクロール先の正確な位置を計算
     const targetPosition = target.getBoundingClientRect().top + window.scrollY;
@@ -116,8 +126,7 @@ window.addEventListener("load", () => {
   if (hash) {
     const target = document.querySelector(hash);
     if (target) {
-      const header = document.querySelector(".header");
-      const headerHeight = header ? header.offsetHeight : 0;
+      const headerHeight = getScrollHeaderHeight();
 
       // 最初から少しだけ遅延させることで、ブラウザの初期ジャンプを上書きする
       setTimeout(() => {
