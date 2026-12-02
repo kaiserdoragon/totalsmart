@@ -251,8 +251,8 @@ get_header('service');
     </script>
   <?php endif; ?>
 
-  <section class="camera_mv hukugouki_mv utm_mv">
-    <div class="camera_mv--contents container -lg">
+  <section class="camera_mv utm_mv">
+    <div class="utm_mv--contents">
       <div class="camera_mv--block">
         <span class="camera_mv--area">愛知・岐阜・三重・静岡対応</span>
         <p class="camera_mv--lead">UTMの購入・導入を検討中の中小企業様</p>
@@ -272,7 +272,7 @@ get_header('service');
         <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_catch_utm.png'); ?>" alt="UTMのイメージ" width="671" height="306" loading="eager" fetchpriority="high" decoding="async">
       </div>
     </div>
-    <img class="camera_mv--bg hukugouki_mv--bg" src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_bg.jpg'); ?>" alt="" width="1920" height="750" loading="eager" fetchpriority="high" decoding="async">
+    <img class="camera_mv--bg" src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_bg.jpg'); ?>" alt="" width="1920" height="750" loading="eager" fetchpriority="high" decoding="async">
   </section>
 
   <section class="camera_lead hukugouki_lead">
