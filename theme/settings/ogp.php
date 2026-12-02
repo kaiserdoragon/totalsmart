@@ -1,89 +1,49 @@
 <?php
-
-/**
- * OGP / Twitter Card 用の description を整形する。
- */
-if (!function_exists('ts_ogp_clean_description')) {
-  function ts_ogp_clean_description($text, $limit = 160)
-  {
-    $charset = get_bloginfo('charset') ?: 'UTF-8';
-    $text = html_entity_decode((string) $text, ENT_QUOTES, $charset);
-    $text = wp_strip_all_tags(strip_shortcodes($text));
-    $text = preg_replace('/\s+/u', ' ', $text);
-    $text = trim((string) $text);
-
-    if ($text === '') {
-      return '';
-    }
-
-    if (function_exists('mb_strimwidth')) {
-      return mb_strimwidth($text, 0, $limit, '...', 'UTF-8');
-    }
-
-    return wp_trim_words($text, $limit, '...');
-  }
-}
+defined('ABSPATH') || exit;
 
 /**
  * OGP / Twitter Card を一か所から出力する。
- * SEOプラグイン利用時はプラグイン側の出力を優先する。
+ * SEOプラグインは使用せず、各LPの独自出力制御は維持する。
  */
 function output_ogp()
 {
-  global $wp;
+  if (is_admin()) {
+    return;
+  }
 
-  $has_seo_plugin = ts_is_major_seo_plugin_active();
-
-  if (is_admin() || $has_seo_plugin) {
+  // canonical がない検索結果・404等にホームURLを誤って設定しない。
+  $og_url = ts_get_fallback_canonical_url();
+  if ($og_url === '') {
     return;
   }
 
   $og_site_name = get_bloginfo('name');
-  $og_title     = ts_resolve_saved_seo_title(is_front_page() ? $og_site_name : wp_get_document_title());
+  // title-tag と同じフィルターを通したタイトルを利用する。
+  $og_title     = wp_get_document_title();
+  $og_title     = $og_title !== '' ? $og_title : $og_site_name;
   $og_type      = is_singular('post') ? 'article' : 'website';
-  $og_url       = home_url('/');
   $og_image     = get_theme_file_uri('/img/ogp.png');
-
-  if (function_exists('ts_get_fallback_canonical_url')) {
-    $canonical_url = ts_get_fallback_canonical_url();
-    if ($canonical_url !== '') {
-      $og_url = $canonical_url;
-    }
-  } elseif (is_singular()) {
-    $og_url = get_permalink();
-  } elseif (!empty($wp->request)) {
-    $og_url = home_url('/' . ltrim($wp->request, '/'));
-  }
 
   $og_description = isset($GLOBALS['ts_meta_description_override'])
     ? (string) $GLOBALS['ts_meta_description_override']
     : '';
 
-  if ('' === trim($og_description) && function_exists('ts_get_fallback_meta_description')) {
+  if ('' === trim($og_description)) {
     $og_description = ts_get_fallback_meta_description();
-  }
-
-  if ('' === trim($og_description) && is_singular()) {
-    $post_id = get_queried_object_id();
-    $og_description = get_post_field('post_excerpt', $post_id);
-
-    if ('' === trim((string) $og_description)) {
-      $og_description = get_post_field('post_content', $post_id);
-    }
   }
 
   if ('' === trim((string) $og_description)) {
     $og_description = get_bloginfo('description');
   }
 
-  if (is_singular() && has_post_thumbnail()) {
-    $thumbnail = wp_get_attachment_image_src(get_post_thumbnail_id(), 'full');
-    if (!empty($thumbnail[0])) {
-      $og_image = $thumbnail[0];
+  if (is_singular()) {
+    $thumbnail = get_the_post_thumbnail_url(get_queried_object_id(), 'full');
+    if ($thumbnail) {
+      $og_image = $thumbnail;
     }
   }
 
-  $og_description = ts_ogp_clean_description($og_description, 160);
+  $og_description = ts_normalize_meta_text($og_description, 160);
   $og_description = ts_resolve_saved_seo_description($og_description);
   ?>
   <meta property="og:locale" content="ja_JP">

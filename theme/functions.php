@@ -1,4 +1,5 @@
 <?php
+defined('ABSPATH') || exit;
 
 // -------------------------------------
 // セキュリティヘッダーの送信
@@ -192,9 +193,10 @@ add_filter('document_title_parts', 'edit_document_title_parts');
 
 
 // -------------------------------------
-// SEOフォールバック設定（SEOプラグイン未使用時にテーマ側で出力）
+// テーマによるSEO設定（SEOプラグイン未使用を前提）
 // -------------------------------------
 
+// 未移行の通常ヘッダー・一覧ページ・LPが参照するため、既存の判定関数は維持する。
 if (!function_exists('ts_is_plugin_folder_active')) {
   /**
    * 指定フォルダのプラグインが有効かを、有効プラグインの一覧から判定する。
@@ -236,35 +238,42 @@ if (!function_exists('ts_is_major_seo_plugin_active')) {
 if (!function_exists('ts_normalize_meta_text')) {
   function ts_normalize_meta_text($text, $limit = 160)
   {
-    $text = wp_strip_all_tags(strip_shortcodes((string) $text));
-    $text = preg_replace('/\s+/u', ' ', $text);
-    $text = trim($text);
-
-    if ($text === '') {
+    if (!is_scalar($text)) {
       return '';
     }
 
-    if (function_exists('mb_strlen') && mb_strlen($text, 'UTF-8') > $limit) {
-      return rtrim(mb_substr($text, 0, $limit, 'UTF-8')) . '…';
+    $text = html_entity_decode((string) $text, ENT_QUOTES, get_bloginfo('charset') ?: 'UTF-8');
+    $text = wp_strip_all_tags(strip_shortcodes($text));
+    $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+    $limit = max(1, (int) $limit);
+
+    // 文字数で統一し、省略記号も上限に含める。
+    if (function_exists('mb_strlen') && function_exists('mb_substr')) {
+      if (mb_strlen($text, 'UTF-8') > $limit) {
+        return rtrim(mb_substr($text, 0, $limit - 1, 'UTF-8')) . '…';
+      }
+    } elseif (preg_match('/^(.{' . ($limit - 1) . '}).{2}/us', $text, $matches)) {
+      // mbstring がない環境でも、UTF-8の文字を途中で切断しない。
+      return rtrim($matches[1]) . '…';
     }
 
     return $text;
   }
 }
 
-
-if (!function_exists('ts_get_custom_seo_title')) {
-  function ts_get_custom_seo_title($post_id)
+if (!function_exists('ts_get_custom_seo_text')) {
+  function ts_get_custom_seo_text($post_id, $meta_keys, $limit)
   {
     $post_id = (int) $post_id;
     if ($post_id <= 0) {
       return '';
     }
 
-    foreach (array('_ts_seo_title', 'ts_seo_title', '_seo_title', 'seo_title') as $meta_key) {
+    // 現在の管理画面の保存キーを優先し、旧キーとの互換性も維持する。
+    foreach ($meta_keys as $meta_key) {
       $value = get_post_meta($post_id, $meta_key, true);
-      if (!empty($value)) {
-        return ts_normalize_meta_text($value, 60);
+      if (is_string($value) && $value !== '') {
+        return ts_normalize_meta_text($value, $limit);
       }
     }
 
@@ -272,22 +281,17 @@ if (!function_exists('ts_get_custom_seo_title')) {
   }
 }
 
+if (!function_exists('ts_get_custom_seo_title')) {
+  function ts_get_custom_seo_title($post_id)
+  {
+    return ts_get_custom_seo_text($post_id, array('_ts_seo_title', 'ts_seo_title', '_seo_title', 'seo_title'), 60);
+  }
+}
+
 if (!function_exists('ts_get_custom_seo_description')) {
   function ts_get_custom_seo_description($post_id)
   {
-    $post_id = (int) $post_id;
-    if ($post_id <= 0) {
-      return '';
-    }
-
-    foreach (array('_ts_seo_description', 'ts_seo_description', '_meta_description', 'meta_description', 'description') as $meta_key) {
-      $value = get_post_meta($post_id, $meta_key, true);
-      if (!empty($value)) {
-        return ts_normalize_meta_text($value, 160);
-      }
-    }
-
-    return '';
+    return ts_get_custom_seo_text($post_id, array('_ts_seo_description', 'ts_seo_description', '_meta_description', 'meta_description', 'description'), 160);
   }
 }
 
@@ -318,6 +322,7 @@ if (!function_exists('ts_get_noindex_page_slugs')) {
       'recruit-thanks',
       'cleaning_thanks',
       'shuuri_thanks',
+      'airconchangelp_thanks',
     );
   }
 }
@@ -338,7 +343,10 @@ if (!function_exists('ts_get_fallback_meta_description')) {
       }
 
       if (has_excerpt($post_id)) {
-        return ts_normalize_meta_text(get_the_excerpt($post_id));
+        $excerpt = ts_normalize_meta_text(get_the_excerpt($post_id));
+        if ($excerpt !== '') {
+          return $excerpt;
+        }
       }
 
       $post = get_post($post_id);
@@ -369,12 +377,13 @@ if (!function_exists('ts_get_fallback_canonical_url')) {
       return '';
     }
 
-    if (is_paged()) {
-      return get_pagenum_link(max(1, (int) get_query_var('paged')));
+    if (is_singular()) {
+      // WordPress標準のcanonicalを使用し、分割投稿・コメントのページ番号にも対応する。
+      return wp_get_canonical_url(get_queried_object_id()) ?: '';
     }
 
-    if (is_singular()) {
-      return get_permalink();
+    if (is_paged()) {
+      return get_pagenum_link(max(1, (int) get_query_var('paged')));
     }
 
     if (is_front_page()) {
@@ -396,7 +405,7 @@ if (!function_exists('ts_get_fallback_canonical_url')) {
       if (is_array($post_type)) {
         $post_type = reset($post_type);
       }
-      return $post_type ? get_post_type_archive_link($post_type) : '';
+      return $post_type ? (get_post_type_archive_link($post_type) ?: '') : '';
     }
 
     if (is_author()) {
@@ -411,7 +420,7 @@ if (!function_exists('ts_get_fallback_canonical_url')) {
 
 // WordPress本体の singular canonical とテーマ側canonicalの重複を避ける。
 add_action('wp', function () {
-  if (!is_admin() && !ts_is_major_seo_plugin_active()) {
+  if (!is_admin()) {
     remove_action('wp_head', 'rel_canonical');
   }
 }, 0);
@@ -445,13 +454,13 @@ if (!function_exists('ts_render_seo_meta_box')) {
 ?>
     <p>
       <label for="ts_seo_title"><strong>SEOタイトル</strong></label><br>
-      <input type="text" id="ts_seo_title" name="ts_seo_title" value="<?php echo esc_attr($seo_title); ?>" class="widefat" maxlength="70">
+      <input type="text" id="ts_seo_title" name="ts_seo_title" value="<?php echo esc_attr($seo_title); ?>" class="widefat" maxlength="60">
       <span class="description">未入力の場合は通常のタイトルタグを使用します。目安は30〜60文字です。</span>
     </p>
     <p>
       <label for="ts_seo_description"><strong>メタディスクリプション</strong></label><br>
-      <textarea id="ts_seo_description" name="ts_seo_description" class="widefat" rows="4" maxlength="180"><?php echo esc_textarea($seo_description); ?></textarea>
-      <span class="description">未入力の場合は抜粋または本文冒頭から自動生成します。目安は80〜160文字です。</span>
+      <textarea id="ts_seo_description" name="ts_seo_description" class="widefat" rows="4" maxlength="160"><?php echo esc_textarea($seo_description); ?></textarea>
+      <span class="description">未入力の場合は各テンプレートの既定値や抜粋・本文を使用します。目安は80〜160文字です。</span>
     </p>
     <p>
       <label>
@@ -473,7 +482,7 @@ if (!function_exists('ts_save_seo_meta_box')) {
       return;
     }
 
-    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+    if ((defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) || wp_is_post_autosave($post_id) || wp_is_post_revision($post_id)) {
       return;
     }
 
@@ -595,7 +604,7 @@ if (!function_exists('ts_get_local_business_schema')) {
 if (!function_exists('ts_output_website_schema_json_ld')) {
   function ts_output_website_schema_json_ld()
   {
-    if (is_admin() || ts_is_major_seo_plugin_active() || !is_front_page()) {
+    if (is_admin() || !is_front_page()) {
       return;
     }
 
@@ -630,11 +639,11 @@ add_action('wp_head', 'ts_output_website_schema_json_ld', 20);
 if (!function_exists('ts_output_fallback_seo_meta')) {
   function ts_output_fallback_seo_meta()
   {
-    if (is_admin() || ts_is_major_seo_plugin_active()) {
+    if (is_admin()) {
       return;
     }
 
-    // Description tags are emitted by the active header/template to avoid duplicates.
+    // description は使用中のヘッダー・テンプレートから出力し、重複を防ぐ。
     $canonical = ts_get_fallback_canonical_url();
     if ($canonical !== '') {
       echo '<link rel="canonical" href="' . esc_url($canonical) . '">' . "\n";
@@ -646,7 +655,7 @@ add_action('wp_head', 'ts_output_fallback_seo_meta', 1);
 if (!function_exists('ts_adjust_robots_meta')) {
   function ts_adjust_robots_meta($robots)
   {
-    if (is_admin() || ts_is_major_seo_plugin_active()) {
+    if (is_admin()) {
       return $robots;
     }
 
@@ -655,10 +664,15 @@ if (!function_exists('ts_adjust_robots_meta')) {
     $robots['max-snippet']       = '-1';
     $robots['max-video-preview'] = '-1';
 
-    if (is_search() || is_404() || is_page(ts_get_noindex_page_slugs()) || (is_singular() && ts_is_noindex_singular())) {
+    // 管理画面の投稿別noindexは settings/seo-meta.php で適用する。
+    if (is_search() || is_404() || is_page(ts_get_noindex_page_slugs())) {
       unset($robots['index']);
       $robots['noindex'] = true;
-      $robots['follow']  = true;
+    }
+
+    // WordPressのサイト全体の非公開設定などによるnofollowを優先する。
+    if (!empty($robots['nofollow'])) {
+      unset($robots['follow']);
     }
 
     return $robots;
@@ -849,7 +863,6 @@ if (!function_exists('theme_enqueue_js_only_optimized_assets')) {
     $register_local_script('swiperjs',     'js/swiper-bundle.min.js', array(), 'defer');
     $register_local_script('scrollhint',   'js/scroll-hint.min.js',   array(), 'defer');
     $register_local_script('mainscripts',  'js/scripts.js',           array('jquery'), 'defer');
-    // $register_local_script('prohibited',  'js/prohibited.js',         array('jquery'), 'defer');
     $register_local_script('slider',       'js/slider.js',            array('jquery', 'swiperjs'), 'defer');
 
     if (is_page('costaircon')) {
@@ -1035,7 +1048,7 @@ if (function_exists('bcn_display_list')) {
         $breadcrumb_trail->breadcrumbs = array();
 
         // 現在ページ（リンクなし）
-        // bcn_breadcrumb は引数末尾で linked を指定できる（例: trueでリンクあり） :contentReference[oaicite:3]{index=3}
+        // bcn_breadcrumb は引数末尾で linked を指定できる（例: trueでリンクあり）
         $breadcrumb_trail->add(
           new bcn_breadcrumb($label, null, array('page'), null, null, false)
         );
@@ -1098,7 +1111,7 @@ function my_customize_query_total_posts($query)
   // 対象とする投稿タイプ
   $post_types = ['question', 'information', 'introduction', 'post'];
 
-  if (is_post_type_archive($post_types) || is_home() || is_category() || $query->is_tax(['infomation_item', 'question_cat'])) {
+  if ($query->is_post_type_archive($post_types) || $query->is_home() || $query->is_category() || $query->is_tax(['infomation_item', 'question_cat'])) {
     $query->set('posts_per_page', 9);
   }
 }
@@ -1157,6 +1170,9 @@ function categories_label()
   foreach ($terms as $term) {
     $class_attr = sprintf('cat_label cat_%s %s', esc_attr($term->slug), esc_attr($extra_class));
     $term_link  = get_term_link($term);
+    if (is_wp_error($term_link)) {
+      continue;
+    }
 
     $output .= sprintf(
       '<li><a href="%s" class="%s">%s</a></li>',
@@ -1168,19 +1184,6 @@ function categories_label()
 
   echo $output;
 }
-
-// ---------------------------------------------
-//  カスタム投稿表示件数変更
-// ---------------------------------------------
-// function change_posts_per_page($query) {
-//   if ( is_admin() || ! $query->is_main_query() )
-//       return;
-//   if ( $query->is_post_type_archive('post') ) {  // カスタム投稿タイプを指定
-//       $query->set( 'posts_per_page', '10' );  // 表示件数を指定
-//   }
-// }
-// add_action( 'pre_get_posts', 'change_posts_per_page' );
-
 
 // -------------------------------------
 // お知らせページ名称変更
@@ -1460,7 +1463,7 @@ add_action('wp_enqueue_scripts', function () {
       'question-live-search',
       get_theme_file_uri($rel_path),
       [],
-      $ver,   // nullにしない（キャッシュが残りやすい） :contentReference[oaicite:6]{index=6}
+      $ver,   // nullにしない（キャッシュが残りやすい）
       true
     );
 
@@ -1488,7 +1491,7 @@ add_action('wp_ajax_nopriv_question_live_search', 'question_live_search');
 
 function question_live_search()
 {
-  check_ajax_referer('question_search', 'nonce'); // nonce検証 :contentReference[oaicite:8]{index=8}
+  check_ajax_referer('question_search', 'nonce'); // nonce検証
 
   $keyword = isset($_POST['keyword']) ? sanitize_text_field(wp_unslash($_POST['keyword'])) : '';
   $term    = isset($_POST['term'])    ? sanitize_text_field(wp_unslash($_POST['term']))    : '';

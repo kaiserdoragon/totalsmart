@@ -26,7 +26,7 @@ function ts_get_seo_settings_post_id()
 
 function ts_get_saved_page_seo_text($field)
 {
-  if (!in_array($field, array('title', 'description'), true) || ts_is_major_seo_plugin_active()) {
+  if (!in_array($field, array('title', 'description'), true)) {
     return '';
   }
 
@@ -35,18 +35,7 @@ function ts_get_saved_page_seo_text($field)
     return '';
   }
 
-  $value = get_post_meta($post_id, '_ts_seo_' . $field, true);
-  $limit = $field === 'title' ? 60 : 160;
-
-  // 現在の管理画面が保存する値を優先。「0」も空欄として扱わない。
-  if (is_string($value) && $value !== '') {
-    return ts_normalize_meta_text($value, $limit);
-  }
-  if (!is_string($value)) {
-    return '';
-  }
-
-  // 過去のメタキーで保存した設定との互換性を維持する。
+  // 保存値と旧キーの取得は functions.php の共通関数に集約する。
   return $field === 'title'
     ? ts_get_custom_seo_title($post_id)
     : ts_get_custom_seo_description($post_id);
@@ -69,17 +58,20 @@ function ts_resolve_saved_seo_description($fallback)
 
 function ts_apply_saved_seo_robots($robots)
 {
-  if (ts_is_major_seo_plugin_active()) {
+  if (is_admin()) {
     return $robots;
   }
 
   $post_id = ts_get_seo_settings_post_id();
-  if ($post_id > 0 && get_post_meta($post_id, '_ts_seo_noindex', true) === '1') {
+  if ($post_id > 0 && ts_is_noindex_singular($post_id)) {
     unset($robots['index']);
     $robots['noindex'] = true;
   }
 
   // サンクスページやサイト全体の既存noindex・nofollowは解除しない。
+  if (!empty($robots['nofollow'])) {
+    unset($robots['follow']);
+  }
   return $robots;
 }
 add_filter('wp_robots', 'ts_apply_saved_seo_robots', 99);
