@@ -1,11 +1,12 @@
 <?php
 /*
 Template Name: 複合機
-Template Post Type:service
+Template Post Type: service
 */
 
 /*
-タイトルタグ・メタディスクリプションなどは「header-service.php」を参照
+タイトル・description の既定値はここで定義し、管理画面のSEO設定を優先する。
+meta description の出力は header-service.php、OGP の出力は settings/ogp.php を参照。
 */
 
 $title     = 'サービス';
@@ -30,12 +31,7 @@ $default_description = sprintf(
   $site_name
 );
 
-$seo_title = function_exists('ts_get_custom_seo_title') ? ts_get_custom_seo_title($post_id) : '';
-if ('' === $seo_title) {
-  $seo_title = $default_seo_title;
-}
-
-$service_description = function_exists('ts_get_custom_seo_description') ? ts_get_custom_seo_description($post_id) : '';
+$service_description = ts_get_custom_seo_description($post_id);
 if ('' === $service_description) {
   $service_description = $default_description;
 }
@@ -75,29 +71,19 @@ $faq_items = [
   ],
 ];
 
-$has_seo_plugin = function_exists('ts_is_major_seo_plugin_active')
-  ? ts_is_major_seo_plugin_active()
-  : (
-    defined('WPSEO_VERSION') ||
-    defined('RANK_MATH_VERSION') ||
-    defined('AIOSEO_VERSION') ||
-    defined('SEOPRESS_VERSION') ||
-    defined('SLIM_SEO_VERSION') ||
-    class_exists('The_SEO_Framework\\Load') ||
-    function_exists('rank_math')
-  );
-
-//タイトルタグの差し替え
-if (!$has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($document_title) use ($seo_title) {
-    if (is_singular('service')) {
-      return $seo_title;
-    }
-    return $document_title;
-  }, 20);
-}
+// 既定タイトル。保存済みのSEOタイトルは settings/seo-meta.php の優先度99で適用される。
+// canonical と robots は functions.php の共通処理で出力する。
+add_filter('pre_get_document_title', function ($document_title) use ($default_seo_title) {
+  if (is_singular('service')) {
+    return $default_seo_title;
+  }
+  return $document_title;
+}, 20);
 
 get_header('service');
+
+// テーマが出力した meta description と構造化データの説明をそろえる。
+$service_description = $GLOBALS['ts_meta_description_override'] ?? $service_description;
 ?>
 
 <main class="single_<?php echo esc_attr($post_slug); ?> single_detail_page">
@@ -113,15 +99,6 @@ get_header('service');
     $service_provider = [
       '@id' => $organization_id,
     ];
-
-    // SEOプラグイン利用時は、テーマ側の LocalBusiness ノードが出ない場合でも provider を自己完結させる。
-    if ($has_seo_plugin) {
-      $service_provider = [
-        '@type' => 'Organization',
-        'name'  => $site_name,
-        'url'   => home_url('/'),
-      ];
-    }
 
     $service_schema = [
       '@type'       => 'Service',
@@ -161,84 +138,71 @@ get_header('service');
       }, $faq_items),
     ];
 
-    $schema_graph = [$service_schema, $faq_schema];
+    $schema_graph = [
+      ts_get_local_business_schema(),
+      [
+        '@type'     => 'WebSite',
+        '@id'       => $website_id,
+        'url'       => home_url('/'),
+        'name'      => $site_name,
+        'inLanguage' => 'ja-JP',
+        'publisher' => [
+          '@id' => $organization_id,
+        ],
+      ],
+      [
+        '@type'           => 'BreadcrumbList',
+        '@id'             => $breadcrumb_id,
+        'itemListElement' => [
+          [
+            '@type'    => 'ListItem',
+            'position' => 1,
+            'name'     => 'TOP',
+            'item'     => home_url('/'),
+          ],
+          [
+            '@type'    => 'ListItem',
+            'position' => 2,
+            'name'     => $title,
+            'item'     => $service_archive_url,
+          ],
+          [
+            '@type'    => 'ListItem',
+            'position' => 3,
+            'name'     => $service_title,
+            'item'     => $service_url,
+          ],
+        ],
+      ],
+      [
+        '@type'       => 'WebPage',
+        '@id'         => $webpage_id,
+        'url'         => $service_url,
+        'name'        => $service_schema_name,
+        'description' => $service_description,
+        'inLanguage'  => 'ja-JP',
+        'isPartOf'    => [
+          '@id' => $website_id,
+        ],
+        'breadcrumb'  => [
+          '@id' => $breadcrumb_id,
+        ],
+        'mainEntity'  => [
+          '@id' => $service_id,
+        ],
+        'hasPart'     => [
+          '@id' => $faq_id,
+        ],
+      ],
+      $service_schema,
+      $faq_schema,
+    ];
 
-    if (!$has_seo_plugin) {
-      $provider_schema = function_exists('ts_get_local_business_schema')
-        ? ts_get_local_business_schema()
-        : [
-          '@type' => 'LocalBusiness',
-          '@id'   => $organization_id,
-          'name'  => $site_name,
-          'url'   => home_url('/'),
-        ];
-
-      $schema_graph = [
-        $provider_schema,
-        [
-          '@type'     => 'WebSite',
-          '@id'       => $website_id,
-          'url'       => home_url('/'),
-          'name'      => $site_name,
-          'inLanguage' => 'ja-JP',
-          'publisher' => [
-            '@id' => $organization_id,
-          ],
-        ],
-        [
-          '@type'           => 'BreadcrumbList',
-          '@id'             => $breadcrumb_id,
-          'itemListElement' => [
-            [
-              '@type'    => 'ListItem',
-              'position' => 1,
-              'name'     => 'TOP',
-              'item'     => home_url('/'),
-            ],
-            [
-              '@type'    => 'ListItem',
-              'position' => 2,
-              'name'     => $title,
-              'item'     => $service_archive_url,
-            ],
-            [
-              '@type'    => 'ListItem',
-              'position' => 3,
-              'name'     => $service_title,
-              'item'     => $service_url,
-            ],
-          ],
-        ],
-        [
-          '@type'       => 'WebPage',
-          '@id'         => $webpage_id,
-          'url'         => $service_url,
-          'name'        => $service_schema_name,
-          'description' => $service_description,
-          'inLanguage'  => 'ja-JP',
-          'isPartOf'    => [
-            '@id' => $website_id,
-          ],
-          'breadcrumb'  => [
-            '@id' => $breadcrumb_id,
-          ],
-          'mainEntity'  => [
-            '@id' => $service_id,
-          ],
-          'hasPart'     => [
-            '@id' => $faq_id,
-          ],
-        ],
-        $service_schema,
-        $faq_schema,
+    if ($service_image_url) {
+      $schema_graph[3]['primaryImageOfPage'] = [
+        '@type' => 'ImageObject',
+        'url'   => $service_image_url,
       ];
-
-      if ($service_image_url) {
-        $schema_graph[3]['primaryImageOfPage'] = [
-          '@type' => 'ImageObject',
-          'url'   => $service_image_url,
-        ];
-      }
     }
 
     $schema_data = [
@@ -272,7 +236,7 @@ get_header('service');
         <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_catch_hukugouki.png'); ?>" alt="複合機の見直しサービスのイメージ" width="667" height="490" loading="eager" fetchpriority="high" decoding="async">
       </div>
     </div>
-    <img class="camera_mv--bg" src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_bg.jpg'); ?>" alt="" width="1920" height="750" loading="eager" fetchpriority="high" decoding="async">
+    <img class="camera_mv--bg" src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_bg.jpg'); ?>" alt="" width="1920" height="750" loading="eager" decoding="async">
   </section>
 
   <section class="camera_lead hukugouki_lead">

@@ -1,11 +1,12 @@
 <?php
 /*
 Template Name: 防犯カメラ
-Template Post Type:service
+Template Post Type: service
 */
 
 /*
-タイトルタグ・メタディスクリプションなどは「header-service.php」を参照
+タイトル・description の既定値はここで定義し、管理画面のSEO設定を優先する。
+meta description の出力は header-service.php、OGP の出力は settings/ogp.php を参照。
 */
 
 $title     = 'サービス';
@@ -29,9 +30,7 @@ $default_description = sprintf(
   $site_name
 );
 
-$description_source = $post_id && function_exists('ts_get_custom_seo_description')
-  ? ts_get_custom_seo_description($post_id)
-  : '';
+$description_source = ts_get_custom_seo_description($post_id);
 
 if ('' === trim((string) $description_source)) {
   $description_source = $raw_excerpt;
@@ -43,20 +42,7 @@ if ('' === trim((string) $description_source)) {
   $description_source = $default_description;
 }
 
-if (function_exists('ts_normalize_meta_text')) {
-  $service_description = ts_normalize_meta_text($description_source, 140);
-} else {
-  $description_source = html_entity_decode((string) $description_source, ENT_QUOTES, get_bloginfo('charset') ?: 'UTF-8');
-  $description_source = wp_strip_all_tags($description_source);
-  $description_source = preg_replace('/\s+/u', ' ', $description_source);
-  $description_source = trim((string) $description_source);
-
-  if (function_exists('mb_strimwidth')) {
-    $service_description = mb_strimwidth($description_source, 0, 140, '...', 'UTF-8');
-  } else {
-    $service_description = wp_trim_words($description_source, 60, '...');
-  }
-}
+$service_description = ts_normalize_meta_text($description_source, 140);
 
 if ('' === $service_description) {
   $service_description = $default_description;
@@ -64,26 +50,26 @@ if ('' === $service_description) {
 
 $GLOBALS['ts_meta_description_override'] = $service_description;
 
-// タイトルタグ生成
-$seo_title = sprintf(
+// タイトルタグの既定値
+$default_seo_title = sprintf(
   '%sの設置・工事 | %s',
   $service_title ?: '防犯カメラ',
   $site_name
 );
 
-$has_seo_plugin = ts_is_major_seo_plugin_active();
-
-// タイトルタグの差し替え。robots は functions.php の wp_robots に一本化する。
-if (!$has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($document_title) use ($seo_title) {
-    if (is_singular('service')) {
-      return $seo_title;
-    }
-    return $document_title;
-  }, 20);
-}
+// 既定タイトル。保存済みのSEOタイトルは settings/seo-meta.php の優先度99で適用される。
+// canonical と robots は functions.php の共通処理で出力する。
+add_filter('pre_get_document_title', function ($document_title) use ($default_seo_title) {
+  if (is_singular('service')) {
+    return $default_seo_title;
+  }
+  return $document_title;
+}, 20);
 
 get_header('service');
+
+// テーマが出力した meta description と構造化データの説明をそろえる。
+$service_description = $GLOBALS['ts_meta_description_override'] ?? $service_description;
 ?>
 
 <main class="single_<?php echo esc_attr($post_slug); ?> single_detail_page">
@@ -98,15 +84,6 @@ get_header('service');
     $service_provider = [
       '@id' => $organization_id,
     ];
-
-    // SEOプラグイン利用時は、テーマ側の LocalBusiness ノードが出ない場合でも provider を自己完結させる。
-    if ($has_seo_plugin) {
-      $service_provider = [
-        '@type' => 'Organization',
-        'name'  => $site_name,
-        'url'   => home_url('/'),
-      ];
-    }
 
     $service_schema = [
       '@type'       => 'Service',
@@ -128,78 +105,67 @@ get_header('service');
       $service_schema['image'] = $service_image_url;
     }
 
-    $schema_graph = [$service_schema];
+    $schema_graph = [
+      ts_get_local_business_schema(),
+      [
+        '@type'     => 'WebSite',
+        '@id'       => $website_id,
+        'url'       => home_url('/'),
+        'name'      => $site_name,
+        'inLanguage' => 'ja-JP',
+        'publisher' => [
+          '@id' => $organization_id,
+        ],
+      ],
+      [
+        '@type'           => 'BreadcrumbList',
+        '@id'             => $breadcrumb_id,
+        'itemListElement' => [
+          [
+            '@type'    => 'ListItem',
+            'position' => 1,
+            'name'     => 'TOP',
+            'item'     => home_url('/'),
+          ],
+          [
+            '@type'    => 'ListItem',
+            'position' => 2,
+            'name'     => $title,
+            'item'     => $service_archive_url,
+          ],
+          [
+            '@type'    => 'ListItem',
+            'position' => 3,
+            'name'     => $service_title,
+            'item'     => $service_url,
+          ],
+        ],
+      ],
+      [
+        '@type'       => 'WebPage',
+        '@id'         => $webpage_id,
+        'url'         => $service_url,
+        'name'        => $service_title,
+        'description' => $service_description,
+        'inLanguage'  => 'ja-JP',
+        'isPartOf'    => [
+          '@id' => $website_id,
+        ],
+        'breadcrumb'  => [
+          '@id' => $breadcrumb_id,
+        ],
+        'mainEntity'  => [
+          '@id' => $service_id,
+        ],
+      ],
+      $service_schema,
+    ];
 
-    if (!$has_seo_plugin) {
-      $organization_schema = function_exists('ts_get_local_business_schema')
-        ? ts_get_local_business_schema()
-        : [
-          '@type' => 'Organization',
-          '@id'   => $organization_id,
-          'name'  => $site_name,
-          'url'   => home_url('/'),
-        ];
-
-      $schema_graph = [
-        $organization_schema,
-        [
-          '@type'     => 'WebSite',
-          '@id'       => $website_id,
-          'url'       => home_url('/'),
-          'name'      => $site_name,
-          'publisher' => [
-            '@id' => $organization_id,
-          ],
-        ],
-        [
-          '@type'           => 'BreadcrumbList',
-          '@id'             => $breadcrumb_id,
-          'itemListElement' => [
-            [
-              '@type'    => 'ListItem',
-              'position' => 1,
-              'name'     => 'TOP',
-              'item'     => home_url('/'),
-            ],
-            [
-              '@type'    => 'ListItem',
-              'position' => 2,
-              'name'     => $title,
-              'item'     => $service_archive_url,
-            ],
-            [
-              '@type'    => 'ListItem',
-              'position' => 3,
-              'name'     => $service_title,
-              'item'     => $service_url,
-            ],
-          ],
-        ],
-        [
-          '@type'       => 'WebPage',
-          '@id'         => $webpage_id,
-          'url'         => $service_url,
-          'name'        => $service_title,
-          'description' => $service_description,
-          'isPartOf'    => [
-            '@id' => $website_id,
-          ],
-          'breadcrumb'  => [
-            '@id' => $breadcrumb_id,
-          ],
-          'mainEntity'  => [
-            '@id' => $service_id,
-          ],
-        ],
-        $service_schema,
+    if ($service_image_url) {
+      $schema_graph[3]['primaryImageOfPage'] = [
+        '@type' => 'ImageObject',
+        'url'   => $service_image_url,
       ];
-
-      if ($service_image_url) {
-        $schema_graph[3]['primaryImageOfPage'] = [
-          '@type' => 'ImageObject',
-          'url'   => $service_image_url,
-        ];
-      }
     }
 
     $schema_data = [
@@ -233,7 +199,7 @@ get_header('service');
         <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_catch.png'); ?>" alt="防犯カメラ設置サービスのイメージ" width="515" height="645" loading="eager" fetchpriority="high" decoding="async">
       </div>
     </div>
-    <img class="camera_mv--bg" src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_bg.jpg'); ?>" alt="" width="1920" height="750" loading="eager" fetchpriority="high" decoding="async">
+    <img class="camera_mv--bg" src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_bg.jpg'); ?>" alt="" width="1920" height="750" loading="eager" decoding="async">
   </section>
 
   <section class="camera_lead">
@@ -301,7 +267,7 @@ get_header('service');
             <p>
               「入れ替えたいけど工事費が…」というご担当者様に
               喜ばれているのが、既存の同軸ケーブルを流用できる
-              5MAHDカメラシステムです。<br>
+              5M AHDカメラシステムです。<br>
               アナログカメラ時代の配線をそのままに、高画質なシス
               テムへ更新できます。<br>
               現有資産を活かしたコスト最適化を実現します。
@@ -329,7 +295,7 @@ get_header('service');
       <div class="u-txt_center">
         <h2 class="single_detail_page--ttl -double">
           現場の課題を解決する<br>
-          <span>3</span>つの課題
+          <span>3</span>つの最適解
         </h2>
       </div>
       <article>
@@ -350,7 +316,7 @@ get_header('service');
             「本当に注意すべき動き」だけを通知します。<br>
             また、高解像度の映像は万が一の際に明確な証拠映像となります。<br>
             誤報を抑えながら、必要なアラートに集中しやすくなります。<br>
-            工場・倉庫では侵入監視や搬入口確認、店舗では来店状況や導線把握、<br class="is-hidden_sp">
+            工場・倉庫では侵入監視や搬入口確認、店舗では来店状況や動線把握、<br class="is-hidden_sp">
             事務所や駐車場ではトラブル時の確認性向上につながります。
           </p>
           <strong>
@@ -421,7 +387,7 @@ get_header('service');
     <div class="camera_introduction--inner">
       <p>
         他にも熱源を検知するサーマルカメラ（夜間・視界不良時の不審者対策など）や、<br class="is-hidden_sp">
-        既存の同軸ケーブルにPoE給電を可能にするPoC対応カメラ、<br class="is-hidden_sp">
+        同軸ケーブルを通じて給電できるPoC（Power over Coax）対応カメラ、<br class="is-hidden_sp">
         複数の録画方式に対応するハイブリッドレコーダーなども取り扱っています。
       </p>
       <p>
@@ -450,7 +416,7 @@ get_header('service');
               警備システムとの連動で無駄な出動コストがかかっていました。<br>
               導入後は動物や天候による誤報が「ゼロ」になり、本当に必要な
               不審者の侵入時のみ正確にアラートが鳴る仕組みが完成しました。<br>
-              画質な映像を活用し、日中は工場内の安全管理や作業工程の確認
+              高画質な映像を活用し、日中は工場内の安全管理や作業工程の確認
               など、防犯以外の業務改善にも役立てています。
             </dd>
           </dl>
@@ -686,7 +652,7 @@ get_header('service');
         <span>岐阜県</span>
         <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/area_02.jpg'); ?>" alt="岐阜県の対応エリアイメージ" width="600" height="327" loading="lazy" decoding="async">
         <p>
-          岐阜県・大垣市・各務原市・多治見市・可児市・<br class="is-hidden_sp">
+          岐阜市・大垣市・各務原市・多治見市・可児市・<br class="is-hidden_sp">
           関市・高山市・および岐阜県全域に<br class="is-hidden_sp">
           対応しています。<br>
           岐阜市・大垣市周辺の倉庫や工場、<br class="is-hidden_sp">

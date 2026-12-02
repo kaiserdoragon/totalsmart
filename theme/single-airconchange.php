@@ -1,11 +1,12 @@
 <?php
 /*
 Template Name: 業務用エアコン交換・取り換え・買い替え
-Template Post Type:service
+Template Post Type: service
 */
 
 /*
-タイトルタグ・メタディスクリプションなどは「header-service.php」を参照
+タイトル・description の既定値はここで定義し、管理画面のSEO設定を優先する。
+meta description の出力は header-service.php、OGP の出力は settings/ogp.php を参照。
 */
 
 $title     = 'サービス';
@@ -30,38 +31,28 @@ $default_description = sprintf(
   $site_name
 );
 
-$seo_title = function_exists('ts_get_custom_seo_title') ? ts_get_custom_seo_title($post_id) : '';
-if ('' === $seo_title) {
-  $seo_title = $default_seo_title;
-}
-
-$service_description = function_exists('ts_get_custom_seo_description') ? ts_get_custom_seo_description($post_id) : '';
+$service_description = ts_get_custom_seo_description($post_id);
 if ('' === $service_description) {
   $service_description = $default_description;
 }
 
 $GLOBALS['ts_meta_description_override'] = $service_description;
 
-$service_schema_name = sprintf(
-  '%sの交換・取り換え・買い替え',
-  $service_title ?: '業務用エアコン'
-);
+$service_schema_name = '業務用エアコンの交換・取り換え・買い替え';
 
-$has_seo_plugin = ts_is_major_seo_plugin_active();
-
-//タイトルタグの差し替え
-if (!$has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($document_title) use ($seo_title) {
-    if (is_singular('service')) {
-      return $seo_title;
-    }
-    return $document_title;
-  }, 20);
-
-  // canonical と robots は functions.php の共通処理で出力する。
-}
+// 既定タイトル。保存済みのSEOタイトルは settings/seo-meta.php の優先度99で適用される。
+// canonical と robots は functions.php の共通処理で出力する。
+add_filter('pre_get_document_title', function ($document_title) use ($default_seo_title) {
+  if (is_singular('service')) {
+    return $default_seo_title;
+  }
+  return $document_title;
+}, 20);
 
 get_header('service');
+
+// テーマが出力した meta description と構造化データの説明をそろえる。
+$service_description = $GLOBALS['ts_meta_description_override'] ?? $service_description;
 ?>
 
 <main class="single_<?php echo esc_attr($post_slug); ?> single_detail_page">
@@ -95,74 +86,67 @@ get_header('service');
       $service_schema['image'] = $service_image_url;
     }
 
-    $schema_graph = [$service_schema];
+    $schema_graph = [
+      ts_get_local_business_schema(),
+      [
+        '@type'     => 'WebSite',
+        '@id'       => $website_id,
+        'url'       => home_url('/'),
+        'name'      => $site_name,
+        'inLanguage' => 'ja-JP',
+        'publisher' => [
+          '@id' => $organization_id,
+        ],
+      ],
+      [
+        '@type'           => 'BreadcrumbList',
+        '@id'             => $breadcrumb_id,
+        'itemListElement' => [
+          [
+            '@type'    => 'ListItem',
+            'position' => 1,
+            'name'     => 'TOP',
+            'item'     => home_url('/'),
+          ],
+          [
+            '@type'    => 'ListItem',
+            'position' => 2,
+            'name'     => $title,
+            'item'     => $service_archive_url,
+          ],
+          [
+            '@type'    => 'ListItem',
+            'position' => 3,
+            'name'     => $service_title,
+            'item'     => $service_url,
+          ],
+        ],
+      ],
+      [
+        '@type'       => 'WebPage',
+        '@id'         => $webpage_id,
+        'url'         => $service_url,
+        'name'        => $service_schema_name,
+        'description' => $service_description,
+        'inLanguage'  => 'ja-JP',
+        'isPartOf'    => [
+          '@id' => $website_id,
+        ],
+        'breadcrumb'  => [
+          '@id' => $breadcrumb_id,
+        ],
+        'mainEntity'  => [
+          '@id' => $service_id,
+        ],
+      ],
+      $service_schema,
+    ];
 
-    if (!$has_seo_plugin) {
-      $schema_graph = [
-        [
-          '@type' => 'Organization',
-          '@id'   => $organization_id,
-          'name'  => $site_name,
-          'url'   => home_url('/'),
-        ],
-        [
-          '@type'     => 'WebSite',
-          '@id'       => $website_id,
-          'url'       => home_url('/'),
-          'name'      => $site_name,
-          'publisher' => [
-            '@id' => $organization_id,
-          ],
-        ],
-        [
-          '@type'           => 'BreadcrumbList',
-          '@id'             => $breadcrumb_id,
-          'itemListElement' => [
-            [
-              '@type'    => 'ListItem',
-              'position' => 1,
-              'name'     => 'TOP',
-              'item'     => home_url('/'),
-            ],
-            [
-              '@type'    => 'ListItem',
-              'position' => 2,
-              'name'     => $title,
-              'item'     => $service_archive_url,
-            ],
-            [
-              '@type'    => 'ListItem',
-              'position' => 3,
-              'name'     => $service_title,
-              'item'     => $service_url,
-            ],
-          ],
-        ],
-        [
-          '@type'       => 'WebPage',
-          '@id'         => $webpage_id,
-          'url'         => $service_url,
-          'name'        => $service_schema_name,
-          'description' => $service_description,
-          'isPartOf'    => [
-            '@id' => $website_id,
-          ],
-          'breadcrumb'  => [
-            '@id' => $breadcrumb_id,
-          ],
-          'mainEntity'  => [
-            '@id' => $service_id,
-          ],
-        ],
-        $service_schema,
+    if ($service_image_url) {
+      $schema_graph[3]['primaryImageOfPage'] = [
+        '@type' => 'ImageObject',
+        'url'   => $service_image_url,
       ];
-
-      if ($service_image_url) {
-        $schema_graph[3]['primaryImageOfPage'] = [
-          '@type' => 'ImageObject',
-          'url'   => $service_image_url,
-        ];
-      }
     }
 
     $schema_data = [
@@ -216,7 +200,7 @@ get_header('service');
     <div class="container -lg">
       <h2 class="airconchange_lead--ttl">
         業務用エアコンの<span>不</span><span>調</span>や<span>老</span><span>朽</span><span>化</span>を<br class="is-hidden_sp">
-        そのままにしていませんか？？
+        そのままにしていませんか？
       </h2>
       <p class="airconchange_lead--txt">
         業務用エアコンの不調や老朽化を放置すると、<br class="is-hidden_sp">
@@ -269,7 +253,7 @@ get_header('service');
         <article>
           <h3>現在の機器が<br><span>交換時期か確認</span></h3>
           <div>
-            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/aircon_solution_01.jpg'); ?>" alt="" width="250" height="250">
+            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/aircon_solution_01.jpg'); ?>" alt="" width="250" height="250" loading="lazy" decoding="async">
             <p>
               「まだ修理で使えるのか」<br>「そろそろ交換したほうがよいのか」<br>
               使用年数や故障状況、部品供給、設置環境によって判断が変わります。<br>
@@ -280,7 +264,7 @@ get_header('service');
         <article>
           <h3>施設用途に合わせた<br><span>機器選定</span></h3>
           <div>
-            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/aircon_solution_02.jpg'); ?>" alt="" width="250" height="250">
+            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/aircon_solution_02.jpg'); ?>" alt="" width="250" height="250" loading="lazy" decoding="async">
             <p>
               業務用エアコンは部屋の広さだけで選ぶと能力不足や過剰設備につながる場合があります。<br>
               店舗・オフィス・クリニック・介護施設など、施設の用途、稼働時間、<br class="is-hidden_sp">熱源、天井高、利用人数に合わせて、適切な機種や馬力をご提案します。
@@ -290,7 +274,7 @@ get_header('service');
         <article>
           <h3><span>販売から取付工事</span><br>まで対応</h3>
           <div>
-            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/aircon_solution_03.jpg'); ?>" alt="" width="250" height="250">
+            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/aircon_solution_03.jpg'); ?>" alt="" width="250" height="250" loading="lazy" decoding="async">
             <p>
               業務用エアコンの導入・交換では、本体の選定だけでなく、設置条件、配管、電源、室外機の位置、工事日程まで確認が必要です。
               機器の販売から取付工事、試運転までまとめてご相談いただけるため、複数の業者に個別で依頼する手間を抑えられます。
@@ -300,7 +284,7 @@ get_header('service');
         <article>
           <h3>既存機器の<span>撤去・</span><br><span>フロン回収</span>も相談可能</h3>
           <div>
-            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/aircon_solution_04.jpg'); ?>" alt="" width="250" height="250">
+            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/aircon_solution_04.jpg'); ?>" alt="" width="250" height="250" loading="lazy" decoding="async">
             <p>
               古い業務用エアコンを交換する際は、新しい機器の設置だけでなく、既存機器の撤去やフロン回収まわりの確認も必要です。<br>
               交換時に必要となる撤去・回収まわりも含めて、現在の状況に合わせてご相談いただけます。
@@ -328,7 +312,7 @@ get_header('service');
           <p>
             業務用エアコンは、同じ馬力でも省エネ性能や制御機能によって、長期的な電気代が変わります。安い機種を選ぶと、初期費用は抑えられても、毎月の電気代で損をする可能性があります。<br>
             使用時間、部屋の広さ、天井高、人数、熱源、業種、営業日数を確認し、過剰スペックにも能力不足にもならない機種をご提案します。<br>
-            初期費用だけでなく、運用コストまで考えたサポートします。
+            初期費用だけでなく、運用コストまで考えてサポートします。
           </p>
         </li>
         <li>
@@ -399,10 +383,10 @@ get_header('service');
               特にランチタイムや満席の時間帯が心配でした。<br>
               お客様に「暑い」と思われるのは避けたいですし、夏本番に
               急に止まってしまうのも困ります。営業にできるだけ影響が
-              出ないように、早めに入れ替えを相談と思っていました。
+              出ないように、早めに入れ替えを相談したいと思っていました。
             </dd>
           </dl>
-          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_01_aircon.jpg'); ?>" alt="業務用エアコンの施工事例写真" width="500" height="348" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_01_aircon.jpg'); ?>" alt="天井カセット形エアコンの内部のイメージ" width="500" height="348" loading="lazy" decoding="async">
         </div>
       </article>
       <article>
@@ -414,10 +398,10 @@ get_header('service');
               ここ数年、エアコンの調子が悪くなることが増えていて、そのたび
               に修理を依頼していました。このまま修理を続けた方がいいのか、
               思い切って交換した方がいいのか判断できずにいました。<br>
-              業務中に止まると困るので、今後のことも考えて一度見てほしいとおもっていました。
+              業務中に止まると困るので、今後のことも考えて一度見てほしいと思っていました。
             </dd>
           </dl>
-          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/airconchange_construction_02.jpg'); ?>" alt="" width="500" height="348" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/airconchange_construction_02.jpg'); ?>" alt="天井に設置された業務用エアコンのイメージ" width="500" height="348" loading="lazy" decoding="async">
         </div>
       </article>
       <article>
@@ -427,13 +411,13 @@ get_header('service');
             <dt>新店舗に業務用エアコンを新規設置しました</dt>
             <dd>
               開業日が決まっているので、それまでにエアコンの設置を終わらせ
-              たいとおもっていました。内装工事も進んでいるのですが、どの
+              たいと思っていました。内装工事も進んでいるのですが、どの
               くらいの能力のエアコンが必要なのか分からなくて不安でした。<br>
               ドライヤーを使うので店内が暑くなりやすいと思いますし、お客様
-              に快適に過ごしてもらえる空調にしたいとおもっていました。
+              に快適に過ごしてもらえる空調にしたいと思っていました。
             </dd>
           </dl>
-          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/airconchange_construction_03.jpg'); ?>" alt="" width="500" height="348" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/airconchange_construction_03.jpg'); ?>" alt="設置工事について図面を確認する打ち合わせのイメージ" width="500" height="348" loading="lazy" decoding="async">
         </div>
       </article>
       <article>
@@ -449,7 +433,7 @@ get_header('service');
               てもらって増設を決めました。
             </dd>
           </dl>
-          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/airconchange_construction_04.jpg'); ?>" alt="" width="500" height="348" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/airconchange_construction_04.jpg'); ?>" alt="施設の天井に設置された複数のエアコンのイメージ" width="500" height="348" loading="lazy" decoding="async">
         </div>
       </article>
       <article>
@@ -461,10 +445,10 @@ get_header('service');
               エアコン自体はまだ動いているのですが、電気代が高くなってきて
               いるのが気になっていました。<br>
               古い機種をこのまま使い続けるより、新しいものに交換した方が結果的に安くなるのかを一度見てもらいました。
-              初期費用だけでなく、今後のランニングコストも含めてシミュレーションをしてもらって取り換えるようとおもいました。
+              初期費用だけでなく、今後のランニングコストも含めてシミュレーションをしてもらって取り換えようと思いました。
             </dd>
           </dl>
-          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/airconchange_construction_05.jpg'); ?>" alt="" width="500" height="348" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/airconchange_construction_05.jpg'); ?>" alt="天井カセット形の業務用エアコンのイメージ" width="500" height="348" loading="lazy" decoding="async">
         </div>
       </article>
     </div>
@@ -529,7 +513,7 @@ get_header('service');
           04
         </p>
         <div class="camera_flow--inner">
-          <h3>工事日調整</h3>
+          <h3>お見積もり・工事日調整</h3>
           <p>
             現地状況とご希望内容をもとに、機器本体・工事内容・撤去・フロン回収まわりを含めたお見積もりをご案内します。<br>
             内容にご納得いただけましたら、工事日程を調整し、機器手配へ進みます。店舗や施設の営業・業務への影響を抑えたい場合は、希望日程もあわせてご相談ください。
@@ -560,7 +544,6 @@ get_header('service');
           <p>
             設置工事が完了しましたら、試運転を行い、冷暖房の運転状況、風量、異音、水漏れ、リモコン操作などを確認します。<br>
             配管・電源まわりにも問題がないかを確認し、正常に運転できる状態であることを確認します。<br>
-            問題がないことを確認したうえで、お客様へお引き渡しします。
           </p>
         </div>
       </article>
@@ -638,7 +621,7 @@ get_header('service');
         </dd>
         <dt>他メーカーからの入れ替えもできますか？</dt>
         <dd>
-          可能です！他メーカーからの入替が7割です。
+          可能です。他メーカーからの入れ替えが7割です。
         </dd>
         <dt>支払い方法やリースは相談できますか？</dt>
         <dd>

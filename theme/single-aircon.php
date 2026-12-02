@@ -1,11 +1,12 @@
 <?php
 /*
 Template Name: 業務用エアコンクリーニング・修理
-Template Post Type:service
+Template Post Type: service
 */
 
 /*
-タイトルタグ・メタディスクリプションなどは「header-service.php」を参照
+タイトル・description の既定値はここで定義し、管理画面のSEO設定を優先する。
+meta description の出力は header-service.php、OGP の出力は settings/ogp.php を参照。
 */
 
 $title     = 'サービス';
@@ -30,38 +31,28 @@ $default_description = sprintf(
   $site_name
 );
 
-$seo_title = function_exists('ts_get_custom_seo_title') ? ts_get_custom_seo_title($post_id) : '';
-if ('' === $seo_title) {
-  $seo_title = $default_seo_title;
-}
-
-$service_description = function_exists('ts_get_custom_seo_description') ? ts_get_custom_seo_description($post_id) : '';
+$service_description = ts_get_custom_seo_description($post_id);
 if ('' === $service_description) {
   $service_description = $default_description;
 }
 
 $GLOBALS['ts_meta_description_override'] = $service_description;
 
-$service_schema_name = sprintf(
-  '%sのクリーニング・掃除・修理',
-  $service_title ?: '業務用エアコン'
-);
+$service_schema_name = '業務用エアコンのクリーニング・掃除・修理';
 
-$has_seo_plugin = ts_is_major_seo_plugin_active();
-
-//タイトルタグの差し替え
-if (!$has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($document_title) use ($seo_title) {
-    if (is_singular('service')) {
-      return $seo_title;
-    }
-    return $document_title;
-  }, 20);
-
-  // canonical と robots は functions.php の共通処理で出力する。
-}
+// 既定タイトル。保存済みのSEOタイトルは settings/seo-meta.php の優先度99で適用される。
+// canonical と robots は functions.php の共通処理で出力する。
+add_filter('pre_get_document_title', function ($document_title) use ($default_seo_title) {
+  if (is_singular('service')) {
+    return $default_seo_title;
+  }
+  return $document_title;
+}, 20);
 
 get_header('service');
+
+// テーマが出力した meta description と構造化データの説明をそろえる。
+$service_description = $GLOBALS['ts_meta_description_override'] ?? $service_description;
 ?>
 
 <main class="single_<?php echo esc_attr($post_slug); ?> single_detail_page">
@@ -95,74 +86,67 @@ get_header('service');
       $service_schema['image'] = $service_image_url;
     }
 
-    $schema_graph = [$service_schema];
+    $schema_graph = [
+      ts_get_local_business_schema(),
+      [
+        '@type'     => 'WebSite',
+        '@id'       => $website_id,
+        'url'       => home_url('/'),
+        'name'      => $site_name,
+        'inLanguage' => 'ja-JP',
+        'publisher' => [
+          '@id' => $organization_id,
+        ],
+      ],
+      [
+        '@type'           => 'BreadcrumbList',
+        '@id'             => $breadcrumb_id,
+        'itemListElement' => [
+          [
+            '@type'    => 'ListItem',
+            'position' => 1,
+            'name'     => 'TOP',
+            'item'     => home_url('/'),
+          ],
+          [
+            '@type'    => 'ListItem',
+            'position' => 2,
+            'name'     => $title,
+            'item'     => $service_archive_url,
+          ],
+          [
+            '@type'    => 'ListItem',
+            'position' => 3,
+            'name'     => $service_title,
+            'item'     => $service_url,
+          ],
+        ],
+      ],
+      [
+        '@type'       => 'WebPage',
+        '@id'         => $webpage_id,
+        'url'         => $service_url,
+        'name'        => $service_schema_name,
+        'description' => $service_description,
+        'inLanguage'  => 'ja-JP',
+        'isPartOf'    => [
+          '@id' => $website_id,
+        ],
+        'breadcrumb'  => [
+          '@id' => $breadcrumb_id,
+        ],
+        'mainEntity'  => [
+          '@id' => $service_id,
+        ],
+      ],
+      $service_schema,
+    ];
 
-    if (!$has_seo_plugin) {
-      $schema_graph = [
-        [
-          '@type' => 'Organization',
-          '@id'   => $organization_id,
-          'name'  => $site_name,
-          'url'   => home_url('/'),
-        ],
-        [
-          '@type'     => 'WebSite',
-          '@id'       => $website_id,
-          'url'       => home_url('/'),
-          'name'      => $site_name,
-          'publisher' => [
-            '@id' => $organization_id,
-          ],
-        ],
-        [
-          '@type'           => 'BreadcrumbList',
-          '@id'             => $breadcrumb_id,
-          'itemListElement' => [
-            [
-              '@type'    => 'ListItem',
-              'position' => 1,
-              'name'     => 'TOP',
-              'item'     => home_url('/'),
-            ],
-            [
-              '@type'    => 'ListItem',
-              'position' => 2,
-              'name'     => $title,
-              'item'     => $service_archive_url,
-            ],
-            [
-              '@type'    => 'ListItem',
-              'position' => 3,
-              'name'     => $service_title,
-              'item'     => $service_url,
-            ],
-          ],
-        ],
-        [
-          '@type'       => 'WebPage',
-          '@id'         => $webpage_id,
-          'url'         => $service_url,
-          'name'        => $service_schema_name,
-          'description' => $service_description,
-          'isPartOf'    => [
-            '@id' => $website_id,
-          ],
-          'breadcrumb'  => [
-            '@id' => $breadcrumb_id,
-          ],
-          'mainEntity'  => [
-            '@id' => $service_id,
-          ],
-        ],
-        $service_schema,
+    if ($service_image_url) {
+      $schema_graph[3]['primaryImageOfPage'] = [
+        '@type' => 'ImageObject',
+        'url'   => $service_image_url,
       ];
-
-      if ($service_image_url) {
-        $schema_graph[3]['primaryImageOfPage'] = [
-          '@type' => 'ImageObject',
-          'url'   => $service_image_url,
-        ];
-      }
     }
 
     $schema_data = [
@@ -199,14 +183,14 @@ get_header('service');
         <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_catch_aircon.png'); ?>" alt="業務用エアコンクリーニング・掃除・修理サービス" width="517" height="635" loading="eager" fetchpriority="high" decoding="async">
       </div>
     </div>
-    <img class="camera_mv--bg" src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_bg.jpg'); ?>" alt="" width="1920" height="750" loading="eager" fetchpriority="high" decoding="async">
+    <img class="camera_mv--bg" src="<?php echo esc_url(get_template_directory_uri() . '/img/service/mv_bg.jpg'); ?>" alt="" width="1920" height="750" loading="eager" decoding="async">
   </section>
 
   <section class="aircon_lead sec bg_darkblue">
     <div class="container -lg">
       <h2 class="aircon_lead--ttl">
         業務用エアコンで<br class="is-hidden_sp">
-        このような<b><span>お</span><span>悩</span><span>み</span></b>はありませんか？？
+        このような<b><span>お</span><span>悩</span><span>み</span></b>はありませんか？
       </h2>
       <p class="aircon_lead--txt">
         業務用エアコンの不調は、クリーニング・掃除で改善する場合と<br class="is-hidden_sp">
@@ -223,7 +207,7 @@ get_header('service');
           </li>
         </ul>
         <div class="aircon_lead--catch">
-          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/aircon_lead_catch.png'); ?>" alt="業務用エアコンのクリーニングと修理の相談イメージ" width="562" height="351" loading="eager" fetchpriority="high" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/aircon_lead_catch.png'); ?>" alt="業務用エアコンのクリーニングと修理の相談イメージ" width="562" height="351" loading="lazy" decoding="async">
         </div>
         <div class="tab_change--content -show" id="tab-1" role="tabpanel" aria-labelledby="tab-label-1" tabindex="0">
           <section class="aircon_lead--inner">
@@ -307,7 +291,7 @@ get_header('service');
             汚れの原因にしっかり対応し、
             清潔な空調環境へ整えます。
           </p>
-          <a href="<?php echo esc_url(home_url('/service/aircon/#symptoms_cleaning')); ?>">
+          <a href="<?php echo esc_url($service_url . '#symptoms_cleaning'); ?>">
             クリーニングで改善できる症状を知る
           </a>
         </div>
@@ -323,7 +307,7 @@ get_header('service');
             迅速に対応し、原因を確認したうえで
             必要な修理内容をご案内します。
           </p>
-          <a href="<?php echo esc_url(home_url('/service/aircon/#symptoms_shuuri')); ?>">
+          <a href="<?php echo esc_url($service_url . '#symptoms_shuuri'); ?>">
             修理で改善できる症状を知る
           </a>
         </div>
@@ -397,7 +381,7 @@ get_header('service');
         気になる症状がある場合は、早めの点検・修理がおすすめです。
       </p>
       <div class="aircon_symptoms--contents">
-        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/symptoms_01.png'); ?>" alt="業務用エアコンが冷えない症状のイメージ" width="240" height="240" loading="lazy" decoding="async">
+        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/symptoms_06.png'); ?>" alt="業務用エアコンが冷えない症状のイメージ" width="240" height="240" loading="lazy" decoding="async">
         <div>
           <h3>冷えない・暖まらない</h3>
           <p>
@@ -408,7 +392,7 @@ get_header('service');
         </div>
       </div>
       <div class="aircon_symptoms--contents">
-        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/symptoms_02.png'); ?>" alt="業務用エアコンの水漏れ症状のイメージ" width="240" height="240" loading="lazy" decoding="async">
+        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/symptoms_07.png'); ?>" alt="業務用エアコンの水漏れ症状のイメージ" width="240" height="240" loading="lazy" decoding="async">
         <div>
           <h3>水漏れしている</h3>
           <p>
@@ -419,7 +403,7 @@ get_header('service');
         </div>
       </div>
       <div class="aircon_symptoms--contents">
-        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/symptoms_03.png'); ?>" alt="業務用エアコンの異音症状のイメージ" width="240" height="240" loading="lazy" decoding="async">
+        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/symptoms_08.png'); ?>" alt="業務用エアコンの異音症状のイメージ" width="240" height="240" loading="lazy" decoding="async">
         <div>
           <h3>異音がする</h3>
           <p>
@@ -430,7 +414,7 @@ get_header('service');
         </div>
       </div>
       <div class="aircon_symptoms--contents">
-        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/symptoms_04.png'); ?>" alt="業務用エアコンの電源不良症状のイメージ" width="240" height="240" loading="lazy" decoding="async">
+        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/symptoms_05.png'); ?>" alt="業務用エアコンを点検する作業員のイメージ" width="240" height="240" loading="lazy" decoding="async">
         <div>
           <h3>電源が入らない・途中で止まる</h3>
           <p>
@@ -512,7 +496,7 @@ get_header('service');
           <dl>
             <dt>クリニック<br class="is-hidden_pc">【業務用エアコンクリーニング】</dt>
             <dd>
-              院内の嫌なニオイがするようになり、内部までは自分たちでは対応できず、衛生面でも不安がありました。<br>
+              院内で嫌なニオイがするようになり、内部までは自分たちでは対応できず、衛生面でも不安がありました。<br>
               今回は内部の汚れが原因の可能性が高いと説明してもらえたので、安心してお願いしました。<br>
               作業後は気になっていたニオイがやわらぎ、空気環境がすっきりしたように感じました。<br>
               定期的なクリーニングは必要だと実感しました。<br>
@@ -533,7 +517,7 @@ get_header('service');
               対応後はしっかり冷えるようになりました。
             </dd>
           </dl>
-          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_02_aircon.jpg'); ?>" alt="" width="500" height="348" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_02_aircon.jpg'); ?>" alt="天井カセット形エアコンを点検する作業員のイメージ" width="500" height="348" loading="lazy" decoding="async">
         </div>
       </article>
       <article>
@@ -546,7 +530,7 @@ get_header('service');
               自分たちで表面の掃除はしていましたが、内部の汚れまでは対応できず、専門業者に相談しました。<br>
               現地で状態を確認してもらい、分解洗浄が必要な理由や作業内容を分かりやすく説明してもらえました。<br>
               作業後はニオイや見た目の不安が軽くなり、定期的な業務用エアコン掃除の必要性を感じました。<br>
-              カメラの存在自体が強力な威嚇となり、クリーニング後は吹き出し口の汚れが目立ちにくくなり、店内の空気も清潔に保ちやすくなりました。
+              クリーニング後は吹き出し口の汚れが目立ちにくくなり、店内の空気も清潔に保ちやすくなりました。
             </dd>
           </dl>
           <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_03_aircon.jpg'); ?>" alt="美容院の業務用エアコンクリーニング事例" width="500" height="348" loading="lazy" decoding="async">
@@ -564,7 +548,7 @@ get_header('service');
               対応後は水漏れの不安が解消され、通常通り使用できるようになりました。
             </dd>
           </dl>
-          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_04_aircon.jpg'); ?>" alt="" width="500" height="348" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/construction_04_aircon.jpg'); ?>" alt="天井カセット形エアコンを確認する作業員のイメージ" width="500" height="348" loading="lazy" decoding="async">
         </div>
       </article>
     </div>
