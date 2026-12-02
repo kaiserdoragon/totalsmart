@@ -79,24 +79,18 @@ $faq_items = [
   ],
 ];
 
-$has_seo_plugin = ts_is_major_seo_plugin_active();
-
 // 既定タイトル。保存済みのSEOタイトルは settings/seo-meta.php の優先度99で適用される。
-if (!$has_seo_plugin) {
-  add_filter('pre_get_document_title', function ($document_title) use ($default_seo_title) {
-    if (is_singular('service')) {
-      return $default_seo_title;
-    }
-    return $document_title;
-  }, 20);
-}
+add_filter('pre_get_document_title', function ($document_title) use ($default_seo_title) {
+  if (is_singular('service')) {
+    return $default_seo_title;
+  }
+  return $document_title;
+}, 20);
 
 get_header('service');
 
 // テーマが出力した meta description と構造化データの説明をそろえる。
-if (!$has_seo_plugin) {
-  $service_description = $GLOBALS['ts_meta_description_override'] ?? $service_description;
-}
+$service_description = $GLOBALS['ts_meta_description_override'] ?? $service_description;
 ?>
 
 <main class="single_<?php echo esc_attr($post_slug); ?> single_detail_page">
@@ -112,15 +106,6 @@ if (!$has_seo_plugin) {
     $service_provider = [
       '@id' => $organization_id,
     ];
-
-    // SEOプラグイン利用時は、テーマ側の LocalBusiness ノードが出ない場合でも provider を自己完結させる。
-    if ($has_seo_plugin) {
-      $service_provider = [
-        '@type' => 'Organization',
-        'name'  => $site_name,
-        'url'   => home_url('/'),
-      ];
-    }
 
     $service_schema = [
       '@type'       => 'Service',
@@ -160,77 +145,73 @@ if (!$has_seo_plugin) {
       }, $faq_items),
     ];
 
-    $schema_graph = [$service_schema, $faq_schema];
+    $provider_schema = ts_get_local_business_schema();
 
-    if (!$has_seo_plugin) {
-      $provider_schema = ts_get_local_business_schema();
+    $schema_graph = [
+      $provider_schema,
+      [
+        '@type'     => 'WebSite',
+        '@id'       => $website_id,
+        'url'       => home_url('/'),
+        'name'      => $site_name,
+        'inLanguage' => 'ja-JP',
+        'publisher' => [
+          '@id' => $organization_id,
+        ],
+      ],
+      [
+        '@type'           => 'BreadcrumbList',
+        '@id'             => $breadcrumb_id,
+        'itemListElement' => [
+          [
+            '@type'    => 'ListItem',
+            'position' => 1,
+            'name'     => 'TOP',
+            'item'     => home_url('/'),
+          ],
+          [
+            '@type'    => 'ListItem',
+            'position' => 2,
+            'name'     => $title,
+            'item'     => $service_archive_url,
+          ],
+          [
+            '@type'    => 'ListItem',
+            'position' => 3,
+            'name'     => $service_title,
+            'item'     => $service_url,
+          ],
+        ],
+      ],
+      [
+        '@type'       => 'WebPage',
+        '@id'         => $webpage_id,
+        'url'         => $service_url,
+        'name'        => $service_schema_name,
+        'description' => $service_description,
+        'inLanguage'  => 'ja-JP',
+        'isPartOf'    => [
+          '@id' => $website_id,
+        ],
+        'breadcrumb'  => [
+          '@id' => $breadcrumb_id,
+        ],
+        'mainEntity'  => [
+          '@id' => $service_id,
+        ],
+        'hasPart'     => [
+          '@id' => $faq_id,
+        ],
+      ],
+      $service_schema,
+      $faq_schema,
+    ];
 
-      $schema_graph = [
-        $provider_schema,
-        [
-          '@type'     => 'WebSite',
-          '@id'       => $website_id,
-          'url'       => home_url('/'),
-          'name'      => $site_name,
-          'inLanguage' => 'ja-JP',
-          'publisher' => [
-            '@id' => $organization_id,
-          ],
-        ],
-        [
-          '@type'           => 'BreadcrumbList',
-          '@id'             => $breadcrumb_id,
-          'itemListElement' => [
-            [
-              '@type'    => 'ListItem',
-              'position' => 1,
-              'name'     => 'TOP',
-              'item'     => home_url('/'),
-            ],
-            [
-              '@type'    => 'ListItem',
-              'position' => 2,
-              'name'     => $title,
-              'item'     => $service_archive_url,
-            ],
-            [
-              '@type'    => 'ListItem',
-              'position' => 3,
-              'name'     => $service_title,
-              'item'     => $service_url,
-            ],
-          ],
-        ],
-        [
-          '@type'       => 'WebPage',
-          '@id'         => $webpage_id,
-          'url'         => $service_url,
-          'name'        => $service_schema_name,
-          'description' => $service_description,
-          'inLanguage'  => 'ja-JP',
-          'isPartOf'    => [
-            '@id' => $website_id,
-          ],
-          'breadcrumb'  => [
-            '@id' => $breadcrumb_id,
-          ],
-          'mainEntity'  => [
-            '@id' => $service_id,
-          ],
-          'hasPart'     => [
-            '@id' => $faq_id,
-          ],
-        ],
-        $service_schema,
-        $faq_schema,
+    if ($service_image_url) {
+      $schema_graph[3]['primaryImageOfPage'] = [
+        '@type' => 'ImageObject',
+        'url'   => $service_image_url,
       ];
-
-      if ($service_image_url) {
-        $schema_graph[3]['primaryImageOfPage'] = [
-          '@type' => 'ImageObject',
-          'url'   => $service_image_url,
-        ];
-      }
     }
 
     $schema_data = [

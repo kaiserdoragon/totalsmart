@@ -25,30 +25,26 @@
   <meta name="format-detection" content="telephone=no">
 
   <?php
-  $ts_has_seo_plugin = ts_is_major_seo_plugin_active();
-  $ts_meta_desc = '';
+  // SEOプラグインは使用せず、テーマ側で meta description を出力する。
+  $ts_meta_desc = ts_normalize_meta_text($GLOBALS['ts_meta_description_override'] ?? '', 160);
 
-  if (!$ts_has_seo_plugin) {
-    $ts_meta_desc = ts_normalize_meta_text($GLOBALS['ts_meta_description_override'] ?? '', 160);
+  if ('' === $ts_meta_desc) {
+    $ts_meta_desc = ts_get_fallback_meta_description();
+  }
 
-    if ('' === $ts_meta_desc) {
-      $ts_meta_desc = ts_get_fallback_meta_description();
-    }
+  if ('' === $ts_meta_desc) {
+    $ts_object_id = is_singular() ? get_queried_object_id() : 0;
+    $title = $ts_object_id ? wp_strip_all_tags(get_the_title($ts_object_id)) : '';
+    $ts_meta_desc = $title
+      ? "{$title}について。トータルスマート株式会社のサービスページです。"
+      : 'トータルスマート株式会社のサービスページです。';
+    $ts_meta_desc = ts_normalize_meta_text($ts_meta_desc, 160);
+  }
 
-    if ('' === $ts_meta_desc) {
-      $ts_object_id = is_singular() ? get_queried_object_id() : 0;
-      $title = $ts_object_id ? wp_strip_all_tags(get_the_title($ts_object_id)) : '';
-      $ts_meta_desc = $title
-        ? "{$title}について。トータルスマート株式会社のサービスページです。"
-        : 'トータルスマート株式会社のサービスページです。';
-      $ts_meta_desc = ts_normalize_meta_text($ts_meta_desc, 160);
-    }
-
-    // 保存済みのSEO設定を優先し、OGP 側にも同じ description を渡す。
-    $ts_meta_desc = ts_resolve_saved_seo_description($ts_meta_desc);
-    if ('' !== $ts_meta_desc) {
-      $GLOBALS['ts_meta_description_override'] = $ts_meta_desc;
-    }
+  // 保存済みのSEO設定を優先し、OGP 側にも同じ description を渡す。
+  $ts_meta_desc = ts_resolve_saved_seo_description($ts_meta_desc);
+  if ('' !== $ts_meta_desc) {
+    $GLOBALS['ts_meta_description_override'] = $ts_meta_desc;
   }
   ?>
 
@@ -56,7 +52,7 @@
     <title><?php echo esc_html(wp_get_document_title()); ?></title>
   <?php endif; ?>
 
-  <?php if (!$ts_has_seo_plugin && $ts_meta_desc !== '') : ?>
+  <?php if ($ts_meta_desc !== '') : ?>
     <meta name="description" content="<?php echo esc_attr($ts_meta_desc); ?>">
   <?php endif; ?>
 
