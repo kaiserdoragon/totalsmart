@@ -278,20 +278,21 @@ get_header('service');
   <section class="camera_lead hukugouki_lead">
     <div class="container -md">
       <h2>
-        複合機の見直し・導入で<br>
+        UTMの導入で<br>
         このような<span>お悩み</span>はありませんか？
       </h2>
       <ul>
-        <li>毎月のリース料金や印刷の<span>料金が高い気がする</span></li>
-        <li><span>購入・リース・レンタル</span>のどれを選べばいいのかわからない</li>
-        <li>自社に合う<span>機種がわからない</span></li>
-        <li>故障時やトナー交換など<span>保守対応が不安</span></li>
-        <li><span>紙書類の管理やスキャン業務</span>を効率化したい</li>
+        <li><span>サイバー攻撃</span>や<span>ウイルス感染</span>から会社を守りたい</li>
+        <li><span>情報漏洩</span>や<span>社内の機密情報</span>の漏えいが心配</li>
+        <li>自社に適した<span>UTMのメーカーや機種が分からない</span></li>
+        <li>UTMの<span>導入費用やランニングコストを抑えたい</span></li>
+        <li>を効セキュリティに詳しい人材がいなくて、<span>導入後の運用が不安</span></li>
       </ul>
       <p>
-        複合機は、単に安い機種を選べばよいわけではありません。<br>
-        月間の印刷枚数、A3利用の有無、カラー比率、設置スペース、保守内容まで含めて、
-        自社に合った機種と契約方法を選ぶことが重要です。
+        UTMは、単に安い機種を選べばよいわけではありません。<br>
+        利用人数や接続端末数、通信量、必要なセキュリティ機能、<br class="is-hidden_sp">
+        ライセンス費用、保守・サポート内容まで含めて、<br class="is-hidden_sp">
+        自社のネットワーク環境に適した機種と契約方法を選ぶことが重要です。
       </p>
     </div>
   </section>
@@ -313,37 +314,32 @@ get_header('service');
       <div class="container camera_reason--inner">
         <ol>
           <li>
-            <h3>最適な複合機を提案</h3>
+            <h3>最適なUTMを提案</h3>
             <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/reason_02.png'); ?>" alt="利用状況に合った複合機提案のイメージ" width="240" height="240" loading="lazy" decoding="async">
             <p>
-              複合機は、会社の規模や印刷枚数、A3利用の有無、設置スペースによって最適な機種が変わります。<br>
-              必要以上に高い機種をすすめるのではなく、現在の利用状況やご希望を確認したうえで、中小企業に合った複合機をご提案します。
+              UTMは、企業の規模やネットワーク環境によって適した機種が異なります。利用人数や接続端末数、通信量、必要なセキュリティ機能などを丁寧に確認し、お客様の事業内容や課題に合わせて、性能と運用時の使いやすさを考慮した最適なUTMの導入プランをご提案します。
             </p>
           </li>
           <li>
-            <h3>リース・購入をまとめて相談</h3>
+            <h3>費用と性能のバランスを重視</h3>
             <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/reason_03.png'); ?>" alt="複合機のリース・購入相談のイメージ" width="240" height="240" loading="lazy" decoding="async">
             <p>
-              現在利用中の複合機のコスト見直しにも対応しています。<br>
-              月額リース料、カウンター料金、保守内容、機種スペックなどを整理し、無駄なコストが発生していないか確認できます。
-              リースと購入のどちらがよいか迷っている場合も、導入条件に合わせて比較できます。
+              UTMの導入では、本体価格だけでなく、ライセンス費用や保守費用などの継続的なコストも重要です。<br>
+              必要なセキュリティ機能や通信性能を考慮し、過剰なスペックや不要な費用を抑えながら、お客様のご予算やご要望に合わせた費用対効果の高い導入プランをご提案します。
             </p>
           </li>
           <li>
-            <h3>圧倒的なコスト最適化</h3>
+            <h3>導入から運用までサポート</h3>
             <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/reason_04.png'); ?>" alt="コスト最適化のイメージ" width="240" height="240" loading="lazy" decoding="async">
             <p>
-              複合機の費用は、本体価格や月額リース料だけでなく、カウンター料金、保守料金、消耗品まで含めて判断する必要があります。<br>
-              現在の契約内容と月間印刷枚数、カラー比率などを整理し、必要な機能を確保しながら総コストを見直します。<br>
-              過剰なスペックや使っていないオプションを省き、無駄の少ない導入プランをご提案します。
+              UTMの機種選定から設置、初期設定、導入後の運用まで一貫してサポートします。セキュリティに関する専門知識がないお客様にも分かりやすくご説明し、導入時の疑問や日々の運用上のお悩みに対応することで、安心してUTMをご利用いただける環境づくりを支援します。
             </p>
           </li>
           <li>
             <h3>愛知・岐阜・三重・静岡に対応</h3>
             <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/reason_01.png'); ?>" alt="東海4県への複合機導入対応のイメージ" width="240" height="240" loading="lazy" decoding="async">
             <p>
-              愛知県・岐阜県・三重県・静岡県の中小企業様向けに、複合機の新規導入・リース・購入・コスト見直しのご相談に対応しています。<br>
-              事務所、店舗、工場、士業事務所など、利用環境に合わせて、導入前の機種選定から費用の確認までご相談いただけます。
+              愛知・岐阜・三重・静岡の東海4県に対応し、地域に根差したサービスをご提供します。UTMの購入や導入に関するご相談から、導入後のお困りごとまで、お客様との距離の近さを活かしたきめ細かな対応で、地元中小企業のネットワークセキュリティ対策をサポートします。
             </p>
           </li>
         </ol>
@@ -351,91 +347,110 @@ get_header('service');
     </div>
   </section>
 
-  <section class="camera_assignment hukugouki_assignment sec" id="hukugouki_assignment">
+  <section class="utm_assignment sec" id="hukugouki_assignment">
     <div class="container -md">
-      <div class="u-txt_center">
+      <div class="utm_assignment--lead">
         <h2 class="single_detail_page--ttl -double">
           現場の課題を解決する<br>
           <span>3</span>つの提案
         </h2>
+        <p>
+          複合機は、会社の規模や使い方によって最適な機種が変わります。<br>
+          「とにかく高機能な機種」を選ぶのではなく、印刷枚数、A3利用の有無、設置スペース、<br class="is-hidden_sp">
+          スキャン・FAXの利用頻度まで考えて選ぶことが大切です。<br>
+          当社では、中小企業の現場でよくある課題に合わせて、<br class="is-hidden_sp">
+          用途に合った複合機をご提案しています。
+        </p>
       </div>
       <article>
         <h3>
-          SHARP BP-61C26
+          SS7000Ⅲ
         </h3>
-        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/assignment_01_huugouki.jpg'); ?>" alt="SHARP BP-61C26 A3カラー複合機" width="600" height="327" loading="lazy" decoding="async">
-        <div class="camera_assignment--inner">
-          <h4>標準的なA3カラー複合機を導入したい企業へ</h4>
+        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/assignment_01_utm.jpg'); ?>" alt="SS7000Ⅲ" width="600" height="400" loading="lazy" decoding="async">
+        <div class="utm_assignment--inner">
+          <h4>ネットワークセキュリティを強化したい企業へ</h4>
           <ul>
-            <li>A3サイズの印刷やコピーを使う</li>
-            <li>標準的で使いやすい複合機を選びたい</li>
-            <li>コストと性能のバランスを重視したい</li>
+            <li>不正アクセスやウイルス感染のリスクを軽減したい</li>
+            <li>社内ネットワークのセキュリティ対策をまとめて行いたい</li>
+            <li>導入後のサポート体制も重視したい</li>
           </ul>
           <p>
-            「A3も使いたい」「カラー印刷も必要」「でも必要以上に高い機種は避けたい」<br>
-            そのような場合には「SHARP BP-61C26」です。<br>
+            「情報漏えいを防ぎたい」「サイバー攻撃への対策を強化したい」<br>
+            「でもセキュリティ管理に手間やコストをかけすぎたくない」<br>
+            そのような場合には「サクサ SS7000Ⅲ」です。<br>
             <br>
-            BP-61C26は、A4ヨコで1分間に26枚のコピー・プリントに<br class="is-hidden_sp">対応したA3カラー複合機です。<br>
-            日常的な見積書、請求書、契約書、社内資料、図面、提案資料など、<br class="is-hidden_sp">幅広いオフィス業務に対応できます。<br>
-            印刷速度が高い上位機種もありますが、一般的な中小企業では、<br class="is-hidden_sp">必要以上に高速な機種を選ぶよりも、利用頻度と月額コストの<br class="is-hidden_sp">バランスを重視することが重要です。
+            SS7000Ⅲは、不正アクセス対策、ウイルス検知、Webフィルタリング、情報漏えい対策など、
+            複数のセキュリティ機能を1台に集約したUTM（統合脅威管理アプライアンス）です。<br>
+            外部からのサイバー攻撃だけでなく、社内からの不正な通信やウイルスの拡散など、
+            さまざまなセキュリティリスクの軽減を支援します。<br>
+            PCウイルス駆除サービスやサイバー保険サービス、リモート保守サポートが標準で付帯しているため、導入後の万が一のトラブルにも備えられます。<br>
+            中小企業のセキュリティ対策では、機能や性能だけでなく、導入・運用コストとサポート体制のバランスを重視することが重要です。<br>
           </p>
         </div>
       </article>
       <article>
         <h3>
-          KYOCERA TASKalfa MZ2501ci
+          NISG 9000Std
         </h3>
-        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/assignment_02_huugouki.jpg'); ?>" alt="KYOCERA TASKalfa MZ2501ci A3カラー複合機" width="600" height="327" loading="lazy" decoding="async">
-        <div class="camera_assignment--inner">
-          <h4>クラウド連携・文書管理・DXを進めたい企業へ</h4>
+        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/assignment_02_utm.jpg'); ?>" alt="NISG 9000Std" width="600" height="400" loading="lazy" decoding="async">
+        <div class="utm_assignment--inner">
+          <h4>ネットワークの安定性と管理のしやすさを重視する企業へ</h4>
           <ul>
-            <li>紙書類をPDF化して管理したい</li>
-            <li>経理・総務・事務作業を効率化したい</li>
-            <li>クラウド保存や文書共有を活用したい</li>
+            <li>社内ネットワークの状況を一元管理したい</li>
+            <li>通信障害による業務停止のリスクを軽減したい</li>
+            <li>外出先や別拠点から安全に社内ネットワークへ接続したい</li>
           </ul>
           <p>
-            「紙書類をデータ化したい」「スキャンした書類をクラウドで管理したい」<br>「文書管理や業務効率化も考えたい」<br class="is-hidden_sp">そのような企業には「KYOCERA TASKalfa MZ2501ci」です。<br>
-            TASKalfa MZ2501ciは、A3対応のカラー複合機として、<br class="is-hidden_sp">コピー・プリント・スキャン・FAX業務に対応できます。<br>
-            さらに、クラウド連携や文書管理、スキャンデータの活用など、<br class="is-hidden_sp">紙文書を扱う業務の効率化にもつなげやすい機種です。<br>
-            経理書類、請求書、契約書、社内申請書、図面、顧客資料などを<br class="is-hidden_sp">紙のまま管理している企業では、<br class="is-hidden_sp">複合機の見直しをきっかけに、<br class="is-hidden_sp">スキャン・保存・共有の流れを整えることができます。<br>
+            「ネットワークの管理を効率化したい」<br>
+            「安定した通信環境を構築したい」<br>
+            「セキュリティと業務効率を両立したい」<br>
+            そのような場合には「Neusoft NISG 9000Std」です。<br>
+            <br>
+            NISG 9000Stdは、次世代ファイアウォール機能を備えた中小企業向けのUTMです。<br>
+            クラウド管理プラットフォーム「nCloud」に対応しており、機器の遠隔設定やリアルタイム監視、通信ログの管理などを一元的に行うことができます。<br>
+            デュアルWANポートを備えているため、異なるインターネット回線を利用した通信障害対策が可能です。<br>
+            VPN機能により、外出先や別拠点から社内ネットワークへ安全に接続できる環境の構築にも対応します。<br>
+            セキュリティ対策に加え、ネットワークの安定稼働や管理業務の効率化を重視する企業に適した製品です。
           </p>
         </div>
       </article>
       <article>
         <h3>
-          卓上複合機
+          IPB-8557
         </h3>
-        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/assignment_03_huugouki.jpg'); ?>" alt="省スペース型の卓上複合機" width="600" height="327" loading="lazy" decoding="async">
-        <div class="camera_assignment--inner">
-          <h4>A3を使わない・設置スペースを抑えたい企業へ</h4>
+        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/assignment_03_utm.jpg'); ?>" alt="IPB-8557" width="600" height="400" loading="lazy" decoding="async">
+        <div class="utm_assignment--inner">
+          <h4>大切な業務データを守り、安定した事業運営を目指す企業へ</h4>
           <ul>
-            <li>A4中心の印刷・コピーで足りる</li>
-            <li>事務所や店舗のスペースが限られている</li>
-            <li>月額コストをできるだけ抑えたい</li>
+            <li>社内の業務データを安全に保存・共有したい</li>
+            <li>機器の故障やランサムウェアによるデータ消失に備えたい</li>
+            <li>重要な書類や機密情報を適切に管理したい</li>
           </ul>
           <p>
-            「A3はほとんど使わない」「事務所が狭い」「床置きの大型複合機までは必要ない」<br>
-            そのような企業には、卓上複合機が向いている場合があります。<br>
-            複合機というと大型の床置きタイプをイメージされることが多いですが、<br class="is-hidden_sp">
-            すべての企業にA3対応機が必要なわけではありません。<br>
-            A4中心の印刷・コピー・スキャンで十分な場合は、<br class="is-hidden_sp">
-            卓上型を選ぶことで設置スペースを抑えながら、必要な機能を確保できます。<br>
-            小規模な事務所、店舗、士業事務所、開業直後の法人などでは、<br class="is-hidden_sp">
-            床置き複合機ではなく、卓上複合機の方が現場に合うケースもあります。
+            「万が一のデータ消失に備えたい」<br>
+            「社内のファイル管理を効率化したい」<br>
+            「データの保存とセキュリティ対策をまとめて行いたい」<br>
+            そのような場合には「ムラテック InformationGuard EX IPB-8557」です。<br>
+            <br>
+            IPB-8557は、ネットワークストレージ（NAS）とUTMを一体化した製品です。<br>
+            3基のハードディスクに同じデータを保存するトリプルミラー方式を選択でき、機器の故障によるデータ消失リスクを軽減します。<br>
+            また、自動バックアップや過去のファイルを復元できるロールバック機能を備え、誤操作やランサムウェアによる被害にも備えられます。<br>
+            さらに、機密情報を保護するセキュリティーフォルダーや、見積書・請求書などの電子取引データの保存・検索機能も搭載しています。<br>
+            サイバー攻撃への対策だけでなく、企業の重要な情報資産の保護、日常業務の効率化、万が一のトラブルに備えた事業継続を重視する企業に適した製品です。<br>
           </p>
         </div>
       </article>
     </div>
   </section>
 
-  <section class="camera_introduction hukugouki_introduction bg_blue">
-    <div class="camera_introduction--inner hukugouki_introduction--inner">
-      <h2>自社に合う複合機は、使い方によって変わります</h2>
+  <section class="camera_introduction hukugouki_introduction utm_introduction bg_blue">
+    <div class="camera_introduction--inner hukugouki_introduction--inner utm_introduction--inner">
+      <h2>最適なUTMは環境や利用状況によって変わります</h2>
       <p>
-        複合機選びで大切なのは、人気機種をそのまま選ぶことではありません。<br>
-        月間の印刷枚数、A3利用の有無、カラー印刷の頻度、設置スペース、スキャン・FAXの利用状況によって、<br class="is-hidden_sp">最適な機種は変わります。<br>
-        当社では、愛知県・岐阜県・三重県・静岡県の中小企業様向けに、<br class="is-hidden_sp">複合機の新規導入・リース・購入・コスト見直しのご相談に対応しています。<br>
-        現在の利用状況をお聞きしたうえで、必要以上に高い機種を選ばない、<br class="is-hidden_sp">現場に合った複合機をご提案します。
+        UTM選びで大切なのは、高性能な機種や多機能な機種をそのまま選ぶことではありません。<br>
+        ネットワークに接続する端末数、インターネット回線の通信速度、取り扱う情報の重要性、現在のセキュリティ対策によって、最適な機種は変わります。<br>
+        当社では、愛知県・岐阜県・三重県・静岡県の中小企業様向けに、UTMの新規導入・買い替え・リース・購入・セキュリティ環境の見直しに関するご相談に対応しています。<br>
+        現在のネットワーク環境や業務上の課題をお聞きしたうえで、必要なセキュリティ性能と導入・運用コストのバランスを考慮し、お客様の事業規模や利用環境に適したUTMをご提案します。
       </p>
     </div>
   </section>
