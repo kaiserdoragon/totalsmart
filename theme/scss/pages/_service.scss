@@ -2192,6 +2192,28 @@
       font-size: var(--fz20);
     }
   }
+
+  @include max-mq {
+    article {
+      padding: 60px 15px;
+
+      &:not(:last-child) {
+        margin-bottom: 60px;
+      }
+    }
+
+    h4 {
+      padding: 0 15px 15px;
+      margin: 15px auto 30px;
+      font-size: var(--fz23);
+      text-align: center;
+    }
+
+    ul,
+    p {
+      width: 100%;
+    }
+  }
 }
 
 .utm_introduction {
