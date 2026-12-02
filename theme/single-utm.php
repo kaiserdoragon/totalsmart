@@ -314,7 +314,7 @@ get_header('service');
     </div>
   </div>
 
-  <section class="camera_reason sec" id="hukugouki_reason">
+  <section class="camera_reason sec" id="utm_reason">
     <div class="container -md">
       <h2 class="single_detail_page--ttl">
         選ばれる<span>4</span>つの理由
@@ -355,7 +355,7 @@ get_header('service');
     </div>
   </section>
 
-  <section class="utm_assignment sec" id="hukugouki_assignment">
+  <section class="utm_assignment sec" id="utm_assignment">
     <div class="container -md">
       <div class="utm_assignment--lead">
         <h2 class="single_detail_page--ttl -double">
@@ -461,7 +461,7 @@ get_header('service');
     </div>
   </section>
 
-  <section class="camera_construction sec" id="hukugouki_construction">
+  <section class="camera_construction sec" id="utm_construction">
     <div class="container -md">
       <h2>UTMの導入事例</h2>
       <p>
@@ -525,7 +525,7 @@ get_header('service');
     </div>
   </section>
 
-  <section class="camera_flow bg_gray sec" id="hukugouki_flow">
+  <section class="camera_flow bg_gray sec" id="utm_flow">
     <div class="container -md">
       <h2>お問い合わせからUTM導入までの流れ</h2>
       <p>
@@ -593,7 +593,7 @@ get_header('service');
     </div>
   </section>
 
-  <section class="camera_qa sec" id="hukugouki_qa">
+  <section class="camera_qa sec" id="utm_qa">
     <div class="container -md">
       <h2>よくある質問</h2>
       <p>
@@ -609,7 +609,7 @@ get_header('service');
     </div>
   </section>
 
-  <section class="camera_area bg_skyblue sec" id="hukugouki_area">
+  <section class="camera_area bg_skyblue sec" id="utm_area">
     <div class="container -md">
       <h2>
         <span>愛知県・岐阜県・三重県・静岡県</span>
