@@ -1,0 +1,19 @@
+{
+    "name": "totalsmart/development-tools",
+    "type": "project",
+    "authors": [
+        {
+            "name": "kaiserdoragon",
+            "email": "kaiserdoragon1121@gmail.com"
+        }
+    ],
+    "require": {},
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "require-dev": {
+        "wp-coding-standards/wpcs": "3.*"
+    }
+}
