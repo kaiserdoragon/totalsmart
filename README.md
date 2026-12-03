@@ -1,23 +1,14 @@
 # totalsmart — 開発環境・プロジェクト管理
 
-本プロジェクトは、トータルスマートのWebサイトの開発・運用・保守に必要なソースコード、開発環境、設定ファイル、開発ツールを一元管理するためのプロジェクトです。
+本プロジェクトは、トータルスマートの Web サイトの開発・運用・保守に必要なソースコード、開発環境の設定、開発ツールを一元管理するためのプロジェクトです。
 
-本READMEでは、以下の内容を定義します。
+この README は、プロジェクトの構成と各ファイルの役割を理解し、開発環境の準備・復元、編集、整形、検査、ビルド、テスト環境への反映、Git への保存を人間が手作業で進めるための指示書です。
 
-- プロジェクトの構成と各ファイル・フォルダーの役割
-- 開発環境の構築・復元・維持管理
-- 使用するソフトウェア・ライブラリ・開発ツール
-- コーディング・整形・品質検査・ビルドの方法
-- テスト環境・本番環境への反映方法
-- Git・GitHubによるバージョン管理
-- 日常の開発作業とトラブル発生時の対応方法
+WordPress 本体、データベース、サーバーの認証情報は、このリポジトリの管理対象ではありません。本番環境への反映・復旧の標準手順は今後整備します。
 
-本READMEを参照することで、プロジェクトの全体像を把握し、開発環境の準備から日常の開発・検証・運用まで進められることを目的とします。
-
-この README は、プロジェクトの構成を理解し、開発環境の準備、ファイルの編集、検査、テスト環境への反映、Git への保存を手作業で進めるための手順書です。
-
-最終確認日：2026-12-03  
-確認対象ブランチ：`feature/dev_ishii`
+最終整理日：2026-12-03  
+確認対象ブランチ：`feature/dev_ishii`  
+確認基準：[8c4b74c](https://github.com/kaiserdoragon/totalsmart/tree/8c4b74c6b8f2baf8d1f2b2f9e13a304829ee8451)（README 更新前の構成）
 
 ## 目次
 
@@ -32,7 +23,7 @@
 - [9. Git へ保存する](#9-git-へ保存する)
 - [10. 別の PC で作業を再開する](#10-別の-pc-で作業を再開する)
 - [11. 困ったときの確認方法](#11-困ったときの確認方法)
-- [12. 現在の整備状況](#12-現在の整備状況)
+- [12. 現在の整備状況・今後の課題](#12-現在の整備状況今後の課題)
 
 ## 1. 開発環境の全体像
 
@@ -40,19 +31,19 @@
 自宅 PC・事務所 PC（Windows）
   VS Code で totalsmart/ を開く
       |
-      +-- theme/ のファイルを編集する
+      +-- theme/ のソースコードを編集する
       +-- PHP・Composer・Node.js で整形・検査・ビルドする
       |
-      +-- SFTP --> テストサーバーで表示・機能を確認する
+      +-- SFTP --> テスト環境で表示・機能を確認する
       |
       +-- Git --> GitHub に変更を保存する
 ```
 
-**VS Code で開くのは `totalsmart/`、サーバーに転送するのは `theme/` 内の必要なファイルです。**
+**VS Code で開くのは `totalsmart/`、サーバーへ転送するのは `theme/` 内の必要な配信用ファイルです。**
 
-ローカル PC に WordPress 本体は構築していません。PHP の構文・品質・互換性などはローカルで検査し、WordPress 上での実際の動作はテストサーバーで確認します。
+ローカル PC に WordPress 本体は構築していません。PHP の構文・品質・互換性などはローカルで検査し、WordPress 上での実際の動作はテスト環境で確認します。
 
-GitHub へのプッシュとサーバーへのアップロードは別の操作です。GitHub に保存しても、現在の運用ではサイトへ自動反映されません。
+テスト環境と本番環境では同じリポジトリを使用していますが、SFTP の接続先は別々に管理します。GitHub へのプッシュだけではサイトへ反映されません。ブランチと各サーバーの稼働コードとの対応は今後明確にします。
 
 ### 開発・実行環境
 
@@ -70,7 +61,7 @@ GitHub へのプッシュとサーバーへのアップロードは別の操作�
 | WordPress | テスト・本番とも 7.1.5（開発者による確認値） |
 | データベース | バージョン・テストと本番の分離状況は要確認 |
 
-バージョンは確認時点の値です。別の PC に構築する場合や更新する場合は、ローカル・サーバー・検査ツールの対応状況を確認してください。
+PHP・Composer・WordPress のバージョンは従来の構築時の確認値です。別 PC への構築やソフトウェアの更新時には、実際のバージョンと対応状況を確認してください。
 
 ## 2. ファイル・フォルダーの役割
 
@@ -78,30 +69,31 @@ GitHub へのプッシュとサーバーへのアップロードは別の操作�
 
 ```text
 totalsmart/
-├── .phpstan-deps/          PHPStan で参照する外部プラグインのファイル
-├── .vscode/                VS Code の編集・タスク・接続設定
-├── node_modules/           npm でインストールする開発ツール
-├── scripts/                PHP の開発用検査スクリプト
-├── theme/                  WordPress テーマ本体
-├── vendor/                 Composer でインストールする開発ツール
+├── .phpstan-deps/          PHPStan 用の外部プラグインファイル（ローカル）
+├── .vscode/                VS Code の編集・タスク・SFTP 接続設定
+├── dist/                   画像圧縮結果の一時出力先（実行時に生成）
+├── node_modules/           npm でインストールする開発ツール（ローカル）
+├── scripts/                PHP の検査スクリプト
+├── theme/                  WordPress テーマのソース・配信用ファイル
+├── vendor/                 Composer でインストールする開発ツール（ローカル）
 ├── .editorconfig           編集時の文字コード・改行・インデント
 ├── .gitattributes          Git の改行コードなどの属性設定
 ├── .gitignore              Git 管理から除外するファイル・フォルダー
 ├── .prettierrc.json         Prettier の整形設定
 ├── .stylelintrc.js          Stylelint の検査設定
-├── CLAUDE.md                別途管理する作業ルール（本手順の対象外）
 ├── composer.json           PHP の依存関係と検査コマンド
 ├── composer.lock           PHP の依存関係の固定バージョン
-├── imagemin.mjs             画像圧縮用スクリプト
-├── imagesize.mjs            HTML の画像サイズ属性を付与するスクリプト
-├── package-lock.json       Node.js の依存関係の固定バージョン
+├── imagemin.mjs            画像圧縮スクリプト
 ├── package.json            Node.js の依存関係と実行コマンド
-├── phpcs-compatibility.xml PHP バージョン互換性の検査設定
+├── package-lock.json       Node.js の依存関係の固定バージョン
 ├── phpcs-format.xml        PHP 書式検査・自動整形の設定
 ├── phpcs.xml.dist          WordPress 品質・セキュリティ検査の設定
+├── phpcs-compatibility.xml PHP バージョン互換性の検査設定
 ├── phpstan.neon.dist       PHPStan の静的解析設定
 └── README.md               この作業手順書
 ```
+
+`dist/` は画像圧縮時に生成されます。GitHub の確認時点では追跡されていませんが、現在の `.gitignore` には除外設定がないため、誤ってステージングしないよう注意します。
 
 ### 2.2 WordPress テーマ（`theme/`）
 
@@ -109,60 +101,63 @@ totalsmart/
 
 | ファイル・フォルダー | 役割・主な用途 |
 |---|---|
-| `functions.php` | テーマの共通機能、WordPress のフックや各種処理 |
-| `header.php` / `footer.php` | 共通ヘッダー・フッター |
+| `functions.php` | テーマの共通機能、WordPress のフック、CSS・JS の読み込みなど |
+| `header.php` / `header-service.php` / `footer.php` | 共通ヘッダー・フッター |
 | `front-page.php` | トップページ用テンプレート |
 | `page.php` / `page-*.php` | 固定ページ用テンプレート |
 | `single.php` / `single-*.php` | 個別投稿用テンプレート |
 | `archive.php` / `archive-*.php` | 投稿・カスタム投稿の一覧テンプレート |
+| `taxonomy-*.php` | タクソノミー用テンプレート |
 | `404.php` | ページが見つからない場合のテンプレート |
+| `style.css` | テーマ情報などを含む WordPress テーマ用 CSS。`css/style.css` とは別ファイル |
 | `include/` / `block/` | テンプレートから読み込む共通部品 |
-| `settings/` | テーマ関連の設定・ライブラリなど |
+| `settings/` | テーマ関連の設定・ライブラリ |
 | `scss/` | CSS の元になる SCSS ソース |
 | `css/` | ブラウザで読み込む CSS ファイル |
-| `js/` | JavaScript ソース・圧縮済み JS・ライブラリ |
+| `js/` | 編集用 JavaScript（`_` 付き）、圧縮済み JavaScript、外部ライブラリ |
 | `img/` / `video/` | 画像・動画などの素材 |
-| `cleaninglp/` / `shuurilp/` / `airconchangelp/` | 各ランディングページ用の CSS・画像など |
+| `cleaninglp/` / `shuurilp/` / `airconchangelp/` | 各ランディングページ用の CSS・JS・画像など |
 
-実際に変更するテンプレートは、ファイル名だけでなく WordPress のテンプレート階層、読み込み元、関連する CSS・JS を確認して決めます。
+変更するファイルは、WordPress のテンプレート階層、読み込み元、関連する CSS・JS を確認して決めます。
 
-`theme/settings/class-tgm-plugin-activation.php` は外部ライブラリです。現在、書式検査・WPCS・PHPStan の分析・互換性検査では除外し、PHP 構文検査には含めています。
+`theme/settings/class-tgm-plugin-activation.php` は外部ライブラリです。書式検査・WPCS・PHPStan の分析・互換性検査では除外し、PHP 構文検査には含めます。
 
 ### 2.3 開発用フォルダー
 
-| フォルダー | 何をするものか | 管理方法 |
+| フォルダー | 用途 | 復元・管理方法 |
 |---|---|---|
-| `vendor/` | PHPCS・PHPCBF・PHPStan など | `composer install` で復元 |
-| `node_modules/` | Sass・Prettier・Stylelint・UglifyJS など | `npm ci` で復元 |
-| `.phpstan-deps/` | Breadcrumb NavXT のクラス定義を PHPStan が参照 | [3.4](#34-phpstan-用の外部ファイルを準備する) の手順で復元 |
-| `scripts/` | `lint.php`（構文検査）、`check.php`（一括検査） | Git で共有 |
-| `.vscode/` | `settings.json`（編集設定）、`tasks.json`（整形・検査）、SFTP 接続設定 | 共通設定 2 ファイルのみ Git で共有 |
+| `vendor/` | PHPCS・PHPCBF・PHPStan など | `composer install` |
+| `node_modules/` | Sass・UglifyJS・Prettier・Stylelint・画像圧縮など | `npm ci` |
+| `.phpstan-deps/` | Breadcrumb NavXT のクラス定義を PHPStan が参照 | [3.4](#34-phpstan-用の外部ファイルを準備する) |
+| `scripts/` | `lint.php`（PHP 構文検査）、`check.php`（一括検査） | Git で共有 |
+| `.vscode/` | 共通の編集設定・タスク、PC ごとの SFTP 設定 | 共通設定 2 ファイルのみ Git で共有 |
+| `dist/` | 圧縮済み画像の一時保存 | 画像圧縮時に生成。必要な結果のみ採用 |
 
-これらの開発用フォルダーやルートの設定ファイルは、WordPress サーバーへアップロードする必要はありません。
+開発用フォルダーとルートの設定ファイルは、WordPress サーバーへアップロードしません。
 
 ### 2.4 設定ファイルの使い分け
 
-| 設定ファイル | 何を設定するか |
+| 設定ファイル | 設定内容 |
 |---|---|
 | [`.editorconfig`](.editorconfig) | テーマ PHP の UTF-8、LF、スペース 2 個のインデント |
-| [`.gitattributes`](.gitattributes) | テーマ PHP と VS Code 共通設定の Git 上の改行を LF に固定 |
+| [`.gitattributes`](.gitattributes) | テーマ PHP・VS Code 共通設定の Git 上の改行を LF に固定 |
 | [`.gitignore`](.gitignore) | 依存ライブラリ・認証設定などの除外 |
-| [`.vscode/settings.json`](.vscode/settings.json) | PHP 保存時の自動整形を無効化、Intelephense の PHP バージョン指定など |
+| [`.vscode/settings.json`](.vscode/settings.json) | PHP 保存時の自動整形を無効化、Intelephense の PHP バージョンを 8.3.37 に指定 |
 | [`.vscode/tasks.json`](.vscode/tasks.json) | 選択中の PHP ファイルを整形・検査するタスク |
-| [`composer.json`](composer.json) / [`composer.lock`](composer.lock) | PHP の使用ツール、コマンド、確定した依存バージョン |
+| [`composer.json`](composer.json) / [`composer.lock`](composer.lock) | PHP 開発ツール、実行コマンド、固定バージョン |
 | [`phpcs-format.xml`](phpcs-format.xml) | 演算子・制御構文・関数・配列などの PHP 書式 |
 | [`phpcs.xml.dist`](phpcs.xml.dist) | WordPress の入力・出力・nonce・SQL・品質など |
-| [`phpstan.neon.dist`](phpstan.neon.dist) | PHPStan の解析対象、level 0、PHP 8.3.37、外部クラス |
 | [`phpcs-compatibility.xml`](phpcs-compatibility.xml) | PHP 8.3 互換性の検査 |
-| [`package.json`](package.json) / [`package-lock.json`](package-lock.json) | Node.js の使用ツール、コマンド、確定した依存バージョン |
-| [`.prettierrc.json`](.prettierrc.json) | Prettier の書式（行幅 100、スペース 2 個、ダブルクォートなど） |
+| [`phpstan.neon.dist`](phpstan.neon.dist) | 解析対象、level 0、PHP 8.3.37、外部クラス |
+| [`package.json`](package.json) / [`package-lock.json`](package-lock.json) | Node.js 開発ツール、実行コマンド、固定バージョン |
+| [`.prettierrc.json`](.prettierrc.json) | 行幅 100、スペース 2 個、ダブルクォートなどの整形設定 |
 | [`.stylelintrc.js`](.stylelintrc.js) | CSS・SCSS の規約・品質検査 |
 
-`composer.json` や `package.json` は使用するツールとコマンドを定義し、ロックファイルは実際にインストールする依存関係のバージョンを固定します。別 PC では両方を使用します。
+依存関係の定義ファイルとロックファイルは両方とも Git で管理します。設定ファイルが似ていても、編集・整形・品質・互換性・静的解析の役割は異なります。
 
 ## 3. 開発環境を準備する
 
-新しい PC で初めて作業する場合、3.1 から順番に実施します。すでに環境を構築済みの場合は、必要な項目だけを確認してください。
+初めて構築する PC では 3.1 から順番に実施します。構築済みの場合は必要な項目だけを確認します。
 
 ### 3.1 PC に必要なソフトを準備する
 
@@ -171,16 +166,14 @@ totalsmart/
 | [VS Code](https://code.visualstudio.com/) | エディタ |
 | [Git](https://git-scm.com/) | Git 管理 |
 | [Sourcetree](https://www.sourcetreeapp.com/) | Git 操作の GUI（任意） |
-| [PHP for Windows](https://windows.php.net/download/) | ローカルで PHP を実行 |
+| [PHP for Windows](https://windows.php.net/download/) | ローカル PHP CLI |
 | [Composer](https://getcomposer.org/) | PHP 開発ツールの管理 |
 | [Node.js](https://nodejs.org/)・npm | フロントエンド開発ツールの実行 |
-| PHP Intelephense (`bmewburn.vscode-intelephense-client`) | PHP の補完・定義ジャンプ |
+| PHP Intelephense (`bmewburn.vscode-intelephense-client`) | PHP の補完・定義情報 |
 | EditorConfig (`editorconfig.editorconfig`) | 編集時の書式設定 |
-| SFTP (`natizyskunk.sftp`) | テストサーバーとのファイル転送 |
+| SFTP (`natizyskunk.sftp`) | サーバーへのファイル転送 |
 
-PHP は現在の構築手順では `C:\php83` に配置し、Windows の Path に追加しています。PHP CLI の `php.ini` では、curl・fileinfo・mbstring・openssl・zip などを利用できるように設定しています。インストール・Path・`php.ini` の詳細は別途管理する開発環境マニュアル v2.1 を参照してください。
-
-PowerShell を開いて確認します。
+現在の構築手順では PHP を `C:\php83` に配置し、Windows の Path に追加しています。PHP CLI の `php.ini` では curl・fileinfo・mbstring・openssl・zip などを有効にし、タイムゾーンを Asia/Tokyo に設定します。インストール・Path・`php.ini` の詳細は別途管理する開発環境マニュアル v2.1 を参照してください。
 
 ```powershell
 git --version
@@ -192,27 +185,27 @@ node -v
 npm -v
 ```
 
-すべての必要なコマンドが認識されることを確認します。Path を変更した場合は VS Code を再起動してください。
+必要なコマンドが認識されること、PHP の設定ファイル・拡張機能が正しく読み込まれていることを確認します。Path を変更した場合は VS Code を再起動します。
+
+PHP の自動整形は Composer で導入した PHPCBF と VS Code タスクを使用するため、別途 PHP_CodeSniffer 拡張機能に依存しません。
 
 ### 3.2 GitHub からプロジェクトを取得する
 
-**初めて取得する場合のみ**、プロジェクトを置きたい親フォルダーの PowerShell で実行します。
+初めて取得する場合のみ、プロジェクトを置く親フォルダーの PowerShell で実行します。
 
 ```powershell
 git clone --branch feature/dev_ishii https://github.com/kaiserdoragon/totalsmart.git
 cd totalsmart
 ```
 
-VS Code の「ファイル」→「フォルダーを開く」で、取得した `totalsmart/` を開きます。
-
-以降のコマンドは、特記がなければ VS Code の PowerShell ターミナルから **`totalsmart/` 直下** で実行します。
+VS Code の「ファイル」→「フォルダーを開く」で `totalsmart/` を開きます。以降のコマンドは、特記がなければ VS Code の PowerShell ターミナルから **`totalsmart/` 直下** で実行します。
 
 ```powershell
 git branch --show-current
 git status --short
 ```
 
-現在の開発ブランチは `feature/dev_ishii` です。すでに取得済みの PC では clone し直さず、[10. 別の PC で作業を再開する](#10-別の-pc-で作業を再開する) の手順を使用します。
+現在の開発ブランチは `feature/dev_ishii` です。取得済みの PC では clone し直さず、[10. 別の PC で作業を再開する](#10-別の-pc-で作業を再開する) を参照します。
 
 ### 3.3 PHP 開発ツールをインストールする
 
@@ -220,13 +213,11 @@ git status --short
 composer install --prefer-dist --no-interaction
 ```
 
-`composer.lock` に基づいて、`vendor/` に開発ツールが復元されます。
+`composer.lock` に基づいて `vendor/` に開発ツールが復元されます。
 
-主なツール（確認時点のロックファイル）：
-
-| ツール | バージョン | 用途 |
+| 主なツール | 固定バージョン | 用途 |
 |---|---|---|
-| PHP_CodeSniffer / PHPCBF | 3.13.6 | 書式・品質の検査と自動整形 |
+| PHP_CodeSniffer / PHPCBF | 3.13.6 | 書式・品質検査、自動整形 |
 | WordPress Coding Standards（WPCS） | 3.4.1 | WordPress 向け品質検査 |
 | PHPStan | 2.3.7 | 静的解析 |
 | phpstan-wordpress | 2.0.4 | WordPress 対応の静的解析 |
@@ -235,9 +226,7 @@ composer install --prefer-dist --no-interaction
 | PHPCompatibilityWP | 3.0.0-alpha2 | WordPress 対応の互換性検査 |
 | PHPCompatibilityParagonie | 2.0.0-alpha2 | 互換性検査の関連ルール |
 
-PHPCompatibility 系は PHPCS 3 系・WPCS との依存関係を考慮したプレリリース版の固定構成です。環境の復元には `composer install` を使用します。`composer update` は依存関係そのものを更新するため、復元作業では使用しません。
-
-インストール後に確認します。
+PHPCompatibility 系は PHPCS 3 系・WPCS との依存関係を考慮してプレリリース版を固定しています。環境の復元には `composer install` を使用し、依存関係を更新する `composer update` は使用しません。
 
 ```powershell
 composer validate --no-check-publish
@@ -245,11 +234,11 @@ composer run-script --list
 php ./vendor/bin/phpcs -i
 ```
 
-Composer の構文検証が成功し、`lint`、`format:check`、`wpcs`、`phpstan`、`compatibility`、`check` の 6 コマンドと必要な検査規約が認識されることを確認します。ライセンス未指定の警告だけであれば、今回の検査コマンドの実行を妨げません。
+`lint`、`format:check`、`wpcs`、`phpstan`、`compatibility`、`check` の 6 コマンドと検査規約が認識されることを確認します。ライセンス未指定の警告だけであれば、検査コマンドの実行を妨げません。
 
 ### 3.4 PHPStan 用の外部ファイルを準備する
 
-PHPStan が Breadcrumb NavXT の `bcn_breadcrumb` クラスを解析するために、バージョン 7.5.2 のプラグインファイルが必要です。
+PHPStan は Breadcrumb NavXT 7.5.2 の `bcn_breadcrumb` クラスを参照します。
 
 ```powershell
 Test-Path .phpstan-deps/breadcrumb-navxt-7.5.2/breadcrumb-navxt/class.bcn_breadcrumb.php
@@ -266,125 +255,109 @@ Invoke-WebRequest `
   -Uri 'https://downloads.wordpress.org/plugin/breadcrumb-navxt.7.5.2.zip' `
   -OutFile $zip -ErrorAction Stop
 Expand-Archive -LiteralPath $zip -DestinationPath $dest -Force -ErrorAction Stop
-
 Test-Path "$dest/breadcrumb-navxt/class.bcn_breadcrumb.php"
 ```
 
-最後の結果が `True` であることを確認します。取得・展開に失敗した場合は、そのエラーを解決してから進みます。
+最後の結果が `True` になることを確認します。取得・展開に失敗した場合はエラーを解決してから進みます。展開と参照の確認後、ZIP ファイルは不要であれば削除できます。
 
-これはローカル解析用のファイルです。サーバーへインストールしたりアップロードしたりするものではありません。
+このフォルダーはローカル解析用です。サーバーにインストール・アップロードするものではありません。
 
 ### 3.5 フロントエンド開発ツールをインストールする
 
-SCSS・CSS・JavaScript・画像などの作業を行う場合に必要です。
-
 ```powershell
 npm ci
+npm ls --depth=0
 npm run
 ```
 
-`npm ci` は `package-lock.json` に基づいて `node_modules/` を復元します。既存の `node_modules/` は置き換えられるため、作業中のビルドや監視タスクがある場合は停止してから実行します。
+`npm ci` は `package-lock.json` に基づいて `node_modules/` を復元します。実行前にビルドや監視タスクを停止します。復元目的で `npm update` を実行しません。
 
-`npm run` は登録済みのスクリプト名を表示します。現行の npm Scripts には旧フォルダー構成を参照するものがあるため、実際のビルドは [7. SCSS・CSS・JavaScript・画像を扱う](#7-scsscssjavascript画像を扱う) を確認してください。
+直接依存 11 種類、npm Scripts 10 種類が認識されることを確認します。ツールの一覧・用途は [7.1](#71-使用ツール) を参照します。
 
 ### 3.6 VS Code と検査環境の動作を確認する
 
 Git で管理している `.vscode/settings.json`、`.vscode/tasks.json` は取得済みのため、通常は作成し直す必要はありません。
 
-1. `theme/` 内の PHP ファイルを開き、右下の言語モードが `PHP` であることを確認する。
-2. `get_header()` などの WordPress 関数にカーソルを合わせ、Intelephense の補完・定義情報が表示されるか確認する。
-3. `Ctrl + Shift + P` → `Tasks: Run Task` → `PHP: Check current file format` で書式検査を実行できることを確認する。
-4. `composer check` を実行し、5 種類の検査結果が集計されることを確認する。
+1. `theme/` 内の PHP ファイルを開き、言語モードが PHP になっていることを確認する。
+2. `get_header()` などの WordPress 関数の補完・定義情報を Intelephense で確認する。
+3. `Ctrl + Shift + P` → `Tasks: Run Task` → `PHP: Check current file format` を実行する。
+4. `composer check` を実行し、5 種類の検査が集計されることを確認する。
 
 ```powershell
 composer check
 Write-Host "Check exit code: $LASTEXITCODE"
 ```
 
-現在のコードには既存の書式・品質上の指摘があります。結果の判断は [6. PHP を検査する](#6-php-を検査する) を参照してください。
-
-SFTP の接続設定は PC ごとに準備する必要があります。[8. テスト環境へ反映する](#8-テスト環境へ反映する) を参照してください。
+既存の書式・品質上の指摘があるため、結果は [6.3](#63-結果の判断) を基準に判断します。SFTP 接続設定は PC ごとに準備します（[8.1](#81-sftp-の設定)）。
 
 ## 4. 作業を開始する
 
-通常の開発作業は次の順番です。
+通常の開発作業は次の順番で進めます。
 
 1. VS Code で `totalsmart/` を開く。
-2. 作業ブランチ・未コミット変更を確認し、必要に応じて GitHub の最新変更を取り込む。
-3. `theme/` 内の対象ファイルを編集する。
-4. 必要な整形・ビルドを行う。
-5. 構文・書式・品質などを検査し、差分を確認する。
-6. テストサーバーに必要なファイルだけを反映して動作確認する。
+2. ブランチと未コミット変更を確認し、必要に応じて GitHub の最新変更を取得する。
+3. 編集対象のソースコードと、実際にサイトが読み込むファイルを確認する。
+4. 対象ファイルを編集し、必要に応じて整形・ビルドする。
+5. 検査を実行し、差分と生成結果を確認する。
+6. テスト環境に必要な配信用ファイルだけをアップロードし、表示・機能を確認する。
 7. Git にコミットし、GitHub へプッシュする。
-
-作業開始時の確認コマンド：
 
 ```powershell
 git branch --show-current
 git status --short
 ```
 
-`git status --short` が空なら未コミット変更はありません。別の PC の変更を取り込む場合は [10. 別の PC で作業を再開する](#10-別の-pc-で作業を再開する) を参照します。変更が残っている状態で上書きや強制同期をしないでください。
+`git status --short` が空なら未コミット変更はありません。別 PC の変更を取り込む場合は [10. 別の PC で作業を再開する](#10-別の-pc-で作業を再開する) を参照します。変更が残っている状態で上書きや強制同期を行わないでください。
 
 ## 5. PHP を編集・整形する
 
 ### 5.1 基本の書式
 
-`theme/` 内の PHP の編集方針は次のとおりです。
+`theme/` 内の PHP は UTF-8（BOM なし）、LF、スペース 2 個のインデントを基本とします。保存時の PHP 自動整形は無効にしています。
 
-- 文字コード：UTF-8
-- 改行コード：LF
-- インデント：スペース 2 個
-- 保存時の PHP 自動整形：無効
-- 自動整形のルール：`phpcs-format.xml`（WordPress Coding Standards の全ルールではない）
-
-既存コードには異なる書式が残っています。編集対象以外のファイルまで一括で整形する必要はありません。
+整形には `phpcs-format.xml` の規約を使用します。既存コードの書式を無関係なファイルまで一括変更しません。
 
 ### 5.2 VS Code で整形する（通常の方法）
 
-1. 整形したい PHP ファイルを開き、`Ctrl + S` で保存する。
+1. 整形対象の PHP ファイルを開き、`Ctrl + S` で保存する。
 2. `Ctrl + Shift + P` でコマンドパレットを開く。
-3. `Tasks: Run Task` を検索・選択する。
-4. `PHP: Format current file` を選択する。
-5. 整形結果を確認し、Git の差分を確認する。
+3. `Tasks: Run Task` → `PHP: Format current file` を選択する。
+4. タスクの結果と Git 差分を確認する。
 
-検査だけを行いたい場合は `PHP: Check current file format` を選択します。
-
-ショートカット `Ctrl + Alt + Shift + F` は任意のユーザー設定です。実テーマで反応しなかった事例があるため、タスクからの実行を標準手順とします。
+検査だけを行う場合は `PHP: Check current file format` を選択します。整形後は PHP 構文検査・必要な品質検査も行います。
 
 ### 5.3 PowerShell からファイル単位で整形・検査する
 
-以下は `theme/page-remote.php` を対象とする例です。実際に作業するファイルのパスに置き換えてください。
+以下は `theme/page-remote.php` の例です。実際の作業対象に置き換えます。
 
 ```powershell
-# 整形（対象ファイルを書き換える）
+# 対象ファイルを書き換える
 php ./vendor/bin/phpcbf --standard=phpcs-format.xml theme/page-remote.php
 Write-Host "PHPCBF exit code: $LASTEXITCODE"
+```
 
-# 整形後の構文・書式検査
+PHPCBF 3 系の終了コード 0 は修正対象なし、1 は修正成功、2 は一部修正不能、3 は実行上のエラーです。2 または 3 の場合は原因を確認してから進みます。
+
+```powershell
 php -l theme/page-remote.php
 Write-Host "PHP lint exit code: $LASTEXITCODE"
 
 php ./vendor/bin/phpcs --standard=phpcs-format.xml --no-cache theme/page-remote.php
 Write-Host "PHPCS exit code: $LASTEXITCODE"
 
-# 差分の確認
 git diff --check
-Write-Host "Git diff check exit code: $LASTEXITCODE"
 git diff -- theme/page-remote.php
 ```
 
-PHPCBF 3 系の終了コードは、0 が修正対象なし、1 が修正成功、2 が一部修正不能、3 が実行上のエラーです。整形後に PHP 構文検査と PHPCS を実行し、それぞれ終了コード 0 を確認します。
+構文・書式検査の終了コード 0 を確認します。HTML と PHP が混在するテンプレートでは書式変更でも表示に影響する場合があるため、差分とテスト環境の表示を確認します。
 
-HTML と PHP が混在するテンプレートや文字列は、書式変更でも表示に影響する場合があります。差分とテストサーバーでの表示を確認してください。
-
-**自動整形には `phpcs-format.xml` だけを使用します。** 品質検査用の `phpcs.xml.dist` を指定した一括自動修正は、処理内容に影響する可能性があるため、通常の整形作業とは分けます。
+**通常の自動整形には `phpcs-format.xml` だけを使用します。** 品質検査用の `phpcs.xml.dist` を指定した一括自動修正は、通常の整形作業と分けます。
 
 ## 6. PHP を検査する
 
 ### 6.1 使用するコマンド
 
-PowerShell の実行場所は `totalsmart/` 直下です。以下の検査コマンドは PHP ソースを自動修正しません。
+以下の検査コマンドは PHP ソースを自動修正しません。
 
 | コマンド | 検査内容 | 設定・処理ファイル |
 |---|---|---|
@@ -395,9 +368,10 @@ PowerShell の実行場所は `totalsmart/` 直下です。以下の検査コマ
 | `composer compatibility` | PHP 8.3 との互換性 | `phpcs-compatibility.xml` |
 | `composer check` | 上記 5 種類を一括検査 | `scripts/check.php` |
 
-書式検査で詳細な指摘箇所を表示したい場合は `composer format:check` を実行します。特定ファイルの WPCS の指摘を確認する場合は、次のように実行します。
+書式違反の詳細は `composer format:check` で確認します。特定ファイルの検査例：
 
 ```powershell
+composer format:check -- theme/page-remote.php
 php ./vendor/bin/phpcs --standard=phpcs.xml.dist --no-cache theme/page-remote.php
 ```
 
@@ -408,9 +382,9 @@ composer check
 Write-Host "Check exit code: $LASTEXITCODE"
 ```
 
-途中で不合格になっても残りの検査を実行し、最後に結果を集計します。
+一括検査では、途中で不合格になっても残りの検査を実行し、最後に結果を集計します。
 
-直近の確認結果：
+2026-12-03 の環境整理後の実機確認結果：
 
 ```text
 === Check summary ===
@@ -425,69 +399,70 @@ Check exit code: 1
 
 ### 6.3 結果の判断
 
-| 検査 | 確認時点の結果 | 作業後の確認 |
+| 検査 | 確認結果 | 判断・次の行動 |
 |---|---|---|
-| PHP 構文 | PASS（以前は 48 ファイル） | 終了コード 0、検査件数、失敗 0 件 |
-| PHP 書式 | 43 ファイル・5,399 件の既存指摘 | 編集ファイルの書式を確認し、新しい指摘を調べる |
-| WPCS | 23 ファイル・65 エラー、11 警告（計 76 件） | 既存指摘と変更による指摘を区別する |
-| PHPStan | 指摘 0 件 | 終了コード 0 |
-| PHP 互換性 | 47 ファイル・指摘 0 件 | 終了コード 0 |
-| 一括検査 | 5 検査中 3 合格・2 不合格 | 全検査の実行と集計結果を確認する |
+| PHP 構文 | PASS。Git 上の対象 PHP は 48 ファイル | 終了コード 0、実際の検査件数・失敗件数を確認 |
+| PHP 書式 | FAIL。以前の集計では 43 ファイル・5,399 件 | 編集ファイルの指摘と変更による新規指摘を確認（最新の総件数は未再確認） |
+| WPCS | FAIL。23 ファイル・65 エラー、11 警告（計 76 件） | 個別指摘を確認し、既存指摘・新規指摘を区別 |
+| PHPStan | PASS。指摘 0 件 | 終了コード 0 |
+| PHP 互換性 | PASS。47 ファイル | 終了コード 0 |
+| 一括検査 | 3 合格・2 不合格 | 5 種類の検査が実行・集計されたことを確認 |
 
-`composer check` は全検査が合格なら終了コード 0、1 つ以上不合格なら終了コード 1 です。現在のコードには既存指摘があるため、終了コード 1 自体は想定内ですが、**すべてのコードが合格したという意味ではありません。**
+`composer check` は全検査が合格なら終了コード 0、1 種類以上不合格なら終了コード 1 です。現在は既存の指摘により 1 になることがありますが、全検査の合格を意味しません。同じ件数でも新規指摘がないことの証明にはならないため、変更箇所を個別に確認します。
 
-既存の件数と同じでも、新しい指摘がないことの証明にはなりません。変更箇所の検査結果を確認します。検査結果が以前と異なる場合は、原因を調べてからテスト反映へ進みます。
-
-構文検査の件数だけを確認したい場合：
+構文検査の件数を確認する場合：
 
 ```powershell
 composer lint
 Write-Host "Lint exit code: $LASTEXITCODE"
 ```
 
-期待する表示は `Lint: 48 checked, 0 failed`（従来と同じ対象数の場合）と `Lint exit code: 0` です。最新の実機ログでは一括検査の PASS は確認済みですが、構文検査の総件数は別途確認します。
+現在の対象数が変わっていなければ `Lint: 48 checked, 0 failed`、終了コード 0 を期待します。整理後の一括検査で PASS は確認済みですが、実機の総件数は別途確認します。
 
 ## 7. SCSS・CSS・JavaScript・画像を扱う
 
 ### 7.1 使用ツール
 
-| ツール | 確認済みロックファイルのバージョン | 用途 |
+2026-12-03 時点の `package-lock.json` と実機の `npm ls --depth=0` が一致した直接依存は以下の 11 種類です。
+
+| ツール・ライブラリ | バージョン | 用途 |
 |---|---|---|
-| Sass | 1.99.0 | SCSS を CSS に変換 |
-| UglifyJS | 3.19.3 | JavaScript の圧縮 |
-| Prettier | 2.8.8 | CSS・SCSS・JS などの書式整形 |
-| Stylelint | 14.16.1 | CSS・SCSS の書式・品質検査 |
-| PostCSS CLI / Autoprefixer | 10.1.0 / 10.5.0 | CSS の後処理 |
-| imagemin / image-size | 9.0.1 / 1.2.1 | 画像圧縮・画像サイズ取得 |
+| `sass` | 1.99.0 | SCSS から CSS を生成 |
+| `uglify-js` | 3.19.3 | JavaScript の圧縮 |
+| `prettier` | 2.8.8 | CSS・SCSS・JS などの書式整形 |
+| `stylelint` | 14.16.1 | CSS・SCSS の規約・品質検査 |
+| `stylelint-config-recess-order` | 3.1.0 | CSS プロパティの記述順序 |
+| `stylelint-config-standard-scss` | 4.0.0 | SCSS の検査規約 |
+| `glob` | 11.1.0 | 圧縮対象画像の検索 |
+| `imagemin` | 9.0.1 | 画像圧縮の実行 |
+| `imagemin-mozjpeg` | 10.0.0 | JPEG 圧縮 |
+| `imagemin-pngquant` | 9.0.2 | PNG 圧縮 |
+| `imagemin-svgo` | 11.0.1 | SVG 最適化 |
 
-ツールを利用するには、ルートで `npm ci` による依存関係の復元が必要です。
+これらを利用するには、プロジェクト直下で `npm ci` を実行して依存関係を復元します。
 
-### 7.2 現在の npm Scripts と注意点
+### 7.2 npm Scripts 一覧
 
-`package.json`・`package-lock.json`・画像処理スクリプトは `theme/` から `totalsmart/` 直下へ移動済みです。しかし、一部のスクリプトは旧配置の相対パスを参照したままです。
+`npm run` で登録済みコマンドを確認できます。現在は以下の 10 種類です。
 
-```powershell
-npm run
-```
+| コマンド | 用途 |
+|---|---|
+| `npm run dev-sass` | 通常ページの CSS を展開形式で生成・監視 |
+| `npm run pro-sass` | 通常ページの CSS を圧縮形式で生成・監視 |
+| `npm run dev-lp1-scss` | cleaninglp の CSS を展開形式で生成・監視 |
+| `npm run pro-lp1-scss` | cleaninglp の CSS を圧縮形式で生成・監視 |
+| `npm run dev-lp2-scss` | shuurilp の CSS を展開形式で生成・監視 |
+| `npm run pro-lp2-scss` | shuurilp の CSS を圧縮形式で生成・監視 |
+| `npm run dev-lp3-scss` | airconchangelp の CSS を展開形式で生成・監視 |
+| `npm run pro-lp3-scss` | airconchangelp の CSS を圧縮形式で生成・監視 |
+| `npm run js-min` | `scripts.js` から `scripts.min.js` を生成（現行運用の注意点は [7.4](#74-javascript-の編集圧縮)） |
+| `npm run imagemin` | `imagemin.mjs` で指定したフォルダーの画像を圧縮 |
 
-| 登録済みコマンド | 目的 | 現在の注意点 |
-|---|---|---|
-| `npm run watch` | Sass・PostCSS の並列実行 | 呼び出す `sass`、`postcss` スクリプトが未定義 |
-| `npm run dev-sass` / `npm run pro-sass` | 通常ページ CSS の展開・圧縮、監視 | `./scss/`、`./css/` の参照先が旧構成 |
-| `npm run dev-lp1-scss` / `npm run pro-lp1-scss` | cleaninglp の CSS ビルド・監視 | 旧構成 |
-| `npm run dev-lp2-scss` / `npm run pro-lp2-scss` | shuurilp の CSS ビルド・監視 | 旧構成 |
-| `npm run dev-lp3-scss` / `npm run pro-lp3-scss` | airconchangelp の CSS ビルド・監視 | 旧構成 |
-| `npm run js-min` | JavaScript の圧縮 | `./js/` の参照先が旧構成 |
-| `npm run imagesize` | HTML に画像サイズを設定 | 旧 WordPress パスを参照し、HTML を上書きする |
-| `npm run imagemin` | 画像の圧縮 | `cleaninglp/img` から `dist` への相対パスを要確認 |
+`dev` と `pro` は CSS の出力形式の違いです。どちらのコマンドもサーバーに自動転送するものではありません。
 
-現時点で `build:css` は定義されていません。ルート移動後の npm Scripts は未検証のため、旧コマンドをそのまま使わず、必要な入出力先を確認してから作業します。
+### 7.3 SCSS の編集・CSS の生成
 
-### 7.3 SCSS と生成先 CSS の対応
-
-現在のソースファイルの配置と従来のスクリプトから確認できる対応関係です。
-
-| 編集する SCSS | 生成先 CSS |
+| 編集元 SCSS | 生成先 CSS |
 |---|---|
 | `theme/scss/style.scss` | `theme/css/style.css` |
 | `theme/scss/reset.scss` | `theme/css/reset.css` |
@@ -496,82 +471,147 @@ npm run
 | `theme/scss/airconchangelp.scss` | `theme/airconchangelp/css/style.css` |
 | `theme/scss/reset.scss` | 各 LP の `css/reset.css` にも対応 |
 
-SCSS を編集した場合は、対応する CSS の生成要否を確認します。生成された CSS の一部は Git で管理されています。
+通常ページを編集する場合の手順：
 
-### 7.4 Sass・JavaScript の手動実行例（Windows）
-
-以下は既存のローカルツールと新しいディレクトリ配置に合わせた**手動実行例**です。ルート移動後の Windows 実機でのビルド結果は未確認です。実行前に対象ファイル、生成先、既存の未コミット変更を確認し、初回は対象を 1 ファイルに限定します。
-
-Sass（通常ページの `style.scss` を例にする）：
+1. 既存の CSS の未コミット変更と SFTP の自動アップロード設定を確認する。
+2. 編集・生成する対象に応じて npm Script を選択する。例：`npm run dev-sass`。
+3. `theme/scss/` の対象ファイルを編集・保存する。関連する SCSS も確認する。
+4. Sass の出力を確認する。監視中は保存に伴い CSS が生成される。
+5. 作業終了時は `Ctrl + C` で監視を停止する。
+6. 生成された CSS と Git 差分を確認し、必要な CSS をテスト環境へ転送する。
 
 ```powershell
-Test-Path .\node_modules\.bin\sass.cmd
-Test-Path theme/scss/style.scss
-Test-Path theme/css
+npm run dev-sass
 ```
 
-すべて `True` なら次を実行します。`--style=expanded` は読みやすい CSS、`--style=compressed` は圧縮 CSS です。既存のビルド形式に合わせて選択します。
+監視の開始時にも CSS が生成されるため、実行前に生成先を確認してください。`reset.scss` を変更した場合は、通常ページだけでなく各 LP のリセット CSS への影響も確認します。
+
+監視なしで構文・コンパイルだけを確認したい場合（既存 CSS を書き換えない例）：
 
 ```powershell
-& .\node_modules\.bin\sass.cmd --no-source-map --style=expanded `
-  theme/scss/style.scss theme/css/style.css
+& .\node_modules\.bin\sass.cmd --no-source-map theme/scss/style.scss | Out-Null
 Write-Host "Sass exit code: $LASTEXITCODE"
 ```
 
-この例は `style.css` を書き換えます。終了コード 0 を確認して差分とブラウザでの表示を確認します。LP の場合は 7.3 の対応する入出力パスに置き換えます。監視を開始する `--watch` は付けていません。
+終了コード 0 が正常です。警告とコンパイルエラーを区別します。
 
-JavaScript 圧縮：
+生成済み CSS は Git で管理します。2026-12-03 に 5 種類の SCSS のコンパイル成功とテスト環境での反映を開発者が確認しています。個々の LP・全出力形式の表示確認まで完了したことを意味するものではありません。
 
-```powershell
-Test-Path .\node_modules\.bin\uglifyjs.cmd
-Test-Path theme/js/scripts.js
-Test-Path theme/js
+### 7.4 JavaScript の編集・圧縮
+
+現在の命名規則は次のとおりです。
+
+| 編集用ソース（原本） | 配信用の圧縮済みファイル |
+|---|---|
+| `theme/js/_scripts.js` | `theme/js/scripts.js` |
+| `theme/js/_mokuji.js` | `theme/js/mokuji.js` |
+| `theme/js/_prohibited.js` | `theme/js/prohibited.js` |
+| `theme/js/_simulation.js` | `theme/js/simulation.js` |
+| `theme/js/_slider.js` | `theme/js/slider.js` |
+| `theme/js/_question-live-search.js` | `theme/js/question-live-search.js` |
+
+**アンダースコア付きのファイルは編集用の原本です。削除したり、圧縮済みコードで上書きしたりしません。** 編集用・配信用の両方を Git で管理します。通常は圧縮済みファイルを直接編集しません。
+
+2026-12-03 に、上記 6 種類の原本を UglifyJS 3.19.3 の `-c -m` で圧縮し、現在の配信用ファイルとの SHA-256 ハッシュがすべて一致することを実機で確認しました。
+
+現在の `package.json` には、次のコマンドが登録されています。
+
+```json
+"js-min": "uglifyjs theme/js/scripts.js -c -m --output theme/js/scripts.min.js"
 ```
 
-すべて `True` で、対象が正しければ次を実行します。
+これはパス修正済みですが、現行の `scripts.js` はすでに圧縮済みです。編集用ソースから圧縮するための通常のコマンドとして、そのまま使用しないでください。`scripts.min.js` を生成するだけでは、WordPress の読み込み先は変わりません。
+
+現在の命名規則を維持して JavaScript を修正する場合は、以下の手順で作業します。
+
+1. `_scripts.js` などの原本を編集して保存する。
+2. 原本を入力として圧縮し、一時ファイルに出力する。
+3. 終了コードと圧縮結果を確認する。
+4. 既存の配信用ファイルに別の未保存・未コミット変更がないことを確認し、圧縮結果を正規の配信用ファイルへ差し替える。
+5. 原本と配信用ファイルの両方の Git 差分を確認し、実際の読み込み先をテスト環境へ反映する。
+
+手動圧縮の例（`_scripts.js` の原本を入力し、既存の `scripts.js` はまだ上書きしない）：
 
 ```powershell
-& .\node_modules\.bin\uglifyjs.cmd theme/js/scripts.js -c -m `
+& .\node_modules\.bin\uglifyjs.cmd theme/js/_scripts.js -c -m `
   --output theme/js/scripts.min.js
 Write-Host "UglifyJS exit code: $LASTEXITCODE"
 ```
 
-この例は `scripts.min.js` を生成・上書きします。実際に WordPress が読み込むファイルを確認し、変更した機能をテストします。
+終了コード 0 で結果を確認できた場合に限り、`scripts.min.js` の内容を正規の `scripts.js` に差し替えます。一時ファイルを誤って Git に登録・サーバーへ転送しないよう注意します。`scripts.min.js` がすでに存在する場合は、上書き前に内容を確認してください。
 
-どちらの場合も、PostCSS などの追加工程の要否、圧縮形式、表示・機能への影響を別途確認します。これらの直接実行例だけで従来のビルド工程全体を再現できると判断しないでください。
+将来は編集用を `scripts.js`、配信用を `scripts.min.js` とする方式に移行する予定です。その際は各ファイルの参照箇所、`functions.php`、関連するテンプレート、圧縮コマンドをまとめて調整します。**現時点では命名規則・WordPress 側の読み込み先を変更していません。**
 
-### 7.5 Prettier・Stylelint の検査例
+### 7.5 Prettier・Stylelint の検査
 
-対象ファイルを限定して検査する例です。現在の設定での動作は PHP 環境の検証とは別途確認が必要です。
+起動・バージョンは実機で確認済みです。対象ファイルの整形・検査結果は作業時に確認します。
 
 ```powershell
 & .\node_modules\.bin\prettier.cmd --check theme/scss/style.scss
 & .\node_modules\.bin\stylelint.cmd theme/scss/style.scss
 ```
 
-`--check` は Prettier の書式検査です。`--write` や Stylelint の `--fix` はファイルを書き換えるため、必要な対象に限って使用します。PHP の整形には PHPCBF を使用します。
+Prettier の `--check` は書式検査です。`--write` や Stylelint の `--fix` はファイルを書き換えるため、必要な対象だけに使用します。PHP の整形には PHPCBF を使用します。
 
-### 7.6 画像処理
+### 7.6 画像圧縮
 
-- `imagemin.mjs`：画像圧縮。現行コードの `SOURCE_DIR` は `cleaninglp/img`、`DEST_DIR` は `dist`。
-- `imagesize.mjs`：HTML の `img` などに `width`・`height` を設定する。現行コードは旧 WordPress パスの `index.html` を対象とし、同じ HTML を上書きする。
+[`imagemin.mjs`](imagemin.mjs) を使用します。現在は業務ごとに `SOURCE_DIR` を書き換える方式です。
 
-両方ともルート移動後の対象パスを修正・検証してから使用します。原本をバックアップし、生成先・上書きの有無を確認してください。
+```javascript
+const SOURCE_DIR = "theme/cleaninglp/img";
+const DEST_DIR = "dist";
+```
+
+入力先の例：
+
+| 対象 | `SOURCE_DIR` に指定するパス |
+|---|---|
+| 通常ページ | `theme/img` |
+| エアコン清掃 LP | `theme/cleaninglp/img` |
+| エアコン修理 LP | `theme/shuurilp/img` |
+| エアコン交換 LP | `theme/airconchangelp/img` |
+
+現在の圧縮条件は JPG（JPEG 品質 80）、PNG（pngquant の品質範囲 0.6〜0.8）、SVG（SVGO による最適化）です。対象パターンは `**/*.{jpg,png,svg}` です。
+
+作業手順：
+
+1. 圧縮対象を確認し、`imagemin.mjs` の `SOURCE_DIR` を業務に合わせて設定・保存する。
+2. `dist/` に残っている圧縮結果を確認する。同じ相対パス・ファイル名の結果は上書きされる可能性があるため、必要なものは別の場所に保管する。
+3. プロジェクト直下から実行する。
+
+```powershell
+npm run imagemin
+```
+
+4. 対象ごとの `Compressed:` の出力、圧縮前後のファイル容量、`dist/` の生成結果を確認する。
+5. 画像の表示・画質・SVG の描画に問題がないことを確認し、採用する画像だけを対応する `theme/` 内の配信用フォルダーへコピーする。既存の原本・変更前の画像は必要に応じて別途保存する。
+6. 変更した配信用画像をテスト環境で確認し、必要なファイルだけを Git に登録する。
+
+圧縮結果は入力先からの相対的なフォルダー構造を保って `dist/` に出力されます。入力画像を直接上書きする処理ではありません。現在の実装では対象 0 件や処理エラーを終了コードだけでは確実に判別できないため、出力ログと実際の生成ファイルを必ず確認します。
+
+依存関係の整理後も画像圧縮の動作は開発者が確認済みです。コマンド引数による対象指定、VS Code タスクによる選択、エラー処理改善は今後の課題とし、現在の運用は維持します。
 
 ## 8. テスト環境へ反映する
 
 ### 8.1 SFTP の設定
 
-VS Code の SFTP 拡張機能を使用します。接続設定は `totalsmart/.vscode/sftp.json` で PC ごとに管理します。
+VS Code の SFTP 拡張機能を使用します。接続設定は PC ごとに管理し、Git に登録しません。
+
+| ファイル | 現在の役割 |
+|---|---|
+| `.vscode/sftp.json` | 現在使用する SFTP 接続設定 |
+| `.vscode/_sftp.json` | テスト・本番を切り替えるためのもう一方の接続設定 |
+
+現在はこの 2 ファイルをリネームして接続先を切り替えています。`_sftp.json` は不要なバックアップではありません。切り替え時に両方の設定を上書き・紛失しないよう注意し、アップロードのたびに実際の接続先を確認します。
 
 | 項目 | 設定内容 |
 |---|---|
 | `context` | `./theme`（ローカル側の転送起点） |
-| `remotePath` | サーバー上の実際の WordPress テーマディレクトリ |
+| `remotePath` | 接続先サーバーの実際の WordPress テーマディレクトリ |
 | `uploadOnSave` | `false`（保存時にアップロードしない） |
 | `downloadOnOpen` | `false`（開いたときにダウンロードしない） |
 
-既存の `sftp.json` の必要な項目だけを確認・修正します。次は設定項目の例であり、この内容だけで接続できるわけではありません。`remotePath` などは実際のテスト環境に合わせて設定してください。
+設定項目の例（ダミー値。これだけで接続できるわけではありません）：
 
 ```json
 {
@@ -582,6 +622,8 @@ VS Code の SFTP 拡張機能を使用します。接続設定は `totalsmart/.v
 }
 ```
 
+`context` と `remotePath` を対応させ、`theme/theme/` のように階層が重複しないことを確認します。
+
 ```text
 ローカル: totalsmart/theme/page-remote.php
                          |
@@ -590,57 +632,58 @@ VS Code の SFTP 拡張機能を使用します。接続設定は `totalsmart/.v
 サーバー: WordPress のテーマディレクトリ/page-remote.php
 ```
 
-`context` と `remotePath` を対応させることで、サーバー側で `theme/theme/` のように階層が重複することを防ぎます。`remotePath` の実際の値はサーバーのテーマディレクトリを確認して設定します。
-
-接続情報・認証情報は README や GitHub に記載しません。
+接続先の非公開情報・ユーザー名・パスワード・秘密鍵などは README、GitHub、チャットへ記載しません。実際の SFTP 設定ファイル全体を共有しないでください。
 
 ### 8.2 アップロードする
 
-1. ローカルの対象ファイルを保存し、検査結果と差分を確認する。
-2. SFTP の接続先がテスト環境であること、自動アップロードが無効であることを確認する。
-3. 対象ファイルを開き、コマンドパレットの `SFTP: List Active Folder` でサーバー側の対応フォルダー・既存ファイルを確認する。一覧は `Esc` で閉じる。
-4. サーバー上の変更前ファイルを別の安全な保存先へバックアップする。編集中のローカルファイルを上書きしないよう注意する。
-5. ローカルの変更ファイルを開き、`Ctrl + Shift + P` → `SFTP: Upload Active File` を実行する。変更したファイルだけを転送する。
-6. テストサイトをブラウザで開き、表示・機能・エラーを確認する。
+1. ローカルの対象ファイルを保存し、検査結果・差分・生成先を確認する。
+2. 現在の SFTP 接続先がテスト環境であり、自動アップロードが無効であることを確認する。
+3. 対象ファイルを開き、`Ctrl + Shift + P` → `SFTP: List Active Folder` で対応するリモートフォルダーと既存ファイルを確認する。一覧は `Esc` で閉じる。
+4. サーバー上の変更前ファイルを安全な場所へバックアップする。編集中のローカルファイルを上書きしない。
+5. 変更した配信用ファイルを開き、`Ctrl + Shift + P` → `SFTP: Upload Active File` を実行する。
+6. テストサイトを開き、表示・機能・エラーを確認する。
 
-フォルダー全体の同期や削除を伴う転送は、通常のファイル修正では使用しません。`vendor/`、`node_modules/`、`.phpstan-deps/`、`scripts/`、`.vscode/`、ルートの設定ファイルは転送しません。
+通常のファイル修正ではフォルダー全体の同期や削除を伴う転送は行いません。`vendor/`、`node_modules/`、`.phpstan-deps/`、`scripts/`、`.vscode/`、ルートの `dist/` や設定ファイルは転送しません。SCSS やアンダースコア付きの JS は、配信用ファイルを生成するための原本なので通常の配信には不要です。
 
 ### 8.3 動作確認する
 
-- PHP：ページが表示されるか、変更箇所・共通部品・関連機能が正常か、PHP エラー・警告や関連ログがないか。
-- CSS：表示崩れ、スマートフォン表示、関連ページへの影響がないか。
-- JavaScript：変更機能が動くか、ブラウザのコンソールに新しいエラーがないか。
+| 種類 | 確認内容 |
+|---|---|
+| PHP | ページの表示・変更機能・共通部品・PHP エラーや関連ログ |
+| CSS | PC・スマートフォン表示、レイアウト、関連ページへの影響 |
+| JavaScript | 変更機能、実際の読み込み先、ブラウザコンソールの新しいエラー |
+| 画像 | 表示、画質、欠落、SVG の描画 |
 
-問題がある場合は変更前のファイルをテストサーバーへ戻し、原因を調べます。
+問題がある場合はバックアップした変更前ファイルをテスト環境へ戻し、原因を調べます。
 
-本番環境の反映、データベースの変更、バックアップ・復旧の標準化は別工程です。テストと本番の DB の分離状況は未確認なので、データの登録・更新・メール送信などを伴う試験は、安全な環境であることを確認してから実施してください。
+本番環境への反映、バックアップ・復旧手順の標準化は別工程です。テストと本番の DB の分離状況は未確認のため、データ登録・更新・メール送信などを伴う試験は、安全な環境であることを確認してから実施します。
 
 ## 9. Git へ保存する
 
-GitHub で管理するリポジトリは公開されているため、認証情報や非公開情報を含めないことが重要です。
+GitHub のリポジトリは公開されているため、認証情報や公開が許可されていない情報を登録しないことが重要です。
 
 ### 9.1 Git 管理対象
 
 | Git で管理する | Git に登録しない |
 |---|---|
-| `theme/` の管理対象ファイル（生成 CSS の一部も含む） | `vendor/` |
-| `scripts/` | `node_modules/` |
-| `composer.json`・`composer.lock` | `.phpstan-deps/` |
-| `package.json`・`package-lock.json` | `auth.json` などの認証ファイル |
-| 各種書式・検査・ビルド設定 | `.vscode/sftp.json`・`.vscode/_sftp.json` などの接続設定 |
-| `.vscode/settings.json`・`.vscode/tasks.json` | その他のルート `.vscode/` 内の設定 |
-| `.gitignore`・`.gitattributes`・README など | `theme/.vscode/`、秘密鍵・認証情報・非公開情報 |
+| `theme/` の管理対象ソース・生成済み CSS・圧縮済み JS・配信用素材 | `vendor/`、`node_modules/` |
+| `scripts/` | `.phpstan-deps/` |
+| `composer.json`・`composer.lock` | `auth.json` などの認証ファイル |
+| `package.json`・`package-lock.json` | `.vscode/sftp.json`・`.vscode/_sftp.json` |
+| 各種書式・検査・ビルド設定 | その他の個別 VS Code 設定、`theme/.vscode/` |
+| `.vscode/settings.json`・`.vscode/tasks.json` | `dist/` の一時出力、不要な一時ファイル |
+| `.gitignore`・`.gitattributes`・README など | 秘密鍵・認証情報・非公開情報 |
 
-現在の `.gitignore` はルート `.vscode/` の中身を原則除外し、共通設定 2 ファイルを例外として登録します。`theme/.vscode/` も除外します。
+`dist/` や一時的な `theme/js/scripts.min.js` は現行の `.gitignore` による除外対象ではありません。現段階では必要なファイルだけを選択して登録し、誤登録を防ぎます。
+
+`.gitignore` はルート `.vscode/` の中身を原則除外し、`settings.json` と `tasks.json` だけを例外としています。`theme/.vscode/` も除外対象です。
 
 ```powershell
 git check-ignore -v -- .vscode/sftp.json .vscode/_sftp.json theme/.vscode/sftp.json
 git ls-files -- .vscode theme/.vscode auth.json
 ```
 
-`git check-ignore` で SFTP 設定が除外され、`git ls-files` で `.vscode/settings.json` と `.vscode/tasks.json` だけが追跡対象として表示されることを確認します。
-
-`.gitignore` は過去の履歴や既に追跡済みのファイルを消しません。誤登録した場合は公開・プッシュを止め、必要に応じて認証情報の失効・再発行や履歴への対処を行います。
+SFTP 設定が除外され、追跡対象として共通設定 2 ファイルだけが表示されることを確認します。`.gitignore` は既存の Git 履歴や追跡済みファイルを削除しません。秘密情報を誤登録した場合はプッシュを止め、必要に応じて失効・再発行、組織の手順に沿った報告や履歴への対処を行います。
 
 ### 9.2 差分を確認し、コミットする
 
@@ -649,21 +692,17 @@ git branch --show-current
 git status --short
 git diff --stat
 git diff --check
-Write-Host "Git diff check exit code: $LASTEXITCODE"
 ```
 
-Sourcetree または VS Code で差分を確認し、今回変更したファイルだけをステージングします。
-
-以下は `theme/page-remote.php` を変更した場合の例です。実際の変更対象に置き換えてください。
+Sourcetree または VS Code で差分を確認し、変更したファイルだけをステージングします。以下は `theme/page-remote.php` を変更した場合の例です。
 
 ```powershell
 git add -- theme/page-remote.php
 git diff --cached --name-status
 git diff --cached --check
-Write-Host "Staged diff check exit code: $LASTEXITCODE"
 ```
 
-登録ファイルと差分の内容に問題がなく、終了コード 0 であることを確認します。秘密情報の誤登録防止のため `git add .` で一括登録しません。
+登録ファイル・差分に問題がなく、差分検査の終了コードが 0 であることを確認します。秘密情報や一時ファイルの誤登録防止のため `git add .` で一括登録しません。
 
 ```powershell
 git commit -m "リモートサポートページの書式を修正"
@@ -673,7 +712,7 @@ git commit -m "リモートサポートページの書式を修正"
 
 ### 9.3 GitHub へプッシュする
 
-作業ブランチが `feature/dev_ishii` である場合の例：
+作業ブランチが `feature/dev_ishii` である場合：
 
 ```powershell
 git push origin feature/dev_ishii
@@ -690,78 +729,94 @@ git rev-parse origin/feature/dev_ishii
 
 未コミット変更がなく、ローカルとリモート追跡ブランチのコミットハッシュが一致すれば保存を確認できます。プッシュに失敗した場合は原因を解決してから進みます。強制プッシュは通常の保存作業では行いません。
 
-この操作は `main` へのマージや本番反映とは別です。
+プッシュは `main` へのマージや本番反映とは別の操作です。
 
 ## 10. 別の PC で作業を再開する
 
-すでにプロジェクトを取得済みの PC では、次の手順で最新の環境・ソースを取得します。初めての場合は [3. 開発環境を準備する](#3-開発環境を準備する) を参照します。
-
-1. `totalsmart/` を開く。
-2. 作業ブランチと未コミット変更の有無を確認する。
-3. 未コミット変更がないことを確認してから最新変更を取得する。
+取得済みの PC では次の手順で最新の環境・ソースを取得します。初めての場合は [3. 開発環境を準備する](#3-開発環境を準備する) を参照します。
 
 ```powershell
 git branch --show-current
 git status --short
 ```
 
-`feature/dev_ishii` にいて作業ツリーがきれいであれば、次を実行します。
+作業ブランチが `feature/dev_ishii` で、作業ツリーがきれいであることを確認してから実行します。
 
 ```powershell
 git pull --ff-only origin feature/dev_ishii
 ```
 
-別ブランチにいる場合は、変更を保存してから対象ブランチへ切り替えます。`--ff-only` で取得できない場合はブランチの分岐状況を確認し、強制上書きしないでください。
-
-必要に応じて開発ツールを復元します。
+別ブランチにいる場合は変更を保存してから対象ブランチへ切り替えます。`--ff-only` で取得できない場合はブランチの分岐状況を確認し、強制上書きしません。
 
 | 状況 | 操作 |
 |---|---|
-| PHP 依存関係が未導入、または Composer のロックファイルが変更された | `composer install --prefer-dist --no-interaction` |
-| Node.js 依存関係が未導入、または npm のロックファイルが変更された | `npm ci`（フロントエンド作業時） |
-| `.phpstan-deps/` の参照ファイルが不足 | 3.4 の手順 |
-| SFTP 接続設定がない | 8.1 の手順で個別設定 |
+| PHP 依存関係が未導入、または Composer の依存関係が変更された | `composer install --prefer-dist --no-interaction` |
+| Node.js 依存関係が未導入、または npm の依存関係が変更された | `npm ci` |
+| `.phpstan-deps/` の参照ファイルが不足 | [3.4](#34-phpstan-用の外部ファイルを準備する) の手順 |
+| SFTP 接続設定がない | [8.1](#81-sftp-の設定) で PC ごとに設定 |
 
 ```powershell
 composer check
 Write-Host "Check exit code: $LASTEXITCODE"
+npm ls --depth=0
+npm run
 ```
 
-同じ検査が実行できることを確認したうえで作業を再開します。共通の VS Code 設定は Git で復元されますが、SFTP 接続設定、PHP 本体、Path、各拡張機能は PC ごとに準備が必要です。
+現在の検査結果・依存関係・登録コマンドと比較し、作業を再開します。PHP 本体、Path、各拡張機能、SFTP 設定は PC ごとに準備します。
 
 ## 11. 困ったときの確認方法
 
 | 症状 | 確認すること |
 |---|---|
 | `php` や `composer` が認識されない | インストール・Path・VS Code の再起動、`php -v` |
-| Composer のインストールに失敗 | PHP 拡張機能・ネットワーク・権限エラーを確認。cURL 権限エラーの対処は詳細マニュアルを参照 |
-| PHPStan が Breadcrumb NavXT のクラスを認識しない | `3.4` の参照ファイルと `phpstan.neon.dist` のパス |
-| PHP 自動整形が動かない | PHP ファイルを保存してから `Tasks: Run Task` で実行。`vendor/` と `phpcs-format.xml` を確認 |
-| `composer check` の終了コードが 1 | 最終集計を確認し、既存指摘と実行エラー・新規指摘を区別 |
-| 構文検査の集計が表示されない | `scripts/lint.php` の末尾に集計処理と `exit(...)` があることを確認 |
-| 一括検査の集計が表示されない | `scripts/check.php` の末尾に集計処理と `exit(...)` があることを確認 |
-| Git の LF/CRLF 警告 | `.gitattributes` と `git ls-files --eol -- 対象ファイル` で改行コードを確認 |
-| SFTP の転送先がずれる | VS Code のルート、`context`、`remotePath` の対応と一覧表示を確認 |
-| npm コマンドがファイルを見つけられない | `package.json` の旧相対パスと現行の `theme/` 配下のパスを比較 |
+| Composer のインストールに失敗 | PHP 拡張機能・ネットワーク・権限エラー。cURL 権限エラーの対処は詳細マニュアルを参照 |
+| PHPStan が Breadcrumb NavXT のクラスを認識しない | 3.4 の参照ファイルと `phpstan.neon.dist` のパス |
+| PHP 自動整形が動かない | 対象 PHP を保存後、`Tasks: Run Task` で実行。`vendor/` と `phpcs-format.xml` を確認 |
+| `composer check` の終了コードが 1 | 最終集計から既存指摘、新規指摘、実行エラーを区別 |
+| 構文検査・一括検査の集計が表示されない | `scripts/lint.php`、`scripts/check.php` の集計・終了コード処理を確認 |
+| npm の実行コマンドが認識されない | 実行場所、`npm ci`、`npm ls --depth=0`、`npm run` を確認 |
+| `npm run` の一覧で `undefined` と表示される | 現在の `package.json` に `name` がないため。コマンド実行自体のエラーではない |
+| CSS が生成されない | 対応する npm Script、SCSS の入力先、CSS の生成先、Sass のエラーを確認 |
+| JS の変更がサイトに反映されない | 編集用原本と配信用ファイルの違い、圧縮結果、WordPress の実際の読み込み先を確認 |
+| 圧縮済み画像が見当たらない | `SOURCE_DIR`、対象拡張子、`dist/` の出力内容、処理ログを確認 |
+| Git の LF/CRLF 警告 | `.gitattributes`、`git ls-files --eol -- 対象ファイル` で確認 |
+| SFTP の転送先がずれる | 現在の接続先、VS Code のルート、`context`、`remotePath` の対応を確認 |
 
-一括検査の設定を変更する場合は、合格時だけでなく不合格時にも正しい終了コードを返すことを確認してください。検査を通すためだけにルールを無効化したり、終了コードを無視したりしないでください。
+検査結果の合否だけを変えるためにルールを無効化したり、終了コードを無視したりしないでください。検査スクリプトを変更する場合は、正常系・異常系の両方で正しい終了コードを返すことを確認します。
 
-## 12. 現在の整備状況
+## 12. 現在の整備状況・今後の課題
 
-| 状態 | 項目 |
+### 12.1 確認済みの作業
+
+| 項目 | 状況 |
 |---|---|
-| 完了 | 自宅 PC の PHP・Composer、PHP 検査ツールの導入 |
-| 完了 | PHP 書式ルール、VS Code タスク、改行コード管理 |
-| 完了 | テーマファイル `page-remote.php` の整形・テスト反映 |
-| 完了 | Composer の個別検査・一括検査の動作確認と Git への保存 |
-| 完了 | SFTP 設定の Git 除外、VS Code 共通設定の共有 |
-| 次の作業 | 構文検査件数の再確認、Windows での安全な異常系検証 |
-| 未完了 | GitHub Actions による自動検査（CI） |
-| 未完了 | 既存の書式・品質指摘と新規指摘を区別する CI の方針 |
-| 未完了 | 事務所 PC での環境再現と動作確認 |
-| 未完了 | npm Scripts の現行フォルダー対応とビルド検証 |
-| 未完了 | デプロイ・バックアップ・復旧手順、DB 分離状況の確認 |
+| PHP・Composer 開発ツール | 自宅 PC で導入・実行確認済み |
+| VS Code の PHP 整形・検査タスク | 導入済み。旧拡張機能の設定を整理済み |
+| PHP の書式・品質・静的解析・互換性検査 | 個別・一括検査の動作確認済み。既存指摘は残存 |
+| PHP 検査スクリプト | 先頭の不要な空行を削除し、再検査・Git 保存済み |
+| Sass | 現行フォルダーにコマンドを修正。5 種類の SCSS のコンパイル、テスト環境反映を確認済み |
+| UglifyJS | 6 種類の編集用原本から既存の圧縮済みファイルを再現できることを確認済み |
+| JavaScript の npm Script | `js-min` のパス修正済み。命名・読み込み方法の変更は未実施 |
+| npm 依存関係 | 未使用の直接依存 6 種類を削除。残り 11 種類・10 コマンドを確認済み |
+| Prettier・Stylelint | 起動・バージョン確認済み |
+| 画像圧縮 | 不要な画像サイズ設定ツールを削除。依存関係整理後の画像圧縮を開発者が確認済み |
+| Git・SFTP | 共通設定の共有、接続設定の Git 除外を整備済み。テスト・本番の切り替え用ファイルは維持 |
 
-詳細な初回インストール、エラー対処、設定ファイル全文は別途管理する「WordPress PHP 開発環境・作業環境マニュアル v2.1」を参照してください。
+PHP の一括検査は 3 合格・2 不合格です。現状の検査結果は [6.3](#63-結果の判断) を参照してください。全コードの品質・セキュリティや、全ページの動作が保証されたわけではありません。
 
-構成を変更した場合は、実際の設定ファイル・ロックファイル・検査結果と README の記載が一致するように更新します。
+### 12.2 今後の課題
+
+| 課題 | 実施内容 |
+|---|---|
+| PHP 検査の最終検証 | 構文検査の総件数、Windows での安全な異常系検証、既存指摘と新規指摘の区別 |
+| GitHub Actions（CI） | 検査の自動実行と、既存指摘を含む合否判定の方針 |
+| JavaScript の管理方法 | 編集用 `.js`、配信用 `.min.js` への移行、`functions.php`・関連テンプレート・圧縮コマンドの整合 |
+| 画像圧縮の操作性 | VS Code タスクによる対象選択、パス指定、エラー終了コード・対象 0 件の扱い |
+| 一時ファイルの管理 | `dist/` と圧縮時の一時 JS の管理・Git 除外方針 |
+| Node.js のパッケージ情報 | `package.json` の `name`・npm への誤公開防止設定を必要に応じて追加し、ロックファイルと整合させる |
+| Prettier・Stylelint の運用 | 現行設定で対象ファイルを検査し、整形と品質検査の運用を確立する |
+| 別 PC での環境再現 | 事務所 PC で環境復元・各検査・ビルドを確認 |
+| テスト・本番環境の管理 | DB の分離状況、ブランチと稼働コードの対応、SFTP 接続先の切り替え安全性 |
+| デプロイ・復旧 | 本番反映、バックアップ、ロールバックの標準手順 |
+
+詳細な初回インストール、エラー対処、設定ファイル全文は別途管理する「WordPress PHP 開発環境・作業環境マニュアル v2.1」を参照してください。構成を変更した場合は、実際の設定ファイル・ロックファイル・検査結果に合わせて README を更新します。
