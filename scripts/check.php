@@ -1,4 +1,3 @@
-
 <?php
 
 if (!chdir(dirname(__DIR__))) {
