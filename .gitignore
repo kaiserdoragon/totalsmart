@@ -1,6 +1,8 @@
 /vendor/
 /auth.json
 
+node_modules
+
 # PHPStan external dependencies
 /.phpstan-deps/
 
