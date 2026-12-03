@@ -1,2 +1,4 @@
 /vendor/
 /auth.json
+# PHPStan external dependencies
+/.phpstan-deps/

@@ -14,6 +14,11 @@
         }
     },
     "require-dev": {
-        "wp-coding-standards/wpcs": "3.*"
+        "wp-coding-standards/wpcs": "3.*",
+        "phpstan/phpstan": "2.*",
+        "szepeviktor/phpstan-wordpress": "2.*",
+        "phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2",
+        "phpcompatibility/php-compatibility": "10.0.0-alpha2",
+        "phpcompatibility/phpcompatibility-paragonie": "2.0.0-alpha2"
     }
 }

@@ -1,0 +1,19 @@
+includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+    level: 0
+    phpVersion: 80337
+
+    paths:
+        - theme
+
+    scanFiles:
+        - .phpstan-deps/breadcrumb-navxt-7.5.2/breadcrumb-navxt/class.bcn_breadcrumb.php
+
+    excludePaths:
+        analyse:
+            - theme/settings/class-tgm-plugin-activation.php
+        analyseAndScan:
+            - theme/node_modules (?)
+            - theme/vendor (?)
