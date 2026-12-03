@@ -1,9 +1,10 @@
 # totalsmart 機能別索引・依存関係
 
 作成日：2026-12-04  
-更新版：v0.7（LP本体の表示確認反映）  
+更新版：v1.0（計画11分類の基本調査・実機報告の反映完了。追加検証は未完了）  
 対象ブランチ：`feature/dev_ishii`  
 初版のコード確認基準：`474125e71b277d111b625693907148148b9f081e`
+FORM-01 / SIM-01 / ADDRESS-01 / EDITOR-01 のコード確認基準：`2c3fae482cc28aad8bef39537713a37318b9a94d`（前基準から索引追加のみ。テーマコードに差分なし）
 
 ## 1. 目的と使い方
 
@@ -30,12 +31,12 @@
 | SERVICE-01 | サービス一覧・詳細・並び順 | コード調査・基本動作6項目確認済み（ユーザー報告） |
 | SEO-01 | タイトル・SEOメタ・OGP・構造化データ | コード調査・代表6ページのタグ出力件数確認済み（ユーザー報告）。JSON文法・保存・意味検証は未実施 |
 | LP-01 | LP・完了ページ | コード調査・LP本体の表示6項目確認済み（ユーザーのチェック欄6/6）。送信・完了ページは環境分離確認まで保留 |
-| FORM-01 | 問い合わせ・採用・フォーム完了処理 | 今後調査 |
-| SIM-01 | 業務用エアコンの費用シミュレーション | 今後調査 |
-| ADDRESS-01 | 郵便番号からの住所入力 | 今後調査 |
-| EDITOR-01 | 管理画面・投稿編集・ブロック | 今後調査 |
+| FORM-01 | 問い合わせ・採用・フォーム完了処理 | コード調査・基本表示6項目確認済み（ユーザー報告）。送信・確認/完了遷移・通知・計測は保留 |
+| SIM-01 | 業務用エアコンの費用シミュレーション | コード調査・基本動作7項目確認済み（ユーザー報告）。算定基準・全入力条件は未検証 |
+| ADDRESS-01 | 郵便番号からの住所入力 | コード調査・基本動作7項目確認済み（ユーザー報告）。異常系・データ更新は未検証 |
+| EDITOR-01 | 管理画面・投稿編集・ブロック | コード調査・基本表示6項目確認済み（ユーザー報告）。保存・権限・独自ブロックの保存出力は未検証 |
 
-上表は初版の調査対象の計画であり、全機能を網羅したことや、未調査の機能が正常であることを示すものではありません。
+当初計画した11分類すべてが基本確認段階に到達しました。基本確認の報告項目数は67（4+9+4+6+6+6+6+6+7+7+6）。SEO-01 は代表6ページの件数・存在確認、LP-01 はチェック欄6/6、その他もユーザー報告等に基づきます。独立したテストケース67件の合格や全機能の網羅、全条件の動作保証を意味しません。各分類の未確認事項と保留条件を参照してください。
 
 ## 3. FAQ-01：よくある質問の一覧・リアルタイム検索
 
@@ -560,13 +561,295 @@ DevTools Console では Self-XSS 対策の警告が出たため、警告を解�
 
 ### 9.7 現時点の判定
 
-LP本体・完了ページのコード上の対応とフォーム出力方法、交換LPの完了イベント処理を確認した。LP本体の表示6項目はユーザーのチェック欄に基づき確認済み。ASSET-01 と SEO-01 の既報告も参照する。フォーム送信・通知、実際のプラグイン設定、完了画面と計測は未確認。送信・完了ページの試験は環境分離を確認するまで保留する。次は FORM-01 を読み取り調査から進める。
+LP本体・完了ページのコード上の対応とフォーム出力方法、交換LPの完了イベント処理を確認した。LP本体の表示6項目はユーザーのチェック欄に基づき確認済み。ASSET-01 と SEO-01 の既報告も参照する。フォーム送信・通知、実際のプラグイン設定、完了画面と計測は未確認。送信・完了ページの試験は環境分離を確認するまで保留する。後続の通常フォーム調査は FORM-01、住所自動入力の基本確認は ADDRESS-01 を参照。
 
-## 10. 索引の追加・更新方法
+## 10. FORM-01：問い合わせ・採用・フォーム完了処理
+
+### 10.1 機能の概要
+
+通常ページの問い合わせと採用エントリーについて、入力・確認・完了の各テンプレート、Contact Form 7 のフォーム出力、共通のアセット・SEO・パンくず・住所入力・計測への依存関係を扱う。LPのフォームは LP-01 を参照。コード確認基準は `2c3fae482cc28aad8bef39537713a37318b9a94d`。前基準との差分は `docs/feature-index.md` の追加のみで、テーマコードは変更されていない。実際の固定ページ割り当て、フォーム登録・遷移設定、サーバー上の稼働コードの完全一致は未確認。
+
+### 10.2 コードの入口と依存関係
+
+| 役割 | ファイル | 識別子・確認箇所 |
+|---|---|---|
+| 問い合わせ入力 | [`theme/page-contact_corporate.php`](../theme/page-contact_corporate.php) | `id="contact"`、`apply_shortcodes()`、Contact Form 7 のコード上の ID `9a1f333`、`html_class="h-adr"`（36行） |
+| 問い合わせ確認 | [`theme/page-contact_corporate-confirm.php`](../theme/page-contact_corporate-confirm.php) | `id="confirm"`、`apply_shortcodes()`、Contact Form 7 のコード上の ID `5655751`（24行） |
+| 問い合わせ完了 | [`theme/page-contact_corporate-thanks.php`](../theme/page-contact_corporate-thanks.php) | `id="thanks"`、トップページへの戻りリンク。採用完了テンプレートと内容同一 |
+| 採用入力 | [`theme/page-recruit.php`](../theme/page-recruit.php) | `id="entry"`、`apply_shortcodes()`、Contact Form 7 のコード上の ID `c490473`、`html_class="h-adr"`（893行）。別経路として外部採用サイトへのリンク（896行付近） |
+| 採用確認 | [`theme/page-recruit-confirm.php`](../theme/page-recruit-confirm.php) | `id="confirm"`、`apply_shortcodes()`、Contact Form 7 のコード上の ID `ce81b7e`（24行） |
+| 採用完了 | [`theme/page-recruit-thanks.php`](../theme/page-recruit-thanks.php) | `id="thanks"`、トップページへの戻りリンク。問い合わせ完了テンプレートと内容同一 |
+| 共通ヘッダー・フッター | [`theme/header.php`](../theme/header.php)、[`theme/footer.php`](../theme/footer.php) | `get_header()` / `get_footer()` から利用。GTM、通常ナビゲーション、固定問い合わせボタン、`wp_head()` / `wp_footer()` |
+| 通常ページのSEO・パンくず | [`theme/functions.php`](../theme/functions.php)、[`theme/include/common-breadcrumb.php`](../theme/include/common-breadcrumb.php) | `ts_get_noindex_page_slugs()`（276〜288行付近）、`ts_adjust_robots_meta()`、`my_static_breadcrumb_adder()`、`bcn_display_list()`。COMMON-01 / SEO-01 参照 |
+| 住所入力 | [`theme/functions.php`](../theme/functions.php)、[`theme/js/yubinbango/yubinbango.js`](../theme/js/yubinbango/yubinbango.js) | `ts_enqueue_yubinbango()`（1314〜1359行）、`window.tsYubinbangoDataUrl`、ローカル住所データ。ADDRESS-01 参照 |
+| 通常JS | [`theme/js/_scripts.js`](../theme/js/_scripts.js)、[`theme/js/scripts.js`](../theme/js/scripts.js) | 共通ナビゲーション等。確認した原本から CF7 の確認・完了遷移制御は特定できない |
+| フォームの共通スタイル | [`theme/scss/pages/_contact.scss`](../theme/scss/pages/_contact.scss)、[`theme/scss/import/_form.scss`](../theme/scss/import/_form.scss)、[`theme/scss/import/_form-tooltip.scss`](../theme/scss/import/_form-tooltip.scss) | `_contact.scss` から `@forward` するフォーム・ツールチップ用スタイル。`.contact_page`、`.contact_form` 等 |
+| 採用スタイル・生成入口 | [`theme/scss/pages/_recruit.scss`](../theme/scss/pages/_recruit.scss)、[`theme/scss/style.scss`](../theme/scss/style.scss)、[`theme/css/style.css`](../theme/css/style.css) | `.recruit_entry`、`@use "pages/contact"` / `@use "pages/recruit"`、通常ページ用 CSS |
+| Snow Monkey Forms の別経路 | [`theme/functions.php`](../theme/functions.php) | `smf.submit`（1245〜1308行）、`snow_monkey_forms/custom_mail_tag`（1570〜1583行）。前者は交換LPの指定DOM ID・完了遷移、後者は `send_datetime` に `wp_date('Y/m/d H:i:s')` を返す。通常の CF7 フォーム処理と混同しない |
+
+### 10.3 処理経路と設定
+
+| 機能 | 入力画面の想定スラッグ | 確認画面の想定スラッグ | 完了画面の想定スラッグ |
+|---|---|---|---|
+| 問い合わせ | `contact_corporate` | `contact_corporate-confirm` | `contact_corporate-thanks` |
+| 採用 | `recruit` | `recruit-confirm` | `recruit-thanks` |
+
+- 入力・確認ページはそれぞれ別の Contact Form 7 ショートコードを出力する。上記はテンプレート名やテーマの条件に基づく対応であり、入力から確認、確認から完了への実際の遷移・データ引き継ぎ・メール送信が正常であると確認したものではない。フォームの登録内容、追加設定、プラグイン、DBや別スクリプトによる制御を読み取り調査する必要がある。
+- `ts_enqueue_yubinbango()` は両機能の入力・確認スラッグを対象とする。入力ショートコードは `h-adr` を指定する。後続の ADDRESS-01 で入力画面の住所自動入力の基本動作をユーザー報告により確認済み。住所項目の実際の全クラス指定は未確認。確認ショートコードにはその属性を直接指定していない。フォーム側での指定の可能性は残る。
+- 確認・完了の4スラッグは noindex の指定対象。共通ヘッダーに GTM の読み込みが存在するため、完了ページを直接開くことにも計測上の副作用があり得る。noindex の最終出力や実際の計測条件・外部送信先は未検証。
+- 採用ページの外部採用サイトへのリンクは、ページ内の CF7 フォームとは別経路。リンク先の応募処理・個人データの扱いは未確認。
+- 交換LPの Snow Monkey Forms については LP-01 の完了イベントを参照。`send_datetime` のメールタグ置換はコード上の処理であり、実際にそのタグが利用されているか、メールが送信されるかは未確認。
+
+### 10.4 変更時の影響範囲
+
+- フォームID・固定ページスラッグ・フォーム項目の変更時は、入力・確認・完了の対応、値の引き継ぎ、必須項目・バリデーション、戻る操作、メール通知、保存先・外部連携・計測を確認する。
+- 共通フォームスタイルの変更は問い合わせ・採用の両方、および同じクラスを使用する他画面に影響する可能性がある。通常用CSSを生成し、PC/SP と関連フォームの表示を確認する。LP用CSSは別系統として確認する。
+- スラッグ・共通フックの変更は ASSET-01、COMMON-01、SEO-01、ADDRESS-01、LP-01 への影響を確認する。PHP変更時は README に従い `composer check` と `composer wpcs:new` を実行する。
+- メール・保存・外部API・計測を伴う操作は、テスト環境での分離と復旧方法の確認後、承認済み手順とダミーデータで実施する。実際の顧客情報・応募者情報・認証情報・送信先等は記録しない。
+
+### 10.5 基本表示確認記録（2026-12-04、ユーザー報告）
+
+テストサイトの入力画面の閲覧・表示確認として、ユーザーから下記6項目すべて正常との明示的な報告を受領。フォーム入力・確認ボタンの押下・送信・確認/完了ページへの直接アクセスを含まない確認手順を案内した。送信処理や通知、実際のプラグイン設定、稼働コードの完全一致を検証したものではない。
+
+| テスト ID | 操作・期待する結果 | 結果 |
+|---|---|---|
+| FORM-01-T01 | 問い合わせページの主要コンテンツが正常に表示される | 正常（ユーザー報告） |
+| FORM-01-T02 | 問い合わせフォームの入力欄が正常に表示される | 正常（ユーザー報告） |
+| FORM-01-T03 | 問い合わせページのスマートフォン表示に崩れがない | 正常（ユーザー報告） |
+| FORM-01-T04 | 採用ページの主要コンテンツが正常に表示される | 正常（ユーザー報告） |
+| FORM-01-T05 | 採用エントリーフォームが正常に表示される | 正常（ユーザー報告） |
+| FORM-01-T06 | 採用ページのスマートフォン表示に崩れがない | 正常（ユーザー報告） |
+
+### 10.6 追加確認・保留事項
+
+| テスト ID | 確認内容 |
+|---|---|
+| FORM-01-T07 | 固定ページ・テンプレート・フォームID、プラグインの状態、確認・完了遷移と値の引き継ぎの設定元を読み取り確認 |
+| FORM-01-T08 | メール通知、データ保存、外部連携、GTM/広告計測等のテスト/本番分離、隔離と復旧方法の確認 |
+| FORM-01-T09 | 隔離・承認後、ダミーデータで入力から確認、戻る操作、入力値の保持、必須項目・不正入力の処理を確認 |
+| FORM-01-T10 | 隔離・承認後、両フォームの送信成功/失敗、完了遷移、通知、保存、二重送信防止、ログを確認 |
+| FORM-01-T11 | 安全な条件で確認/完了ページのPC/SP表示、noindex、パンくず、戻りリンク、計測、アセットを確認 |
+| FORM-01-T12 | 住所入力（ADDRESS-01 参照）、共通フォームスタイル、外部採用リンクの対応、Console・PHPログの確認 |
+
+### 10.7 現時点の判定
+
+主要テンプレート・フォーム出力・共通フック・アセットのコード上の対応を確認し、基本表示6項目はユーザー報告で正常。実際の確認/完了遷移・送信・通知・保存・計測は未確認で、環境分離と試験手順の承認まで保留する。CF7の確認・完了遷移の設定元は未特定。入力画面の住所自動入力の基本動作は ADDRESS-01 を参照。
+
+## 11. SIM-01：業務用エアコンの費用シミュレーション
+
+### 11.1 機能の概要
+
+馬力・年式・稼働条件・電気代単価を入力し、現状と更新後の推定電気代、削減額・削減率を比較する。計算は調査したテーマの JavaScript 内で行う。コード確認基準：`2c3fae482cc28aad8bef39537713a37318b9a94d`。機器代・工事費・リース料を含む総費用の計算ではなく、実機の省エネ性能や算定係数の妥当性を保証しない。
+
+### 11.2 コードの入口と依存関係
+
+| 役割 | ファイル | 識別子・確認箇所 |
+|---|---|---|
+| 入力・結果領域 | [`theme/page-costaircon.php`](../theme/page-costaircon.php) | `unitList`、`addUnitBtn`、`electricityUnit`、`billAmount`、`billKwh`、`currentBill`、`results`、`detailRows`、`contactCta`（30〜207行付近） |
+| 読み込み | [`theme/functions.php`](../theme/functions.php) | `theme_enqueue_js_only_optimized_assets()`、通常ページ分岐の `is_page('costaircon')`、ハンドル `prohibited`、jQuery 依存（829〜831行付近） |
+| JS 原本 | [`theme/js/_simulation.js`](../theme/js/_simulation.js) | `ageFactors`、`baseKwByHp`、`newBasisMaster`、`hpOptions`、`ageOptions`、`defaultUnits`（6〜78行）、`addUnit()`、`refreshUnitNumbers()`、`getNewBasisKw()`、`getBaseKw()`（128〜251行） |
+| 入力検証・計算 | 同上 | `collectInput()`（288〜372行）、`calculate()`（374〜422行）、`roundToTwo()`、`parseNumberValue()` |
+| 結果表示・操作 | 同上 | `renderInvalidResult()`（438〜491行）、`renderResult()`（493〜599行）、`toggleUnitCalculator()`、`applyUnitPriceFromBill()`、`resetAll()`、`updateRealtimeResult()`、イベント登録（601〜720行） |
+| JS 配信用 | [`theme/js/simulation.js`](../theme/js/simulation.js) | enqueue 対象。原本変更後に再生成。今回の調査で生成物の完全一致は再検証していない |
+| スタイル | [`theme/scss/pages/_costaircon.scss`](../theme/scss/pages/_costaircon.scss)、[`theme/scss/style.scss`](../theme/scss/style.scss)、[`theme/css/style.css`](../theme/css/style.css) | `.costaircon_page`、`.results`、`.results.has-error`、単価計算パネル・比較グラフ・PC/SP レイアウト。通常用 CSS |
+
+### 11.3 処理経路と計算条件
+
+- ページ表示後、`resetAll()` が1台分の初期値を生成し、電気代単価30円/kWh、任意項目空欄に設定する。`updateRealtimeResult()` → `collectInput()` → `calculate()` → `renderResult()` の経路で初期表示・入力変更時の計算を行う。エラー時は `showError()` と `renderInvalidResult()` が警告を表示し、金額・グラフ・内訳を無効化して相談CTAを非表示にする。
+- 現状消費電力は馬力別の `baseKwByHp` に年式係数 `ageFactors` を掛け、小数第2位まで丸める。更新後の消費電力は `newBasisMaster` から対象馬力以上の最初の値を選び、小数第2位まで丸める。マスター外にはフォールバック処理がある。現行選択肢は1.5〜12馬力の13種類。型番による自動判定は行わない。
+- 1台の年間稼働時間＝1日の稼働時間×月の稼働日数×年間稼働月数。年間電気代＝推定消費電力(kW)×年間稼働時間(h)×電気代単価(円/kWh)。各台の現状・更新後の年間金額を合計し、年間削減額＝現状−更新後、月間削減額＝年間削減額÷12、10年間削減額＝年間削減額×10、削減率＝年間削減額÷現状年間電気代×100。金額は表示時に円単位で丸め、削減率は小数第1位で表示する。10年間の値は単純な10倍であり、料金変動等は考慮しない。
+- `applyUnitPriceFromBill()` は正の請求額・使用量から円/kWhを算出し、小数第1位に丸めて反映する。メーカー名は計算に使わない。任意の現在月額電気代は参考表示と月間削減額との比率にのみ用い、入力欄から離れた際に円単位へ丸める。0円の場合は比率を算出しない。
+- 稼働時間は0超24以下、月の稼働日数は1〜31の整数、年間稼働月数は1〜12の整数。電気代単価のJS検証は0超だが、HTMLの min とエラー文は1以上。仕様との整合は追加調査候補。最後の1台は削除できない。
+- 読み取った計算原本に計算目的のDB接続・外部API呼び出しは見当たらない。ただしプラグインや共通計測タグの通信、実際の配信用JS・稼働コードの全一致は未確認。相談CTAは問い合わせページ・電話へのリンクであり、計算処理と区別する。
+
+### 11.4 変更時の影響範囲
+
+- 係数・消費電力マスター・丸め・単価・稼働条件の変更は、月間/年間/10年間の削減額、削減率、比較グラフ、内訳、参考表示に影響する。算定基準の根拠と代表値・境界値・複数台の計算を確認する。
+- DOM ID、入力欄、クラスを変更する際は PHP テンプレート、JS 原本と生成物、SCSS、エラー時の表示を照合する。スラッグ変更時は enqueue 条件（ASSET-01）も確認する。
+- JS/SCSS の変更後は README の手順で配信用ファイルを再生成する。PHP 変更時は `composer check` と `composer wpcs:new` を実行する。PC/SP、コンソール、必要に応じて実行時ログを確認する。実顧客の電気料金・契約情報は使わない。
+
+### 11.5 基本動作確認記録（2026-12-04、ユーザー報告）
+
+テストサイトでダミー値による下記7項目について、ユーザーから全て正常との明示的な報告を受領。期待値は調査した原本の式によるもので、実際の機器性能・削減効果や全条件の正確性を確認したものではない。問い合わせ・電話ボタンの操作や送信を含まない手順を案内した。
+
+初期条件：1台、3馬力、2010〜2014年、8時間/日、22日/月、10か月/年、30円/kWh。推定消費電力は現状2.39kW、更新後1.30kW、年間稼働時間1,760h。現状126,192円/年、更新後68,640円/年、年間削減57,552円、月間削減4,796円、10年間575,520円、削減率45.6%（表示丸め）。
+
+| テスト ID | 操作・期待する結果 | 結果 |
+|---|---|---|
+| SIM-01-T01 | 初期状態で月間4,796円、年間57,552円の削減額が表示される | 正常（ユーザー報告） |
+| SIM-01-T02 | 稼働時間を4時間にすると月間2,398円。確認後8時間へ戻す | 正常（ユーザー報告） |
+| SIM-01-T03 | 初期条件の1台を追加すると2台・月間9,592円。追加分削除で復帰 | 正常（ユーザー報告） |
+| SIM-01-T04 | ダミー請求額40,000円、使用量1,200kWhから33.3円/kWhを反映 | 正常（ユーザー報告） |
+| SIM-01-T05 | 稼働時間0で警告・結果無効、8時間へ戻すと再計算 | 正常（ユーザー報告） |
+| SIM-01-T06 | リセットで初期条件の1台・月間4,796円へ戻る | 正常（ユーザー報告） |
+| SIM-01-T07 | スマートフォンで入力欄・結果・グラフ・内訳が正常に表示される | 正常（ユーザー報告） |
+
+### 11.6 追加確認候補（未実施）
+
+| テスト ID | 確認内容 |
+|---|---|
+| SIM-01-T08 | 全馬力・年式の算定係数と根拠、更新後マスターの切り上げ選択、丸め、複数台の異なる条件を検証 |
+| SIM-01-T09 | 単価0〜1未満、空欄、負数、稼働時間・日数・月数の境界、小数、極端な数値を確認。HTML制約とJS検証の差を整理 |
+| SIM-01-T10 | 請求額/使用量の異常値と丸め、任意月額電気代の空欄・0・小数、メーカー名が計算に影響しないことを確認 |
+| SIM-01-T11 | 最後の1台の削除制限、異常時のCTA・結果・内訳の状態、復帰、リセットの全項目を確認 |
+| SIM-01-T12 | 配信用JSと原本の生成一致、実際の読み込み先・HTTP状態・Console・関連計測通信を確認 |
+
+### 11.7 現時点の判定
+
+コードの主要処理経路と代表的な計算・表示・操作7項目を確認済み（実機はユーザー報告）。算定基準の妥当性、全入力条件、境界値、実際の計測通信と稼働コードの完全一致は未検証。
+
+## 12. ADDRESS-01：郵便番号からの住所入力
+
+### 12.1 機能の概要
+
+郵便番号から住所情報を取得し、対象フォームの住所欄に自動入力する。テーマ内に YubinBango ライブラリと郵便番号データを配置し、住所データ取得先をローカルのテーマ配信先に変更している。コード確認基準：`2c3fae482cc28aad8bef39537713a37318b9a94d`。フォーム自体の送信・通知は FORM-01、LP-01 で別途扱う。
+
+### 12.2 コードの入口と依存関係
+
+| 役割 | ファイル | 識別子・確認箇所 |
+|---|---|---|
+| 条件付き読み込み | [`theme/functions.php`](../theme/functions.php) | `ts_enqueue_yubinbango()`、`wp_enqueue_scripts` 優先度20、ハンドル `yubinbango`（1314〜1359行） |
+| データ参照先の指定 | 同上 | `get_theme_file_uri('js/yubinbango/data')`、`wp_add_inline_script()` の `before`、`window.tsYubinbangoDataUrl`（1352〜1357行） |
+| 住所検索・フォーム反映 | [`theme/js/yubinbango/yubinbango.js`](../theme/js/yubinbango/yubinbango.js) | `YubinBango.Core`、`YubinBango.MicroformatDom`、`window.$yubin`、`DOMContentLoaded`、`keyup`（圧縮済み、1行目） |
+| 郵便番号データ | [`theme/js/yubinbango/data/`](../theme/js/yubinbango/data/) | 先頭3桁に対応する JS ファイル。例：`100.js`、`530.js`。引き継ぎ時のツリー確認で951ファイル |
+| 保守・取得元 | [`theme/js/yubinbango/README.md`](../theme/js/yubinbango/README.md) | ライブラリ `4e3880c`、データ `7f3060c`（2026-10-08更新分）と記録。MIT ライセンスの記載、ローカル参照への変更、年に数回を目安とするデータ更新手順 |
+| 通常フォーム | [`theme/page-contact_corporate.php`](../theme/page-contact_corporate.php)（36行）、[`theme/page-recruit.php`](../theme/page-recruit.php)（893行） | CF7 ショートコードに `html_class="h-adr"` を指定。フォーム内の個々のクラスは管理画面・実DOMの確認が必要 |
+| LPフォーム | [`theme/airconcleaninglp.php`](../theme/airconcleaninglp.php)（1206行）、[`theme/airconshuurilp.php`](../theme/airconshuurilp.php)（746行）、[`theme/airconchangelp.php`](../theme/airconchangelp.php)（1119行） | 前2種は CF7、交換は Snow Monkey Forms。テンプレートの出力だけではフォーム内部のクラス指定元は確定できない |
+
+### 12.3 処理経路と条件
+
+- `ts_enqueue_yubinbango()` は管理画面を除外し、固定ページスラッグ `contact`、`contact_corporate`、`contact_corporate-confirm`、`recruit`、`recruit-confirm`、`cleaninglp`、`shuurilp`、`airconchangelp` に限定してライブラリを読み込む。ファイルが存在しなければ登録しない。`filemtime()` をバージョンに使用し、フッターへ出力する。住所データのURLを先にインラインJSで指定する。スラッグは読み込み条件であり、全対象に住所欄が存在することを意味しない。
+- `DOMContentLoaded` で `.h-adr` を探索し、国名要素 `.p-country-name` の内容または値が `Japan`、`JP`、`JPN`、`JAPAN` のいずれかの場合、最後の `.p-postal-code` に `keyup` を登録する。分割入力欄の値は連結する。
+- 全角数字を半角化し、数字を抽出して7桁の場合に検索する。先頭3桁の `<3桁>.js` を動的な script 要素として読み込み、`window.$yubin` 経由でデータを受け取る。取得済みデータと対象郵便番号がキャッシュにある場合は再利用する。データの都道府県コードと住所情報を住所欄に反映する。
+- 住所欄をクリアしてから対応する値を加える処理であり、同じ欄への複数クラス指定・入力済み住所の扱いも変更時に確認する。フォーム本体の登録内容、計測タグ等による別の通信は今回の調査では確定していない。
+
+| HTMLクラス | 役割 |
+|---|---|
+| `h-adr` | 住所入力対象のフォーム・コンテナ |
+| `p-country-name` | 国名（上記判定条件） |
+| `p-postal-code` | 郵便番号。分割欄も連結して取得 |
+| `p-region-id` | 都道府県コード |
+| `p-region` | 都道府県名 |
+| `p-locality` | 市区町村 |
+| `p-street-address` | 町域等 |
+| `p-extended-address` | 追加住所情報 |
+
+### 12.4 変更時の影響範囲
+
+- スラッグ・テンプレート・フォームプラグイン・HTMLクラス・フォーム生成時期を変更すると、読み込み条件や対象フォームの検出、入力イベント、住所反映に影響する。FORM-01、LP-01、ASSET-01 と横断確認する。
+- 住所データ更新は専用 README に従い、取得元・コミット・差分・対象ファイルを確認してから行う。ライブラリ変更とデータ更新は区別し、`window.tsYubinbangoDataUrl` のローカル参照への変更を失わない。更新後は対象フォームの回帰確認、読み込み先・HTTP状態を確認する。今回は更新作業や取得元の最新版比較を行っていない。
+- 国名要素・郵便番号欄が存在する前提の処理がある。数字を含まない入力では数字抽出結果が null となり `join()` で例外になる可能性がある。`keyup` 以外の入力（貼り付け・自動入力等）、動的なフォーム差し替え、共有コールバックによる通信競合、データ欠損・取得失敗も追加確認候補。現行サイトで障害が再現したとは断定しない。
+- 実顧客の郵便番号・住所・入力データ、実URL・Cookie・HAR・ログ全文は共有しない。PHP変更時は README の `composer check` と `composer wpcs:new` を実施する。フォーム送信・確認ボタンの押下・完了ページへのアクセスは環境分離確認まで保留する。
+
+### 12.5 基本動作確認記録（2026-12-04、ユーザー報告）
+
+テストサイトで下記7項目について、ユーザーから全て正常との明示的な報告を受領。確認用郵便番号はリポジトリ内の `100.js` と `530.js` の収録値を照合済み。入力と表示確認、Network の読み取りのみを案内した。フォーム送信や設定変更の確認ではなく、稼働コード全体の基準コミットとの一致も未確認。
+
+| テスト ID | 操作・期待する結果 | 結果 |
+|---|---|---|
+| ADDRESS-01-T01 | 問い合わせフォームで `100-0001` → 東京都千代田区千代田 | 正常（ユーザー報告） |
+| ADDRESS-01-T02 | 採用フォームで同郵便番号から住所を自動入力 | 正常（ユーザー報告） |
+| ADDRESS-01-T03 | クリーニングLPで同郵便番号から住所を自動入力 | 正常（ユーザー報告） |
+| ADDRESS-01-T04 | 修理LPで同郵便番号から住所を自動入力 | 正常（ユーザー報告） |
+| ADDRESS-01-T05 | 交換LPで同郵便番号から住所を自動入力 | 正常（ユーザー報告） |
+| ADDRESS-01-T06 | 問い合わせフォームで `530-0001` へ変更すると大阪府大阪市北区梅田へ切り替わる | 正常（ユーザー報告） |
+| ADDRESS-01-T07 | Network で郵便番号入力時にテーマ内の `js/yubinbango/data/100.js` の読み込みを確認 | 正常（ユーザー報告） |
+
+### 12.6 追加確認候補（未実施）
+
+| テスト ID | 確認内容 |
+|---|---|
+| ADDRESS-01-T08 | 各フォームの `h-adr`、国名・郵便番号・住所欄クラス、分割入力の実設定を読み取り確認。確認画面の確認は隔離後 |
+| ADDRESS-01-T09 | 全角・ハイフン・空欄・数字なし・桁不足・未登録番号、貼り付け・自動入力時の挙動と Console を確認 |
+| ADDRESS-01-T10 | 異なる先頭3桁の連続入力、キャッシュ再利用、入力済み住所の上書き、複数フォームや動的な表示変更を確認 |
+| ADDRESS-01-T11 | データ欠損・取得失敗時の挙動、HTTP状態、他の住所データ取得先の有無、稼働ファイルの一致を確認 |
+| ADDRESS-01-T12 | 住所データの取得元更新状況・更新差分・回帰確認手順とローカル配信の維持を確認 |
+
+### 12.7 現時点の判定
+
+主要なコード経路・ローカル住所データ参照と、5種類のフォームの住所自動入力・住所変更・データ読み込みの基本7項目を確認済み（実機はユーザー報告）。実際のフォーム内クラスの全対応、未登録番号や入力境界・通信競合・異常系、データ最新版との比較は未検証。
+
+## 13. EDITOR-01：管理画面・投稿編集・ブロック
+
+### 13.1 機能の概要
+
+WordPress 管理画面における投稿一覧の並び順、既存投稿の編集画面、投稿別 SEO 設定、テーマ独自の囲みブロックとエディタ用アセットを扱う。コード確認基準：`2c3fae482cc28aad8bef39537713a37318b9a94d`。WordPress 本体・プラグインによる投稿タイプ登録、権限、エディタ構成等は実環境の設定にも依存する。実際の保存処理・公開反映は今回の基本確認に含まない。
+
+### 13.2 コードの入口と依存関係
+
+| 役割 | ファイル | 識別子・確認箇所 |
+|---|---|---|
+| エディタ用コードの読み込み | [`theme/functions.php`](../theme/functions.php)、[`theme/block/functions-include.php`](../theme/block/functions-include.php) | `locate_template('block/functions-include.php', true)`（98行）、`add_my_assets_to_block_editor()`、`enqueue_block_editor_assets`（2〜6行） |
+| 独自ブロック登録 | [`theme/block/block_custom.js`](../theme/block/block_custom.js) | `wp.element.createElement`、`wp.blocks.registerBlockType()`、`wp.editor.InnerBlocks`、`custom/section`（6〜39行）、`custom/div`（42〜75行） |
+| エディタ用スタイル | [`theme/block/block_style.css`](../theme/block/block_style.css) | `.wp-block-custom-section`、`.wp-block-custom-div`、枠線・余白・擬似要素によるタグ/クラス表示。公開側の本文CSSとは別 |
+| SEO 設定欄と保存 | [`theme/functions.php`](../theme/functions.php) | `ts_add_seo_meta_box()`、`ts_render_seo_meta_box()`、`ts_save_seo_meta_box()`、`add_meta_boxes`、`save_post`（389〜481行）、メタボックス ID `ts_seo_settings` |
+| 保存値の利用 | [`theme/settings/seo-meta.php`](../theme/settings/seo-meta.php) | `ts_get_seo_settings_post_id()`、`ts_resolve_saved_seo_title()`、`ts_resolve_saved_seo_description()`、`ts_apply_saved_seo_robots()`。公開側 SEO-01 参照 |
+| 管理画面の投稿一覧 | [`theme/functions.php`](../theme/functions.php) | `pre_get_posts` 優先度999（1527〜1547行）。`information` の管理画面メインクエリに限定 |
+| テーマの基本設定 | [`theme/functions.php`](../theme/functions.php) | `ts_theme_setup()`、`after_setup_theme`（126〜148行）、アイキャッチ画像・画像サイズ・メニュー登録・title-tag 対応 |
+| 管理バー・ウィジェット等 | [`theme/settings/settings-import.php`](../theme/settings/settings-import.php) | `show_admin_bar`、`remove_admin_bar()`（95〜101行）、`unregister_default_widget()`、`widgets_init`、サイドバー登録、公開側 `remove_global_styles()` |
+| 推奨プラグイン | [`theme/settings/tgmpa.php`](../theme/settings/tgmpa.php)、[`theme/settings/class-tgm-plugin-activation.php`](../theme/settings/class-tgm-plugin-activation.php) | `origintheme_register_required_plugins()`、`tgmpa_register`。Breadcrumb NavXT、ACF、Custom Post Type UI、WP Multibyte Patch は `required=false`。実際の導入・有効状態や投稿タイプ登録元は未確認 |
+| サンプル投稿 | [`theme/settings/sample-post.php`](../theme/settings/sample-post.php) | `create_pages_and_setting()`、`setting_pages()`、`wp_insert_post()`。テーマ有効化時の自動生成フックは無効。関数を試験目的で直接呼ばない |
+| 公開側の本文表示 | [`theme/single.php`](../theme/single.php)、[`theme/single-service.php`](../theme/single-service.php)、[`theme/scss/_post.scss`](../theme/scss/_post.scss)、[`theme/scss/style.scss`](../theme/scss/style.scss)、[`theme/css/style.css`](../theme/css/style.css) | `the_content()`、`.post_content`、見出し・リスト等。編集画面と公開側のスタイルやレンダリングを区別する |
+
+### 13.3 処理経路と条件
+
+- `functions.php` → `block/functions-include.php` → `enqueue_block_editor_assets` → `add_my_assets_to_block_editor()` → `block-style` と `block-custom`。CSS は `block/block_style.css`、JS は `block/block_custom.js` を読み込む。JS の登録時に依存スクリプトの配列は空、フッター出力を指定している。
+- `block_custom.js` は `custom/section`（sectionタグ囲み）と `custom/div`（divタグ囲み）を登録する。編集時は div と `InnerBlocks`（`templateLock: false`）で子ブロックを扱う。保存時はそれぞれ section / div と `InnerBlocks.Content` を出力する定義。両方とも anchor 対応を宣言する。エディタ用CSSは実線/破線と擬似要素で囲みを示す。既存ブロックの保存内容との整合や実際の公開HTMLは未検証。
+- SEO 設定欄は `get_post_types(array('public' => true), 'names')` の各投稿タイプへ登録する。保存は nonce、autosave、revision、`edit_post` 権限の確認後、正規化したSEOタイトル（最大60文字）・メタディスクリプション（最大160文字）と noindex を `_ts_seo_title`、`_ts_seo_description`、`_ts_seo_noindex` に反映する。空欄・未チェックは該当する現在のキーを削除する。旧キーとの互換性・公開側反映は SEO-01 を参照。これらはコード上の処理であり、今回の実機確認では保存しない。
+- `pre_get_posts` の管理画面側の処理は、管理画面かつメインクエリ、`post_type` が `information` の場合に限る。`orderby` GET パラメーターがある場合は処理せず、なければ `orderby=date`、`order=DESC` にする。手動並び替え後の挙動は未検証。
+- `remove_admin_bar()` は false を返し、公開側の管理バーを非表示とする設定。推奨プラグインの登録は実際の有効状態の証明ではない。サンプル投稿生成関数は `wp_insert_post()` で公開投稿を作る処理を含むが、自動生成のフックは設定されていない。今回の調査では投稿生成・プラグイン追加を行わない。
+
+### 13.4 変更時の影響範囲
+
+- ブロック名、属性、`edit` / `save` の出力、子ブロックの扱いを変更すると、既存投稿のブロック検証・再編集・保存済みHTML・公開表示に影響し得る。旧投稿の互換性と移行方法を先に確認する。既存ブロック名を安易に変更しない。
+- `block_custom.js` の `wp.editor.InnerBlocks` 参照と空の依存配列は、WordPress 更新時のAPI互換性や読み込み順の確認候補。今回の基本表示では異常報告なし。非推奨・障害の有無を別途確認し、先行して変更しない。
+- SEO 設定保存の変更は全対象投稿タイプの権限・nonce・autosave・revision・旧メタキー・公開側タグ・noindex に影響する。SEO-01 と合わせて分離済みダミー投稿で確認する。
+- 投稿一覧の並び替えを変更する際は管理画面の対象条件、明示的な並び替え、ページ送りと公開側クエリへの副作用を確認する。編集画面用CSSと通常ページ用 SCSS/CSS の生成経路を区別する。PHP変更時は README の `composer check` と `composer wpcs:new` を実施する。
+- 実環境のプラグイン設定、顧客・従業員情報、認証情報、編集画面の全文、ログ全文を共有しない。新規投稿・保存・公開・設定変更・プラグイン追加の試験は分離と復旧方法の確認および承認後に行う。
+
+### 13.5 基本表示確認記録（2026-12-04、ユーザー報告）
+
+テストサイトの管理画面で下記6項目すべて正常との明示的な報告を受領。既存記事の編集画面・ブロック追加メニュー・Network の読み取り確認とし、ブロック追加、本文・設定値の変更、新規投稿、保存・公開、プラグイン追加は含まない手順を案内した。既存投稿を開く際に WordPress 標準の編集ロック等が更新され得ることに注意する。保存や公開側の反映を検証したものではなく、稼働コードの完全一致も未確認。
+
+| テスト ID | 操作・期待する結果 | 結果 |
+|---|---|---|
+| EDITOR-01-T01 | 管理画面と既存投稿一覧が正常に表示される | 正常（ユーザー報告） |
+| EDITOR-01-T02 | お役立ち情報の初期一覧が投稿日降順で表示される | 正常（ユーザー報告） |
+| EDITOR-01-T03 | 既存のお役立ち情報の編集画面にブロックエディタと本文が正常に表示される | 正常（ユーザー報告） |
+| EDITOR-01-T04 | SEOタイトル・メタディスクリプション・noindex の設定欄が表示される | 正常（ユーザー報告） |
+| EDITOR-01-T05 | ブロック追加メニューの検索で「sectionタグ囲み」「divタグ囲み」が表示される。追加はしない | 正常（ユーザー報告） |
+| EDITOR-01-T06 | Network で `block/block_custom.js` と `block/block_style.css` が正常に読み込まれる | 正常（ユーザー報告） |
+
+### 13.6 追加確認・保留事項
+
+| テスト ID | 確認内容 |
+|---|---|
+| EDITOR-01-T07 | 投稿タイプ・分類の登録元、エディタ構成、実際のプラグイン有効状態と既存ブロックの利用箇所を読み取り確認 |
+| EDITOR-01-T08 | `information` の手動並び替え、ページ送り、他投稿タイプへの影響を確認。Console・PHPログ・アセット依存順とAPI互換性を確認 |
+| EDITOR-01-T09 | 分離・承認後、ダミー投稿で独自ブロックの追加・子ブロック・アンカー・追加クラス・保存・再編集・公開側HTMLと表示を確認 |
+| EDITOR-01-T10 | 分離・承認後、SEO設定の保存・クリア・権限・nonce・autosave・revision・旧キーと公開側反映を確認（SEO-01 と連携） |
+| EDITOR-01-T11 | WordPress 更新時の既存ブロックの検証エラー・互換性・読み込み順、エディタと公開側の本文スタイル、復旧方法を確認 |
+
+### 13.7 現時点の判定
+
+主要なエディタ用アセット、独自ブロック登録、SEO設定、管理画面の並び替えのコード経路を確認し、基本表示6項目はユーザー報告で正常。保存・公開・ブロックの実際の生成HTML・権限別挙動・全投稿タイプの登録設定・更新時の互換性は未検証。今回の基本表示確認をもって当初計画11分類の基本調査は完了とするが、設定・データ変更系の回帰検証は保留する。
+
+## 14. 索引の追加・更新方法
 
 各機能を追加するときは、FAQ-01 と同様に、概要、コードの入口と依存関係、処理経路、影響範囲、実機確認記録、未確認事項を記載します。機能 ID とテスト ID は他の機能の追加で変えません。登録元・稼働コード・依存関係が未確認の項目は、確認済みと混同しないように記載します。
 
-## 11. 更新履歴
+### 14.1 残る横断的な確認・保留条件
+
+| 分野 | 残課題・次の確認 |
+|---|---|
+| テスト環境の安全性 | 標準DB接続先以外の独自DB接続、メール通知・保存先・外部API・GTM/広告計測の分離、復旧方法の確認。フォーム送信、確認/完了ページへの直接アクセス、管理画面の保存を前提にしない |
+| コードと稼働環境 | Git の基準コミットと実際に配信・稼働するファイルの対応、プラグイン・投稿タイプ・分類・固定ページ等の実設定、Console・PHPログの詳細を確認 |
+| 既存の調査候補 | CODE-01（分類の使い分け）、CODE-02（LPスラッグとテンプレートの対応）、CODE-03（交換LPフォームIDとDOM ID）、修理LP ScrollHint、SEOタグの内容・JSON-LD、アクセシビリティ、計算入力境界、住所入力異常系、エディタ互換性。各分類の追加テストIDを参照。いずれも未検証条件を障害確定としない |
+| 開発環境 | PHPStan の段階的強化、既存WPCS・書式指摘の整理、追加検証とCI、事務所PCの再現等。索引の完成と開発環境全体の完成を区別する。日常の作業手順は README を参照 |
+
+初版の基本調査完了後は、まず索引を `docs/feature-index.md` に反映し、差分・既存記録を確認して Git 管理する。README の索引案内や残課題の記載は現状と照合して必要に応じて更新する。索引は開発用資料であり、WordPress の配信用テーマに含めたりサーバーへ転送したりしない。
+
+## 15. 更新履歴
 
 | 日付 | 内容 |
 |---|---|
@@ -577,3 +860,7 @@ LP本体・完了ページのコード上の対応とフォーム出力方法、
 | 2026-12-04 | 作業版更新。SERVICE-01 の基本動作6項目の実機報告、SEO-01 のコード調査と実機確認予定を追記 |
 | 2026-12-04 | 作業版更新。SEO-01 の代表6ページのタグ件数・JSON-LD存在の報告（JSON文法未検証）、LP-01 のコード調査と表示確認予定、送信・計測の保留条件を追記 |
 | 2026-12-04 | v0.7。LP-01 の本体表示6項目（チェック欄6/6）を反映。送信・完了ページ・計測は引き続き未検証・保留。次は FORM-01 |
+| 2026-12-04 | v0.8。コード確認基準を `2c3fae4` に進め、FORM-01 の主要コード調査と基本表示6項目のユーザー報告を追記。送信・確認/完了遷移・通知・計測は保留。次は SIM-01 |
+| 2026-12-04 | v0.9。SIM-01 のコード調査と基本動作7項目のユーザー報告を追記。算定基準・境界値・計測通信は未検証。次は ADDRESS-01 |
+| 2026-12-04 | v0.10。ADDRESS-01 のコード調査・基本動作7項目のユーザー報告を追記。異常系・データ更新は未検証。次は EDITOR-01 |
+| 2026-12-04 | v1.0。EDITOR-01 のコード調査・基本表示6項目のユーザー報告を追記。計画11分類の基本調査完了。進捗記述を更新し、残る横断的な確認・保留条件を整理。全機能・保存/送信・異常系の検証完了を意味しない |
