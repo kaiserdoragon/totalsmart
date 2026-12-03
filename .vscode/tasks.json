@@ -33,6 +33,40 @@
         "cwd": "${workspaceFolder}"
       },
       "problemMatcher": []
+    },
+    {
+      "label": "PHP: Check new WPCS issues",
+      "type": "process",
+      "command": "php",
+      "args": [
+        "${workspaceFolder}/scripts/wpcs-new.php"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": {
+        "owner": "wpcs-new",
+        "source": "WPCS",
+        "applyTo": "allDocuments",
+        "fileLocation": [
+          "relative",
+          "${workspaceFolder}"
+        ],
+        "pattern": [
+          {
+            "regexp": "^(theme/.+):(\\d+):(\\d+) (ERROR|WARNING) (\\S+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "severity": 4,
+            "code": 5
+          },
+          {
+            "regexp": "^  (.+)$",
+            "message": 1
+          }
+        ]
+      }
     }
   ]
 }

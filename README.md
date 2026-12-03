@@ -10,6 +10,8 @@ WordPress 本体、データベース、サーバーの認証情報は、この�
 確認対象ブランチ：`feature/dev_ishii`  
 確認基準：[8c4b74c](https://github.com/kaiserdoragon/totalsmart/tree/8c4b74c6b8f2baf8d1f2b2f9e13a304829ee8451)（README 更新前の構成）
 
+WPCS 比較基準：[08c2a94](https://github.com/kaiserdoragon/totalsmart/tree/08c2a946c9d59175a637772bdab37190e2d0b896)（既存の 76 件）
+
 ## 目次
 
 - [1. 開発環境の全体像](#1-開発環境の全体像)
@@ -73,6 +75,7 @@ totalsmart/
 ├── .vscode/                VS Code の編集・タスク・SFTP 接続設定
 ├── dist/                   画像圧縮結果の一時出力先（実行時に生成）
 ├── node_modules/           npm でインストールする開発ツール（ローカル）
+├── quality/                WPCS の比較基準（Git で共有）
 ├── scripts/                PHP の検査スクリプト
 ├── theme/                  WordPress テーマのソース・配信用ファイル
 ├── vendor/                 Composer でインストールする開発ツール（ローカル）
@@ -129,7 +132,8 @@ totalsmart/
 | `vendor/` | PHPCS・PHPCBF・PHPStan など | `composer install` |
 | `node_modules/` | Sass・UglifyJS・Prettier・Stylelint・画像圧縮など | `npm ci` |
 | `.phpstan-deps/` | Breadcrumb NavXT のクラス定義を PHPStan が参照 | [3.4](#34-phpstan-用の外部ファイルを準備する) |
-| `scripts/` | `lint.php`（PHP 構文検査）、`check.php`（一括検査） | Git で共有 |
+| `scripts/` | `lint.php`（構文検査）、`check.php`（一括検査）、`wpcs-new.php`（WPCS 比較） | Git で共有 |
+| `quality/wpcs-baseline.json` | 基準コミット・既存 WPCS 指摘の記録 | Git で共有。確認なしで更新しない |
 | `.vscode/` | 共通の編集設定・タスク、PC ごとの SFTP 設定 | 共通設定 2 ファイルのみ Git で共有 |
 | `dist/` | 圧縮済み画像の一時保存 | 画像圧縮時に生成。必要な結果のみ採用 |
 
@@ -143,7 +147,7 @@ totalsmart/
 | [`.gitattributes`](.gitattributes) | テーマ PHP・VS Code 共通設定の Git 上の改行を LF に固定 |
 | [`.gitignore`](.gitignore) | 依存ライブラリ・認証設定などの除外 |
 | [`.vscode/settings.json`](.vscode/settings.json) | PHP 保存時の自動整形を無効化、Intelephense の PHP バージョンを 8.3.37 に指定 |
-| [`.vscode/tasks.json`](.vscode/tasks.json) | 選択中の PHP ファイルを整形・検査するタスク |
+| [`.vscode/tasks.json`](.vscode/tasks.json) | PHP のファイル単位の整形・書式検査、WPCS の新規・要確認指摘の検査と問題パネル連携 |
 | [`composer.json`](composer.json) / [`composer.lock`](composer.lock) | PHP 開発ツール、実行コマンド、固定バージョン |
 | [`phpcs-format.xml`](phpcs-format.xml) | 演算子・制御構文・関数・配列などの PHP 書式 |
 | [`phpcs.xml.dist`](phpcs.xml.dist) | WordPress の入力・出力・nonce・SQL・品質など |
@@ -234,7 +238,7 @@ composer run-script --list
 php ./vendor/bin/phpcs -i
 ```
 
-`lint`、`format:check`、`wpcs`、`phpstan`、`compatibility`、`check` の 6 コマンドと検査規約が認識されることを確認します。ライセンス未指定の警告だけであれば、検査コマンドの実行を妨げません。
+`lint`、`format:check`、`wpcs`、`wpcs:new`、`phpstan`、`compatibility`、`check` の 7 コマンドと検査規約が認識されることを確認します。ライセンス未指定の警告だけであれば、検査コマンドの実行を妨げません。
 
 ### 3.4 PHPStan 用の外部ファイルを準備する
 
@@ -282,10 +286,13 @@ Git で管理している `.vscode/settings.json`、`.vscode/tasks.json` は取�
 2. `get_header()` などの WordPress 関数の補完・定義情報を Intelephense で確認する。
 3. `Ctrl + Shift + P` → `Tasks: Run Task` → `PHP: Check current file format` を実行する。
 4. `composer check` を実行し、5 種類の検査が集計されることを確認する。
+5. `composer wpcs:new` を実行し、[6.5](#65-wpcs-の新規要確認指摘を検査する) に従って比較結果を確認する。
 
 ```powershell
 composer check
 Write-Host "Check exit code: $LASTEXITCODE"
+composer wpcs:new
+Write-Host "WPCS comparison exit code: $LASTEXITCODE"
 ```
 
 既存の書式・品質上の指摘があるため、結果は [6.3](#63-結果の判断) を基準に判断します。SFTP 接続設定は PC ごとに準備します（[8.1](#81-sftp-の設定)）。
@@ -298,7 +305,7 @@ Write-Host "Check exit code: $LASTEXITCODE"
 2. ブランチと未コミット変更を確認し、必要に応じて GitHub の最新変更を取得する。
 3. 編集対象のソースコードと、実際にサイトが読み込むファイルを確認する。
 4. 対象ファイルを編集し、必要に応じて整形・ビルドする。
-5. 検査を実行し、差分と生成結果を確認する。
+5. 検査を実行し、差分と生成結果を確認する。PHP を変更した場合は `composer check` と `composer wpcs:new` を確認する。
 6. テスト環境に必要な配信用ファイルだけをアップロードし、表示・機能を確認する。
 7. Git にコミットし、GitHub へプッシュする。
 
@@ -364,9 +371,10 @@ git diff -- theme/page-remote.php
 | `composer lint` | PHP 構文エラー | `scripts/lint.php` |
 | `composer format:check -- --report=summary` | PHP 書式違反の集計 | `phpcs-format.xml` |
 | `composer wpcs` | WordPress 品質・セキュリティ | `phpcs.xml.dist` |
+| `composer wpcs:new` | 基準に対応づけられない WPCS 指摘の検出 | `scripts/wpcs-new.php`・`quality/wpcs-baseline.json` |
 | `composer phpstan` | 型・関数・クラスなどの静的解析 | `phpstan.neon.dist` |
 | `composer compatibility` | PHP 8.3 との互換性 | `phpcs-compatibility.xml` |
-| `composer check` | 上記 5 種類を一括検査 | `scripts/check.php` |
+| `composer check` | 構文・書式・WPCS 全件・PHPStan・互換性の 5 種類を一括検査（`wpcs:new` は含まない） | `scripts/check.php` |
 
 書式違反の詳細は `composer format:check` で確認します。特定ファイルの検査例：
 
@@ -403,7 +411,7 @@ Check exit code: 1
 |---|---|---|
 | PHP 構文 | PASS。実機で 48 ファイル・失敗 0 件・終了コード 0 を確認済み | 変更後も実際の検査件数・失敗件数と終了コードを確認 |
 | PHP 書式 | FAIL。以前の集計では 43 ファイル・5,399 件 | 編集ファイルの指摘と変更による新規指摘を確認（最新の総件数は未再確認） |
-| WPCS | FAIL。23 ファイル・65 エラー、11 警告（計 76 件） | 個別指摘を確認し、既存指摘・新規指摘を区別 |
+| WPCS | FAIL。23 ファイル・65 エラー、11 警告（計 76 件） | 全件検査を維持し、`composer wpcs:new` で新規・要確認指摘を調査 |
 | PHPStan | PASS。指摘 0 件 | 終了コード 0 |
 | PHP 互換性 | PASS。47 ファイル | 終了コード 0 |
 | 一括検査 | 3 合格・2 不合格 | 5 種類の検査が実行・集計されたことを確認 |
@@ -434,6 +442,94 @@ Write-Host "Lint exit code: $LASTEXITCODE"
 | `check.php` | Composer の起動情報がない状態で直接実行 | `Run this script with composer check.`・終了コード 1 |
 
 全 7 ケースが期待値と一致し、一時フォルダーの削除も確認しました。`check.php` の制御テストでは、構文検査以外の 4 種類を成功するダミー処理に置き換えています。この結果は検査スクリプトの実行制御・集計・終了コードが正常であることを確認するものであり、実テーマの全検査合格を意味しません。実テーマには既存の書式・WPCS 指摘が残っています。Linux の CI 環境での動作は未検証です。
+
+### 6.5 WPCS の新規・要確認指摘を検査する
+
+既存の WPCS 指摘を残した状態でも、開発によって生じた指摘を見つけるために、`composer wpcs:new` を使用します。全件検査の `composer wpcs` と `composer check` は従来どおり維持します。
+
+#### 日常の実行手順
+
+プロジェクト直下の PowerShell で実行します。
+
+```powershell
+composer wpcs:new
+Write-Host "Exit code: $LASTEXITCODE"
+```
+
+VS Code から実行する場合は、編集内容を保存し、`Ctrl + Shift + P` → `Tasks: Run Task` → `PHP: Check new WPCS issues` を選択します。要確認指摘は `Ctrl + Shift + M` で開く「問題」パネルに WPCS として表示されます。指摘をクリックすると該当ファイル・行・列へ移動できます。他の拡張機能の指摘とは区別してください。
+
+初回の実機確認結果：
+
+```text
+=== WPCS baseline comparison ===
+Baseline commit: 08c2a94
+Baseline: 76
+Current: 76
+Existing: 76
+Review: 0
+Baseline unmatched: 0
+Result: NO UNMATCHED DIAGNOSTICS
+Exit code: 0
+```
+
+| 項目 | 意味 |
+|---|---|
+| Baseline | 比較基準に記録された指摘数 |
+| Current | 現在の WPCS 検査で検出された指摘数 |
+| Existing | 基準に対応づけられた指摘数 |
+| Review | 基準に対応づけられない指摘数（新規・要確認） |
+| Baseline unmatched | 現在の指摘と対応しない基準の記録数。修正済みとは限らない |
+
+| 終了コード | 判断・次の行動 |
+|---|---|
+| 0 | 対応づけられない指摘なし。全コードの品質合格を意味しない |
+| 1 | 要確認指摘あり。内容と変更箇所を調査し、必要な修正後に再検査する |
+| 2 | 検査・比較処理の異常。エラー原因を確認し、検査を再実行する |
+
+#### 比較基準と制約
+
+- `quality/wpcs-baseline.json`：コミット `08c2a946c9d59175a637772bdab37190e2d0b896` 時点の 76 件（23 ファイル、65 エラー、11 警告、自動修正可能 2 件）。相対パス・行・列・規則・メッセージ・種別・重大度・自動修正可否を記録します。
+- `scripts/wpcs-new.php`：PHPCS の JSON レポートを取得し、基準コミットからの Git 差分で未変更行の行番号を対応づけます。同一記録は一度ずつ照合し、変更行や対応できない指摘は要確認になります。PHP ソースと基準データは変更しません。
+- 比較には基準コミットを含む Git 履歴、ロックファイルから復元した依存関係（PHPCS 3.13.6）、同じ検査規則が必要です。`phpcs.xml.dist`・`composer.lock`・`.gitattributes` の基準コミットとの差分があると比較を中断します。CI でも基準コミットを取得できるようにする必要があります。
+- 既存指摘との照合は、処理の意味や依存関係の変更、実行時の不具合を判定するものではありません。行移動や修正の内容によっては既存指摘も要確認になります。構文・書式・静的解析・互換性検査およびテスト環境での確認も行います。
+- ベースラインの自動更新は行いません。解消した指摘が古い基準に残ったまま再発すると、既存指摘として照合される可能性があります。基準の見直しは、修正・検査規則変更の内容と指摘を個別に確認してから実施する別工程とします。基準ファイルの更新手順・CI での運用は未確定です。
+
+#### 既存指摘の内訳
+
+2026-12-03 の WPCS 規則別集計：
+
+| 分類 | 件数 |
+|---|---:|
+| 出力エスケープ | 62 |
+| 未使用の関数引数 | 7 |
+| CSS・JS のバージョン指定 | 3 |
+| 厳密比較 | 2 |
+| nonce 検証 | 1 |
+| データベースクエリ | 1 |
+| 合計 | 76 |
+
+個別調査では出力エスケープ・nonce 検証を優先します。指摘は脆弱性や不具合の確定ではありません。処理の文脈に基づき判断し、一括自動修正や検査規則の安易な無効化は行いません。
+
+詳細検査・規則別集計：
+
+```powershell
+php ./vendor/bin/phpcs --standard=phpcs.xml.dist --no-cache --report=full -s
+php ./vendor/bin/phpcs --standard=phpcs.xml.dist --no-cache --report=source -s --report-width=160
+```
+
+#### Windows 実機での比較検証
+
+| ケース | 確認結果 |
+|---|---|
+| 変更なし | Existing 76、Review 0、終了コード 0 |
+| 新規指摘 1 件 | Current 77、Existing 76、Review 1、終了コード 1 |
+| 行番号の移動 | Existing 76、Review 0、終了コード 0 |
+| 既存 1 件と新規 1 件の入れ替わり | Current 76、Existing 75、Review 1、Baseline unmatched 1、終了コード 1 |
+| ベースライン欠落 | 比較エラー、終了コード 2 |
+| JSON 破損 | 比較エラー、終了コード 2 |
+| 検査規則ファイルの変更 | 比較中断、終了コード 2 |
+
+変更を伴う検証は一時フォルダー内で行い、削除を確認済みです。Composer 経由での実行、VS Code タスクでの実行、問題パネルでの WPCS 指摘の表示と該当行への移動も確認済みです。Linux の CI 上での実際の WPCS 比較、別 PC での環境再現、既存 76 件の個別修正は未実施です。
 
 ## 7. SCSS・CSS・JavaScript・画像を扱う
 
@@ -659,7 +755,7 @@ VS Code の SFTP 拡張機能を使用します。接続設定は PC ごとに�
 5. 変更した配信用ファイルを開き、`Ctrl + Shift + P` → `SFTP: Upload Active File` を実行する。
 6. テストサイトを開き、表示・機能・エラーを確認する。
 
-通常のファイル修正ではフォルダー全体の同期や削除を伴う転送は行いません。`vendor/`、`node_modules/`、`.phpstan-deps/`、`scripts/`、`.vscode/`、ルートの `dist/` や設定ファイルは転送しません。SCSS やアンダースコア付きの JS は、配信用ファイルを生成するための原本なので通常の配信には不要です。
+通常のファイル修正ではフォルダー全体の同期や削除を伴う転送は行いません。`vendor/`、`node_modules/`、`.phpstan-deps/`、`scripts/`、`quality/`、`.vscode/`、ルートの `dist/` や設定ファイルは転送しません。SCSS やアンダースコア付きの JS は、配信用ファイルを生成するための原本なので通常の配信には不要です。
 
 ### 8.3 動作確認する
 
@@ -683,7 +779,7 @@ GitHub のリポジトリは公開されているため、認証情報や公開�
 | Git で管理する | Git に登録しない |
 |---|---|
 | `theme/` の管理対象ソース・生成済み CSS・圧縮済み JS・配信用素材 | `vendor/`、`node_modules/` |
-| `scripts/` | `.phpstan-deps/` |
+| `scripts/`、`quality/wpcs-baseline.json` | `.phpstan-deps/`、PC 固有の生の検査レポート |
 | `composer.json`・`composer.lock` | `auth.json` などの認証ファイル |
 | `package.json`・`package-lock.json` | `.vscode/sftp.json`・`.vscode/_sftp.json` |
 | 各種書式・検査・ビルド設定 | その他の個別 VS Code 設定、`theme/.vscode/` |
@@ -774,6 +870,8 @@ git pull --ff-only origin feature/dev_ishii
 ```powershell
 composer check
 Write-Host "Check exit code: $LASTEXITCODE"
+composer wpcs:new
+Write-Host "WPCS comparison exit code: $LASTEXITCODE"
 npm ls --depth=0
 npm run
 ```
@@ -788,7 +886,9 @@ npm run
 | Composer のインストールに失敗 | PHP 拡張機能・ネットワーク・権限エラー。cURL 権限エラーの対処は詳細マニュアルを参照 |
 | PHPStan が Breadcrumb NavXT のクラスを認識しない | 3.4 の参照ファイルと `phpstan.neon.dist` のパス |
 | PHP 自動整形が動かない | 対象 PHP を保存後、`Tasks: Run Task` で実行。`vendor/` と `phpcs-format.xml` を確認 |
-| `composer check` の終了コードが 1 | 最終集計から既存指摘、新規指摘、実行エラーを区別 |
+| `composer check` の終了コードが 1 | 最終集計で不合格になった検査を確認し、原因を調査 |
+| `composer wpcs:new` の終了コードが 1 | 要確認指摘のファイル・行・規則・メッセージを調査。全件検査も参照 |
+| `composer wpcs:new` の終了コードが 2 | 基準 JSON、基準コミットの Git 履歴、検査規則・ロック・Git 属性、PHPCS の固定版を確認 |
 | 構文検査・一括検査の集計が表示されない | `scripts/lint.php`、`scripts/check.php` の集計・終了コード処理を確認 |
 | npm の実行コマンドが認識されない | 実行場所、`npm ci`、`npm ls --depth=0`、`npm run` を確認 |
 | `npm run` の一覧で `undefined` と表示される | 現在の `package.json` に `name` がないため。コマンド実行自体のエラーではない |
@@ -810,6 +910,7 @@ npm run
 | VS Code の PHP 整形・検査タスク | 導入済み。旧拡張機能の設定を整理済み |
 | PHP の書式・品質・静的解析・互換性検査 | 個別・一括検査の動作確認済み。既存指摘は残存 |
 | PHP 検査スクリプト | 先頭の不要な空行を削除・Git 保存済み。Windows の基本的な正常系・異常系 7 ケースと実テーマ 48 件の構文検査に合格 |
+| WPCS の既存指摘比較 | 基準 76 件、Windows 実機の 7 ケース、Composer・VS Code・問題パネル連携を確認済み（[6.5](#65-wpcs-の新規要確認指摘を検査する)） |
 | Sass | 現行フォルダーにコマンドを修正。5 種類の SCSS のコンパイル、テスト環境反映を確認済み |
 | UglifyJS | 6 種類の編集用原本から既存の圧縮済みファイルを再現できることを確認済み |
 | JavaScript の npm Script | `js-min` のパス修正済み。命名・読み込み方法の変更は未実施 |
@@ -824,7 +925,9 @@ PHP の一括検査は 3 合格・2 不合格です。現状の検査結果は [
 
 | 課題 | 実施内容 |
 |---|---|
-| PHP 品質指摘の管理 | 既存の書式・WPCS 指摘と変更に伴う新規指摘を区別する方針を整備 |
+| PHP 品質指摘の管理 | WPCS の新規・要確認指摘の比較を整備済み。既存指摘の個別調査・修正、基準の更新運用、書式指摘の管理は未完了 |
+| 実行時の原因追跡・機能別索引 | テスト環境のログ調査、機能とテンプレート・関数・フック・依存設定の対応を整理 |
+| PHP 検査の強化・回帰テスト | PHPStan の段階的な強化、WordPress 非推奨 API の検査、機能別の確認手順を検討 |
 | GitHub Actions（CI） | 検査の自動実行と、既存指摘を含む合否判定の方針 |
 | JavaScript の管理方法 | 編集用 `.js`、配信用 `.min.js` への移行、`functions.php`・関連テンプレート・圧縮コマンドの整合 |
 | 画像圧縮の操作性 | VS Code タスクによる対象選択、パス指定、エラー終了コード・対象 0 件の扱い |
@@ -835,4 +938,4 @@ PHP の一括検査は 3 合格・2 不合格です。現状の検査結果は [
 | テスト・本番環境の管理 | DB の分離状況、ブランチと稼働コードの対応、SFTP 接続先の切り替え安全性 |
 | デプロイ・復旧 | 本番反映、バックアップ、ロールバックの標準手順 |
 
-詳細な初回インストール、エラー対処、設定ファイル全文は別途管理する「WordPress PHP 開発環境・作業環境マニュアル v2.1」を参照してください。構成を変更した場合は、実際の設定ファイル・ロックファイル・検査結果に合わせて README を更新します。
+詳細な初回インストール、エラー対処、設定ファイル全文は別途管理する「WordPress PHP 開発環境・作業環境マニュアル v3.0」を参照してください。構成を変更した場合は、実際の設定ファイル・ロックファイル・検査結果に合わせて README を更新します。WPCS 比較の運用は本 README の 6.5 を優先します。

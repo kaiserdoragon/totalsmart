@@ -5,7 +5,8 @@
     "wpcs": "@php vendor/bin/phpcs --standard=phpcs.xml.dist --no-cache --report=summary",
     "phpstan": "@php vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --memory-limit=512M",
     "compatibility": "@php vendor/bin/phpcs --standard=phpcs-compatibility.xml --no-cache -p",
-    "check": "@php scripts/check.php"
+    "check": "@php scripts/check.php",
+    "wpcs:new": "@php scripts/wpcs-new.php"
   },
   "name": "totalsmart/development-tools",
   "type": "project",
