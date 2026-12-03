@@ -1,0 +1,14 @@
+{
+    "phpSniffer.executablesFolder": "",
+    "phpSniffer.autoDetect": true,
+    "phpSniffer.standard": "phpcs-format.xml",
+    "phpSniffer.workingDirectory": "workspaceRoot",
+    "phpSniffer.run": "onSave",
+    "phpSniffer.fixOnSave": false,
+    "phpSniffer.logLevel": "debug",
+    "phpSniffer.extraFiles": [],
+    "[php]": {
+        "editor.formatOnSave": false
+    },
+    "intelephense.environment.phpVersion": "8.3.37"
+}

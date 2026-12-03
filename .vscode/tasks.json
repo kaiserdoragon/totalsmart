@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "PHP: Format current file",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "$f = $env:PHP_FORMAT_TARGET; if (-not (Test-Path -LiteralPath $f -PathType Leaf) -or [IO.Path]::GetExtension($f) -ne '.php') { Write-Error 'Select a PHP file.'; exit 1 }; & php './vendor/bin/phpcbf' '--standard=phpcs-format.xml' $f; $result = $LASTEXITCODE; if ($result -notin @(0,1)) { exit $result }; & php './vendor/bin/phpcs' '--standard=phpcs-format.xml' '--no-cache' $f; exit $LASTEXITCODE"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PHP_FORMAT_TARGET": "${file}"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "PHP: Check current file format",
+      "type": "process",
+      "command": "php",
+      "args": [
+        "${workspaceFolder}/vendor/bin/phpcs",
+        "--standard=phpcs-format.xml",
+        "--no-cache",
+        "${file}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,4 +1,10 @@
 /vendor/
 /auth.json
+
 # PHPStan external dependencies
 /.phpstan-deps/
+
+# VS Code
+/.vscode/*
+!/.vscode/settings.json
+!/.vscode/tasks.json
