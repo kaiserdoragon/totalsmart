@@ -11,7 +11,7 @@
     "pro-lp2-scss": "sass ./theme/scss/shuurilp.scss:./theme/shuurilp/css/style.css ./theme/scss/reset.scss:./theme/shuurilp/css/reset.css --no-source-map --style compressed --watch",
     "dev-lp3-scss": "sass ./theme/scss/airconchangelp.scss:./theme/airconchangelp/css/style.css ./theme/scss/reset.scss:./theme/airconchangelp/css/reset.css --no-source-map --style expanded --watch",
     "pro-lp3-scss": "sass ./theme/scss/airconchangelp.scss:./theme/airconchangelp/css/style.css ./theme/scss/reset.scss:./theme/airconchangelp/css/reset.css --no-source-map --style compressed --watch",
-    "js-min": "uglifyjs ./js/scripts.js -c -m --output ./js/scripts.min.js",
+    "js-min": "uglifyjs theme/js/scripts.js -c -m --output theme/js/scripts.min.js",
     "imagesize": "node imagesize.mjs",
     "imagemin": "node imagemin.mjs"
   },
