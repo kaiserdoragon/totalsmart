@@ -106,12 +106,12 @@ add_filter('show_admin_bar', 'remove_admin_bar');
 remove_action('wp_head', 'rsd_link'); // EditURI linkを消す
 remove_action('wp_head', 'wlwmanifest_link'); //  Windows Live Writerのリンクを消す
 remove_action('wp_head', 'index_rel_link'); // Index linkを消す
-remove_action('wp_head', 'parent_post_rel_link', 10, 0); // Prev linkを消す
-remove_action('wp_head', 'start_post_rel_link', 10, 0); // Start linkを消す
-remove_action('wp_head', 'adjacent_posts_rel_link', 10, 0); // Display relational links for the posts adjacent to the current post.
+remove_action('wp_head', 'parent_post_rel_link', 10); // Prev linkを消す
+remove_action('wp_head', 'start_post_rel_link', 10); // Start linkを消す
+remove_action('wp_head', 'adjacent_posts_rel_link', 10); // Display relational links for the posts adjacent to the current post.
 remove_action('wp_head', 'wp_generator'); // Display the XHTML generator that is generated on the wp_head hook, WP version
-remove_action('wp_head', 'adjacent_posts_rel_link_wp_head', 10, 0);
-remove_action('wp_head', 'wp_shortlink_wp_head', 10, 0);
+remove_action('wp_head', 'adjacent_posts_rel_link_wp_head', 10);
+remove_action('wp_head', 'wp_shortlink_wp_head', 10);
 remove_action('wp_head', 'wp_render_title_tag', 1);
 
 // テキストエディタの絵文字に対応する為の各種出力を排除する
