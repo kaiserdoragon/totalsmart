@@ -17,6 +17,7 @@ $checks = [
   'wpcs' => [],
   'phpstan' => [],
   'compatibility' => [],
+  'wp:deprecated' => [],
 ];
 
 $results = [];
