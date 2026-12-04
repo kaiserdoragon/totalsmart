@@ -36,32 +36,35 @@ final class TotalsmartSeoFixture
 
 // Minimal test doubles for the APIs used by seo-meta.php.
 // Hook execution and real WordPress behavior are not tested here.
-function add_filter(string $hook, callable $callback, int $priority = 10): void {}
-function add_action(string $hook, callable $callback, int $priority = 10): void {}
-function is_admin(): bool { return TotalsmartSeoFixture::$context['admin']; }
-function is_search(): bool { return TotalsmartSeoFixture::$context['search']; }
-function is_404(): bool { return TotalsmartSeoFixture::$context['404']; }
-function is_singular(): bool { return TotalsmartSeoFixture::$context['singular']; }
-function is_home(): bool { return TotalsmartSeoFixture::$context['home']; }
-function get_queried_object_id(): int { return TotalsmartSeoFixture::$queriedId; }
-function get_option(string $name): mixed
-{
-  if (!array_key_exists($name, TotalsmartSeoFixture::$options)) {
-    throw new LogicException('Unexpected WordPress option: ' . $name);
+// Declare conditionally so the isolation guard runs before PHP registers the stubs.
+if (defined('ABSPATH')) {
+  function add_filter(string $hook, callable $callback, int $priority = 10): void {}
+  function add_action(string $hook, callable $callback, int $priority = 10): void {}
+  function is_admin(): bool { return TotalsmartSeoFixture::$context['admin']; }
+  function is_search(): bool { return TotalsmartSeoFixture::$context['search']; }
+  function is_404(): bool { return TotalsmartSeoFixture::$context['404']; }
+  function is_singular(): bool { return TotalsmartSeoFixture::$context['singular']; }
+  function is_home(): bool { return TotalsmartSeoFixture::$context['home']; }
+  function get_queried_object_id(): int { return TotalsmartSeoFixture::$queriedId; }
+  function get_option(string $name): mixed
+  {
+    if (!array_key_exists($name, TotalsmartSeoFixture::$options)) {
+      throw new LogicException('Unexpected WordPress option: ' . $name);
+    }
+    return TotalsmartSeoFixture::$options[$name];
   }
-  return TotalsmartSeoFixture::$options[$name];
-}
-function ts_get_custom_seo_title(int $postId): string
-{
-  return TotalsmartSeoFixture::$titles[$postId] ?? '';
-}
-function ts_get_custom_seo_description(int $postId): string
-{
-  return TotalsmartSeoFixture::$descriptions[$postId] ?? '';
-}
-function ts_is_noindex_singular(int $postId): bool
-{
-  return TotalsmartSeoFixture::$noindex[$postId] ?? false;
+  function ts_get_custom_seo_title(int $postId): string
+  {
+    return TotalsmartSeoFixture::$titles[$postId] ?? '';
+  }
+  function ts_get_custom_seo_description(int $postId): string
+  {
+    return TotalsmartSeoFixture::$descriptions[$postId] ?? '';
+  }
+  function ts_is_noindex_singular(int $postId): bool
+  {
+    return TotalsmartSeoFixture::$noindex[$postId] ?? false;
+  }
 }
 
 TotalsmartSeoFixture::reset();
