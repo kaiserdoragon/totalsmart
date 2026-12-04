@@ -214,7 +214,7 @@ get_header();
             : [
               '@type' => 'Person',
               'name'  => get_the_author_meta('display_name'),
-              'url'   => get_author_posts_url(get_the_author_meta('ID')),
+              'url'   => get_author_posts_url((int) get_the_author_meta('ID')),
             ];
 
           $article_schema = [

@@ -911,7 +911,6 @@ function add_globalmenu()
     'after' => '', // メニューアイテムのリンクの後に挿入するテキスト
     'echo' => true, // メニューをHTML出力する（true）かPHPの値で返す（false）か
     'depth' => 1, // 何階層まで表示するか。0は全階層、1は親メニューまで、2は子メニューまで…という感じ
-    'walker' => '', // カスタムウォーカーを使用する場合
   ));
 }
 
@@ -942,7 +941,7 @@ function wp_pagination()
 {
   global $wp_query;
   $big = 999999999;
-  echo paginate_links(array('base' => str_replace($big, '%#%', esc_url(get_pagenum_link($big))), 'format' => '?paged=%#%', 'current' => max(1, get_query_var('paged')), 'prev_text' => '<span>≪</span>', 'next_text' => '<span>≫</span>', 'total' => $wp_query->max_num_pages));
+  echo paginate_links(array('base' => str_replace((string) $big, '%#%', esc_url(get_pagenum_link($big))), 'format' => '?paged=%#%', 'current' => max(1, get_query_var('paged')), 'prev_text' => '<span>≪</span>', 'next_text' => '<span>≫</span>', 'total' => $wp_query->max_num_pages));
 }
 
 
@@ -1011,7 +1010,7 @@ if (function_exists('bcn_display_list')) {
         // 現在ページ（リンクなし）
         // bcn_breadcrumb は引数末尾で linked を指定できる（例: trueでリンクあり）
         $breadcrumb_trail->add(
-          new bcn_breadcrumb($label, null, array('page'), null, null, false)
+          new bcn_breadcrumb($label, '', array('page'), '', null, false)
         );
 
         // TOP（リンクあり）※最後にaddすると表示上は先頭（TOP）になりやすい
