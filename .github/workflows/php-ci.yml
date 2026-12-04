@@ -77,3 +77,40 @@ jobs:
       - name: Compare WPCS with baseline
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: composer wpcs:new
+
+  php-unit:
+    name: PHP unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify PHP 8.3
+        run: |
+          php -v
+          php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 3 ? 0 : 1);'
+
+      - name: Install signed PHPUnit 12.5.45
+        run: |
+          set -euo pipefail
+          mkdir -p .phpunit-tools
+          base=https://phar.phpunit.de/phpunit-12.5.45.phar
+          phar=.phpunit-tools/phpunit-12.5.45.phar
+          curl --proto '=https' --fail --silent --show-error --location --retry 2 -o "$phar" "$base"
+          curl --proto '=https' --fail --silent --show-error --location --retry 2 -o "$phar.asc" "$base.asc"
+          export GNUPGHOME="$(mktemp -d)"
+          trap 'rm -rf "$GNUPGHOME"' EXIT
+          fingerprint=D8406D0D82947747293778314AA394086372C20A
+          gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys "$fingerprint" ||
+            gpg --batch --keyserver hkps://pgp.uni-mainz.de --recv-keys "$fingerprint"
+          status="$(gpg --batch --status-fd 1 --verify "$phar.asc" "$phar")"
+          printf '%s\n' "$status" | awk -v key="$fingerprint" '$1 == "[GNUPG:]" && $2 == "VALIDSIG" && ($3 == key || $NF == key) { valid = 1 } END { exit !valid }'
+          sha256sum "$phar"
+          php "$phar" --version
+
+      - name: Run PHP unit tests
+        run: php .phpunit-tools/phpunit-12.5.45.phar --configuration phpunit.xml.dist

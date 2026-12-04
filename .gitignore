@@ -12,3 +12,7 @@ node_modules
 !/.vscode/tasks.json
 
 /theme/.vscode/
+
+# PHPUnit local tools and cache
+/.phpunit-tools/
+/.phpunit.cache/
