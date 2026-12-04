@@ -114,3 +114,65 @@ jobs:
 
       - name: Run PHP unit tests
         run: php scripts/phpunit.php
+  php-integration:
+    name: WordPress integration tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    # Synthetic credentials are scoped to a new disposable MySQL container.
+    services:
+      mysql:
+        image: mysql:8.0.46
+        env:
+          MYSQL_ROOT_PASSWORD: disposable-root-ci-only
+          MYSQL_DATABASE: totalsmart_ci
+          MYSQL_USER: totalsmart_ci
+          MYSQL_PASSWORD: disposable-ci-only
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Checkout pinned WordPress 7.1.5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: WordPress/WordPress
+          ref: 7be93a9688cfcac7ea1c3ff00ad970ed8a47849b
+          path: .wp-integration/wordpress
+          persist-credentials: false
+
+      - name: Verify PHP and install PHPUnit
+        run: |
+          php -v
+          php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 3 && extension_loaded("mysqli") ? 0 : 1);'
+          php scripts/phpunit.php --install
+
+      - name: Install isolated WordPress and theme
+        env:
+          TOTALSMART_INTEGRATION_TESTS: '1'
+          TOTALSMART_CI_DB_PORT: ${{ job.services.mysql.ports[3306] }}
+        run: |
+          set -euo pipefail
+          wp=.wp-integration/wordpress
+          test "$(git -C "$wp" rev-parse HEAD)" = 7be93a9688cfcac7ea1c3ff00ad970ed8a47849b
+          test ! -e "$wp/wp-config.php"
+          mkdir "$wp/wp-content/themes/origintheme"
+          git archive HEAD:theme | tar -x -C "$wp/wp-content/themes/origintheme"
+          cp tests/Integration/config.php "$wp/wp-config.php"
+          php tests/Integration/install.php
+          test -f "$wp/.totalsmart-installed"
+
+      - name: Run WordPress integration tests
+        env:
+          TOTALSMART_INTEGRATION_TESTS: '1'
+          TOTALSMART_CI_DB_PORT: ${{ job.services.mysql.ports[3306] }}
+        run: php scripts/phpunit.php --integration

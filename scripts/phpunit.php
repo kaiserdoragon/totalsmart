@@ -44,8 +44,8 @@ try {
   if (PHP_VERSION_ID < 80300) {
     throw new RuntimeException('PHPUnit 12 requires PHP 8.3 or newer.');
   }
-  if ($argc > 2 || ($argc === 2 && !in_array($argv[1], ['--install', '--version'], true))) {
-    throw new RuntimeException('Usage: php scripts/phpunit.php [--install|--version]');
+  if ($argc > 2 || ($argc === 2 && !in_array($argv[1], ['--install', '--version', '--integration'], true))) {
+    throw new RuntimeException('Usage: php scripts/phpunit.php [--install|--version|--integration]');
   }
   $directory = '.phpunit-tools';
   $file = $directory . '/phpunit-' . PHPUNIT_VERSION . '.phar';
@@ -85,7 +85,14 @@ try {
       throw new RuntimeException('The local tools directory must not be a symbolic link.');
     }
     verifyPhar($file);
-    if ($argc === 2) {
+    if ($argc === 2 && $argv[1] === '--integration') {
+      require_once __DIR__ . '/../tests/Integration/environment.php';
+      totalsmart_integration_environment();
+      $result = runProcess([
+        PHP_BINARY, '-d', 'auto_prepend_file=tests/Integration/bootstrap.php',
+        $file, '--configuration', 'phpunit.integration.xml.dist',
+      ]);
+    } elseif ($argc === 2) {
       $result = runProcess([PHP_BINARY, $file, '--version']);
     } else {
       $result = runProcess([PHP_BINARY, $file, '--configuration', 'phpunit.xml.dist']);

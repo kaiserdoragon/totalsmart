@@ -16,3 +16,6 @@ node_modules
 # PHPUnit local tools and cache
 /.phpunit-tools/
 /.phpunit.cache/
+
+# Disposable WordPress integration checkout (CI only)
+/.wp-integration/
