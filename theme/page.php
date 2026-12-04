@@ -12,7 +12,7 @@
 </div>
 
 <?php $slug_name = (string) get_post_field('post_name', null, 'raw'); ?>
-<main class="<?php echo $slug_name; ?>_page">
+<main class="<?php echo esc_attr($slug_name . '_page'); ?>">
   <div class="container sec -bottom">
     <?php if (have_posts()): while (have_posts()) : the_post(); ?>
         <?php the_content(); ?>

@@ -89,25 +89,25 @@ $recruit_schema = [
     <div class="swiper">
       <div class="swiper-wrapper">
         <div class="swiper-slide">
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/slide_01.jpg" alt="トータルスマートの社内の様子と働くメンバー1" width="320" height="270" fetchpriority="high" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/slide_01.jpg'); ?>" alt="トータルスマートの社内の様子と働くメンバー1" width="320" height="270" fetchpriority="high" decoding="async">
         </div>
         <div class="swiper-slide">
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/slide_02.jpg" alt="トータルスマートの社内の様子と働くメンバー2" width="320" height="270" fetchpriority="high" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/slide_02.jpg'); ?>" alt="トータルスマートの社内の様子と働くメンバー2" width="320" height="270" fetchpriority="high" decoding="async">
         </div>
         <div class="swiper-slide">
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/slide_03.jpg" alt="トータルスマートの社内の様子と働くメンバー3" width="320" height="270" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/slide_03.jpg'); ?>" alt="トータルスマートの社内の様子と働くメンバー3" width="320" height="270" loading="lazy" decoding="async">
         </div>
         <div class="swiper-slide">
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/slide_04.jpg" alt="トータルスマートの社内の様子と働くメンバー4" width="320" height="270" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/slide_04.jpg'); ?>" alt="トータルスマートの社内の様子と働くメンバー4" width="320" height="270" loading="lazy" decoding="async">
         </div>
         <div class="swiper-slide">
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/slide_05.jpg" alt="トータルスマートの社内の様子と働くメンバー5" width="320" height="270" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/slide_05.jpg'); ?>" alt="トータルスマートの社内の様子と働くメンバー5" width="320" height="270" loading="lazy" decoding="async">
         </div>
         <div class="swiper-slide">
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/slide_06.jpg" alt="トータルスマートの社内の様子と働くメンバー6" width="320" height="270" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/slide_06.jpg'); ?>" alt="トータルスマートの社内の様子と働くメンバー6" width="320" height="270" loading="lazy" decoding="async">
         </div>
         <div class="swiper-slide">
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/slide_07.jpg" alt="トータルスマートの社内の様子と働くメンバー7" width="320" height="270" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/slide_07.jpg'); ?>" alt="トータルスマートの社内の様子と働くメンバー7" width="320" height="270" loading="lazy" decoding="async">
         </div>
       </div>
     </div>
@@ -228,7 +228,7 @@ $recruit_schema = [
       <h2 class="page_ttl">社員の声</h2>
       <div class="recruit_voice">
         <div class="recruit_voice--image">
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/voice_01.jpg" alt="2019年入社 営業職社員へのインタビュー" width="447" height="322" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/voice_01.jpg'); ?>" alt="2019年入社 営業職社員へのインタビュー" width="447" height="322" loading="lazy" decoding="async">
           <p>2019年<span>営業職</span></p>
         </div>
         <div class="recruit_voice--txt">
@@ -266,7 +266,7 @@ $recruit_schema = [
       </div>
       <div class="recruit_voice">
         <div class="recruit_voice--image">
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/voice_02.jpg" alt="2019年入社 営業職社員(子育てとの両立)へのインタビュー" width="447" height="322" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/voice_02.jpg'); ?>" alt="2019年入社 営業職社員(子育てとの両立)へのインタビュー" width="447" height="322" loading="lazy" decoding="async">
           <p>2019年<span>営業職</span></p>
         </div>
         <div class="recruit_voice--txt">
@@ -304,7 +304,7 @@ $recruit_schema = [
   <section class="recruit_working sec" id="working">
     <div class="container">
       <h2 class="page_ttl">働き方・職場の魅力</h2>
-      <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/working.jpg" alt="" width="2816" height="1536" loading="lazy" decoding="async">
+      <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/working.jpg'); ?>" alt="" width="2816" height="1536" loading="lazy" decoding="async">
       <div class="recruit_working--inner">
         <ul>
           <li>自由度の高い社風（強制的な社内イベントなし）</li>
@@ -334,7 +334,7 @@ $recruit_schema = [
   <section class="recruit_working sec" id="women">
     <div class="container">
       <h2 class="page_ttl">女性の働き方支援</h2>
-      <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/women.jpg" alt="" width="2816" height="1536" loading="lazy" decoding="async">
+      <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/women.jpg'); ?>" alt="" width="2816" height="1536" loading="lazy" decoding="async">
       <div class="recruit_working--inner">
         <ul>
           <li>子育て事情にも柔軟に対応</li>
@@ -353,27 +353,27 @@ $recruit_schema = [
       <h2 class="page_ttl">充実した福利厚生</h2>
       <ul>
         <li>
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/employee_01.jpg" alt="" width="316" height="316" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/employee_01.jpg'); ?>" alt="" width="316" height="316" loading="lazy" decoding="async">
           <span>全厚済Off Time</span>
         </li>
         <li>
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/employee_02.jpg" alt="" width="316" height="316" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/employee_02.jpg'); ?>" alt="" width="316" height="316" loading="lazy" decoding="async">
           <span>全厚済メディカルコールセンター</span>
         </li>
         <li>
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/employee_03.jpg" alt="" width="316" height="316" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/employee_03.jpg'); ?>" alt="" width="316" height="316" loading="lazy" decoding="async">
           <span>交通事故傷害保険</span>
         </li>
         <li>
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/employee_04.jpg" alt="" width="316" height="316" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/employee_04.jpg'); ?>" alt="" width="316" height="316" loading="lazy" decoding="async">
           <span>お祝い金制度</span>
         </li>
         <li>
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/employee_05.jpg" alt="" width="316" height="316" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/employee_05.jpg'); ?>" alt="" width="316" height="316" loading="lazy" decoding="async">
           <span>個人賠償責任保険</span>
         </li>
         <li>
-          <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/employee_06.jpg" alt="" width="316" height="316" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/employee_06.jpg'); ?>" alt="" width="316" height="316" loading="lazy" decoding="async">
           <span>全厚済モール</span>
         </li>
       </ul>
@@ -389,7 +389,7 @@ $recruit_schema = [
         その取り組みを「社内基準」ではなく「第三者の認定・認証」として形にし、<br class="is-hidden_sp">
         働きやすさを見える化しています。
       </p>
-      <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/certification.png" alt="" width="175" height="196" loading="lazy" decoding="async">
+      <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/certification.png'); ?>" alt="" width="175" height="196" loading="lazy" decoding="async">
       <span>事業継続力強化計画（BCP）</span>
     </div>
   </section>
@@ -894,7 +894,7 @@ $recruit_schema = [
         <div class="recruit_entry--btn">
           <p>＼ ジョブカンからもエントリー受付中 ／</p>
           <a href="https://recruit.jobcan.jp/totalsmart" target="_blank" rel="noopener noreferrer">
-            <img src="<?php echo get_template_directory_uri(); ?>/img/recruit/jobkan.jpg" alt="ジョブカン採用サイトからエントリー" width="368" height="150" loading="lazy" decoding="async">
+            <img src="<?php echo esc_url(get_template_directory_uri() . '/img/recruit/jobkan.jpg'); ?>" alt="ジョブカン採用サイトからエントリー" width="368" height="150" loading="lazy" decoding="async">
           </a>
         </div>
       </div>

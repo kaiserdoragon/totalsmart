@@ -139,9 +139,9 @@ $home_schema = [
         <div class="lead_solution--ttl">
           <h2>
             <p>これらの<span>悩み</span>は</p>
-            <img class="lead_solution--logo" src="<?php echo get_template_directory_uri(); ?>/img/top/solution_logo.png" alt="トータルスマート株式会社" width="353" height="42" loading="lazy" decoding="async">が<span>スマート</span>に解決します！
+            <img class="lead_solution--logo" src="<?php echo esc_url(get_template_directory_uri() . '/img/top/solution_logo.png'); ?>" alt="トータルスマート株式会社" width="353" height="42" loading="lazy" decoding="async">が<span>スマート</span>に解決します！
           </h2>
-          <img src="<?php echo get_template_directory_uri(); ?>/img/top/solution_txt.png" alt="トータルスマート株式会社" width="1024" height="213" loading="lazy" decoding="async">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/img/top/solution_txt.png'); ?>" alt="トータルスマート株式会社" width="1024" height="213" loading="lazy" decoding="async">
         </div>
         <div class="lead_solution--txt">
           <p class="underline">オフィス関連をトータルにお任せ！</p><br>
@@ -160,7 +160,7 @@ $home_schema = [
         <strong>一本の電話で全て<span>解決！</span></strong>
         <p>となるトータルサポートを可能にしています。</p>
       </div>
-      <img src="<?php echo get_template_directory_uri(); ?>/img/top/solution_catch.png" alt="" width="724" height="489" loading="lazy" decoding="async">
+      <img src="<?php echo esc_url(get_template_directory_uri() . '/img/top/solution_catch.png'); ?>" alt="" width="724" height="489" loading="lazy" decoding="async">
     </div>
   </section>
 

@@ -7,7 +7,7 @@
 </div>
 
 <?php $slug_name = (string) get_post_field('post_name', null, 'raw'); ?>
-<main class="<?php echo $slug_name; ?>_page">
+<main class="<?php echo esc_attr($slug_name . '_page'); ?>">
   <div class="breadcrumbs--wrap">
     <?php get_template_part('include/common', 'breadcrumb'); ?>
   </div>
