@@ -130,9 +130,9 @@ $ld_json = [
 remove_action('wp_head', 'ts_output_fallback_seo_meta', 1);
 remove_action('wp_head', 'output_ogp');
 
-add_filter('pre_get_document_title', static function ($title) use ($meta_title) {
+add_filter('pre_get_document_title', static function () use ($meta_title) {
   return $meta_title;
-}, 20);
+}, 20, 0);
 
 // このページのService / FAQを出力する。
 add_action('wp_head', static function () use ($ld_json) {

@@ -188,15 +188,12 @@ function custom_pre_get_document_title($title)
 }
 add_filter('pre_get_document_title', 'custom_pre_get_document_title');
 
-/**
- * @param string $sep
- * @return string
- */
-function custom_document_title_separator($sep)
+/** @return string */
+function custom_document_title_separator()
 {
   return '|';
 }
-add_filter('document_title_separator', 'custom_document_title_separator');
+add_filter('document_title_separator', 'custom_document_title_separator', 10, 0);
 
 /**
  * @param array<string, string> $title
@@ -909,10 +906,9 @@ if (!function_exists('theme_enqueue_js_only_optimized_assets')) {
    *
    * @param string $tag
    * @param string $handle
-   * @param string $src
    * @return string|null
    */
-  function theme_add_defer_attribute_safe($tag, $handle, $src)
+  function theme_add_defer_attribute_safe($tag, $handle)
   {
 
     global $wp_version;
@@ -958,7 +954,7 @@ if (!function_exists('theme_enqueue_js_only_optimized_assets')) {
     return preg_replace('/<script(\s)/i', '<script defer$1', $tag, 1);
   }
 
-  add_filter('script_loader_tag', 'theme_add_defer_attribute_safe', 10, 3);
+  add_filter('script_loader_tag', 'theme_add_defer_attribute_safe', 10, 2);
 }
 
 
@@ -1002,7 +998,7 @@ function add_globalmenu()
  */
 function post_has_archive($args, $post_type)
 {
-  if ('post' == $post_type) {
+  if ('post' === $post_type) {
     $args['rewrite'] = true;
     $args['has_archive'] = 'news'; // ページ名
   }
@@ -1040,29 +1036,23 @@ function wp_pagination()
 remove_filter('the_excerpt', 'wpautop'); // 自動挿入のpタグを抜粋欄から消す
 
 // 抜粋表示時のリンク表示を設定
-/**
- * @param string $more
- * @return string
- */
-function custom_view_more($more)
+/** @return string */
+function custom_view_more()
 {
   global $post;
   return '<a class="link_more" href="' . get_permalink($post->ID) . '">' . '' . '</a>';
 }
 
-add_filter('excerpt_more', 'custom_view_more');
+add_filter('excerpt_more', 'custom_view_more', 10, 0);
 
 // 抜粋文字数設定（不具合時は WP Multibyte Patch プラグインを入れる）
-/**
- * @param int $length
- * @return int
- */
-function custom_excerpt_length($length)
+/** @return int */
+function custom_excerpt_length()
 {
   return 40; //単語数：日本語の場合は2倍の文字数
 }
 
-add_filter('excerpt_length', 'custom_excerpt_length', 999);
+add_filter('excerpt_length', 'custom_excerpt_length', 999, 0);
 
 
 // -------------------------------------

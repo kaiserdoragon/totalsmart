@@ -75,7 +75,7 @@ add_action('wp_enqueue_scripts', 'remove_global_styles');
 function enable_threaded_comments()
 {
   if (!is_admin()) {
-    if (is_singular() and comments_open() and (get_option('thread_comments') == 1)) {
+    if (is_singular() and comments_open() and in_array(get_option('thread_comments'), array('1', 1, true), true)) {
       wp_enqueue_script('comment-reply');
     }
   }
