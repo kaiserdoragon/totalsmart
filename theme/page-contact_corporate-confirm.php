@@ -21,7 +21,7 @@
           お問い合わせ内容の確認です
           <span>CONFIRM</span>
         </h1>
-        <?php echo apply_shortcodes('[contact-form-7 id="5655751" title="お問い合わせの確認画面（コーポレートサイト）"]'); ?>
+        <?php echo do_shortcode('[contact-form-7 id="5655751" title="お問い合わせの確認画面（コーポレートサイト）"]'); ?>
       </div>
     </section>
   </div>

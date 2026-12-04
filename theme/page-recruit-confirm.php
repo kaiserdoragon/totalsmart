@@ -21,7 +21,7 @@
           エントリーフォームの確認です
           <span>CONFIRM</span>
         </h1>
-        <?php echo apply_shortcodes('[contact-form-7 id="ce81b7e" title="採用情報のエントリーフォーム（確認画面）"]'); ?>
+        <?php echo do_shortcode('[contact-form-7 id="ce81b7e" title="採用情報のエントリーフォーム（確認画面）"]'); ?>
       </div>
     </section>
   </div>

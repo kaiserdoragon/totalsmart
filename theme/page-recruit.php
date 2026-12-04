@@ -890,7 +890,7 @@ $recruit_schema = [
     <div class="container">
       <div class="recruit_entry--inner">
         <h2 class="page_ttl">エントリーフォーム</h2>
-        <?php echo apply_shortcodes('[contact-form-7 id="c490473" title="採用情報のエントリーフォーム" html_class="h-adr"]'); ?>
+        <?php echo do_shortcode('[contact-form-7 id="c490473" title="採用情報のエントリーフォーム" html_class="h-adr"]'); ?>
         <div class="recruit_entry--btn">
           <p>＼ ジョブカンからもエントリー受付中 ／</p>
           <a href="https://recruit.jobcan.jp/totalsmart" target="_blank" rel="noopener noreferrer">

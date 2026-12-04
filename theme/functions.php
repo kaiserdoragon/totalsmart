@@ -1236,23 +1236,20 @@ function categories_label()
   });
 
   // 5. HTML出力
-  $output = '';
   foreach ($terms as $term) {
-    $class_attr = sprintf('cat_label cat_%s %s', esc_attr($term->slug), esc_attr($extra_class));
+    $class_attr = sprintf('cat_label cat_%s %s', $term->slug, $extra_class);
     $term_link  = get_term_link($term);
     if (is_wp_error($term_link)) {
       continue;
     }
 
-    $output .= sprintf(
+    printf(
       '<li><a href="%s" class="%s">%s</a></li>',
       esc_url($term_link),
-      $class_attr,
+      esc_attr($class_attr),
       esc_html($term->name)
     );
   }
-
-  echo $output;
 }
 
 // -------------------------------------
