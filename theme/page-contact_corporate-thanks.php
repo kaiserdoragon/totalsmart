@@ -9,7 +9,7 @@
 
 <?php $slug_name = (string) get_post_field('post_name', null, 'raw'); ?>
 
-<main class="<?php echo $slug_name; ?>_page bg_gray">
+<main class="<?php echo esc_attr($slug_name . '_page'); ?> bg_gray">
   <div class="container">
     <div class="breadcrumbs--wrap">
       <?php get_template_part('include/common', 'breadcrumb'); ?>

@@ -6,8 +6,8 @@ defined('ABSPATH') || exit;
 
 // URL（フラグメントは後で連結する）
 $lp_url_raw = home_url('/cleaninglp/');
-$lp_url     = esc_url($lp_url_raw);
-$lp_contact = esc_url($lp_url_raw . '#contact');
+$lp_url     = $lp_url_raw;
+$lp_contact = $lp_url_raw . '#contact';
 
 // 表示用電話番号（計測用番号などに差し替えるならここだけ変更）
 $tel_display = '0800-111-3816';
@@ -77,7 +77,7 @@ if (function_exists('wp_robots_no_robots')) {
   <header class="header">
     <div class="contents">
       <div class="header--logo">
-        <a href="<?php echo $lp_url; ?>">
+        <a href="<?php echo esc_url($lp_url); ?>">
           <p>愛知県・岐阜県・三重県・静岡県のエアコンクリーニングはトータルスマート株式会社</p>
           <picture>
             <source srcset="<?php echo esc_url(get_template_directory_uri()); ?>/cleaninglp/img/logo.avif" type="image/avif">
@@ -109,7 +109,7 @@ if (function_exists('wp_robots_no_robots')) {
         </div>
 
         <div class="header--btn-item">
-          <a href="<?php echo $lp_contact; ?>" class="cv_button gtm-click-mail">
+          <a href="<?php echo esc_url($lp_contact); ?>" class="cv_button gtm-click-mail">
             <picture>
               <source srcset="<?php echo esc_url(get_template_directory_uri()); ?>/cleaninglp/img/mail.avif" type="image/avif">
               <source srcset="<?php echo esc_url(get_template_directory_uri()); ?>/cleaninglp/img/mail.webp" type="image/webp">
@@ -165,14 +165,14 @@ if (function_exists('wp_robots_no_robots')) {
           </a>
         </div>
 
-        <a class="thanks--back" href="<?php echo $lp_url; ?>">ページのTOPに戻る</a>
+        <a class="thanks--back" href="<?php echo esc_url($lp_url); ?>">ページのTOPに戻る</a>
       </div>
     </section>
   </main>
 
   <div class="footer_btn_fixed" id="js_fixed-btn">
     <p class="footer_btn_fixed--tel"><a href="<?php echo esc_url($tel_href); ?>">電話で<br>予約する</a></p>
-    <p class="footer_btn_fixed--mail"><a href="<?php echo $lp_contact; ?>">メールで<br>無料見積り</a></p>
+    <p class="footer_btn_fixed--mail"><a href="<?php echo esc_url($lp_contact); ?>">メールで<br>無料見積り</a></p>
     <p class="footer_btn_fixed--line"><a href="https://lin.ee/fXrKQyq" rel="noopener noreferrer">LINEで<br>問い合わせ</a></p>
   </div>
 
