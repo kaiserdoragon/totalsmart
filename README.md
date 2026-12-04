@@ -103,6 +103,7 @@ totalsmart/
 ├── phpcs-format.xml        PHP 書式検査・自動整形の設定
 ├── phpcs.xml.dist          WordPress 品質・セキュリティ検査の設定
 ├── phpcs-compatibility.xml PHP バージョン互換性の検査設定
+├── phpcs-wp-deprecated.xml WordPress 非推奨 API の検査設定
 ├── phpstan.neon.dist       PHPStan の静的解析設定
 └── README.md               この作業手順書
 ```
@@ -164,6 +165,7 @@ totalsmart/
 | [`phpcs-format.xml`](phpcs-format.xml) | 演算子・制御構文・関数・配列などの PHP 書式 |
 | [`phpcs.xml.dist`](phpcs.xml.dist) | WordPress の入力・出力・nonce・SQL・品質など |
 | [`phpcs-compatibility.xml`](phpcs-compatibility.xml) | PHP 8.3 互換性の検査 |
+| [`phpcs-wp-deprecated.xml`](phpcs-wp-deprecated.xml) | WordPress コアの非推奨 API 検査 |
 | [`phpstan.neon.dist`](phpstan.neon.dist) | 解析対象、level 6、PHP 8.3.37、外部クラス |
 | [`package.json`](package.json) / [`package-lock.json`](package-lock.json) | Node.js 開発ツール、実行コマンド、固定バージョン |
 | [`.prettierrc.json`](.prettierrc.json) | 行幅 100、スペース 2 個、ダブルクォートなどの整形設定 |
@@ -299,7 +301,7 @@ Git で管理している `.vscode/settings.json`、`.vscode/tasks.json` は取�
 1. `theme/` 内の PHP ファイルを開き、言語モードが PHP になっていることを確認する。
 2. `get_header()` などの WordPress 関数の補完・定義情報を Intelephense で確認する。
 3. `Ctrl + Shift + P` → `Tasks: Run Task` → `PHP: Check current file format` を実行する。
-4. `composer check` を実行し、5 種類の検査が集計されることを確認する。
+4. `composer check` を実行し、6 種類の検査が集計されることを確認する。
 5. `composer wpcs:new` を実行し、[6.5](#65-wpcs-の新規要確認指摘を検査する) に従って比較結果を確認する。
 
 ```powershell
@@ -388,7 +390,8 @@ git diff -- theme/page-remote.php
 | `composer wpcs:new` | 基準に対応づけられない WPCS 指摘の検出 | `scripts/wpcs-new.php`・`quality/wpcs-baseline.json` |
 | `composer phpstan` | 型・関数・クラスなどの静的解析 | `phpstan.neon.dist` |
 | `composer compatibility` | PHP 8.3 との互換性 | `phpcs-compatibility.xml` |
-| `composer check` | 構文・書式・WPCS 全件・PHPStan・互換性の 5 種類を一括検査（`wpcs:new` は含まない） | `scripts/check.php` |
+| `composer wp:deprecated` | WordPress コアの非推奨関数・クラス・引数・引数値 | `phpcs-wp-deprecated.xml` |
+| `composer check` | 構文・書式・WPCS 全件・PHPStan・PHP 互換性・WordPress 非推奨 API の 6 種類を一括検査（`wpcs:new` は含まない） | `scripts/check.php` |
 
 書式違反の詳細は `composer format:check` で確認します。特定ファイルの検査例：
 
@@ -406,7 +409,7 @@ Write-Host "Check exit code: $LASTEXITCODE"
 
 一括検査では、途中で不合格になっても残りの検査を実行し、最後に結果を集計します。
 
-2026-12-03 の環境整理後の実機確認結果：
+2026-12-04 の WordPress 非推奨 API 検査追加後の実機確認結果：
 
 ```text
 === Check summary ===
@@ -415,7 +418,8 @@ format:check     FAIL (exit 2)
 wpcs             FAIL (exit 2)
 phpstan          PASS (exit 0)
 compatibility    PASS (exit 0)
-Checks: 5 run, 2 failed
+wp:deprecated    PASS (exit 0)
+Checks: 6 run, 2 failed
 Check exit code: 1
 ```
 
@@ -430,7 +434,8 @@ Check exit code: 1
 | WPCS | FAIL。基準 76 件から 1 件を解消し、2026-12-04 の再検査で 75 件（基準時点は 23 ファイル・65 エラー、11 警告） | 全件検査を維持し、`composer wpcs:new` で新規・要確認指摘を調査 |
 | PHPStan | 2026-12-03：level 0 で PASS。2026-12-04：level 6 を正式採用、指摘 0 件 | 終了コード 0。level 7 以上での合格を意味しない |
 | PHP 互換性 | PASS。47 ファイル | 終了コード 0 |
-| 一括検査 | 3 合格・2 不合格 | 5 種類の検査が実行・集計されたことを確認 |
+| WordPress 非推奨 API | PASS。2026-12-04 の実機報告で指摘 0 件・終了コード 0 | WPCS 3.4.1 の収録済み規則の範囲。未収録の API・動的呼び出し・プラグイン独自の非推奨処理は別途確認 |
+| 一括検査 | 4 合格・2 不合格 | 6 種類の検査が実行・集計されたことを確認 |
 
 `composer check` は全検査が合格なら終了コード 0、1 種類以上不合格なら終了コード 1 です。記録済みの結果では既存の指摘により 1 でした。終了コード 1 は不合格があることを示すため、毎回内訳を確認します。同じ件数でも新規指摘がないことの証明にはならないため、変更箇所を個別に確認します。
 
@@ -476,6 +481,12 @@ Write-Host "Lint exit code: $LASTEXITCODE"
 level 7 の試験解析（開発者の実機報告）：`php vendor/bin/phpstan analyse -c phpstan.neon.dist --level=7 --no-progress --memory-limit=512M` を実行し、14 ファイルで 56 件の指摘（`argument.type` 48 件、`binaryOp.invalid` 6 件、`property.notFound` 2 件）。投稿 ID・URL・ターム取得等の戻り値やプロパティの型に関する指摘。level 7 は採用せず、この対応としてのコード修正は行わない。実行時不具合の確定件数ではない。必要な場合は同じコマンドで再解析し、個別に妥当性と影響を確認する。
 
 2026-12-04 の運用方針（変更後）：PHPStan は level 6 を正式設定として維持し、当面の解析レベル引き上げを終了します。level 7 の試験解析で検出された 56 件は未対応の調査事項として記録し、一括修正・検査除外の追加・ベースラインの変更は行いません。level 7 以上の採用は将来の必要性と修正・検証コストを評価して別途判断します。実際の不具合・安全性に関わる指摘は解析レベルにかかわらず個別に対処します。
+
+2026-12-04 の WordPress 非推奨 API 検査の導入記録（開発者の実機報告）：
+
+- `phpcs-wp-deprecated.xml` と `composer wp:deprecated` を追加（[0a6069c](https://github.com/kaiserdoragon/totalsmart/commit/0a6069cbb9b484ba3162763388c6b442f3e134f3)）。固定済みの WPCS 3.4.1 の `WordPress.WP.DeprecatedFunctions`、`DeprecatedClasses`、`DeprecatedParameters`、`DeprecatedParameterValues` を使用。対象は `theme/` 内の PHP、既存と同じ外部ライブラリ除外。`minimum_wp_version` は運用対象の WordPress 7.1 系に合わせて `7.1` を指定し、指摘の重大度判定に用いる。規則の非推奨情報は WordPress 7.0 までの収録内容に依存する（[固定版の規則](https://github.com/WordPress/WordPress-Coding-Standards/blob/ec2ff942335f33683a5957a85d138753876a05cf/WordPress/Sniffs/WP/DeprecatedFunctionsSniff.php)）。WordPress 7.1 の追加情報、動的呼び出し、プラグイン独自の非推奨処理、実行時の非推奨通知を網羅するものではない。
+- 現行テーマは指摘なし・終了コード 0。一時 PHP ファイルの `get_page_by_title('Dummy')` は WordPress 6.2.0 からの非推奨関数として 1 件検出、終了コード 1。静的解析のみ実行し、テーマの実行・変更はなし。クラス・引数・引数値の個別検出試験および一時ファイル削除の実機結果は未確認。
+- `scripts/check.php` に `wp:deprecated` を追加（[92c1a65](https://github.com/kaiserdoragon/totalsmart/commit/92c1a6537a7303a6ee3c3608f142baee10d835e5)）。6 種類の一括検査で 4 合格・2 不合格（書式・WPCS）、終了コード 1、追加検査は PASS。PHPStan level 6 と PHP 8.3 互換性も PASS。既存の WPCS 規則・基準、ロックファイル、テーマは変更なし。WPCS 残存 75 件は前回の比較記録であり、今回の一括検査では件数・比較結果を未再確認。
 
 ### 6.4 検査スクリプトの動作検証
 
@@ -1005,7 +1016,7 @@ npm run
 |---|---|
 | PHP・Composer 開発ツール | 自宅 PC で導入・実行確認済み |
 | VS Code の PHP 整形・検査タスク | 導入済み。旧拡張機能の設定を整理済み |
-| PHP の書式・品質・静的解析・互換性検査 | 個別・一括検査の動作確認済み。PHPStan level 6 を正式採用（指摘 0 件）。書式・WPCS の既存指摘は残存（[6.3](#63-結果の判断)） |
+| PHP の書式・品質・静的解析・互換性・WordPress 非推奨 API 検査 | 6 種類の一括検査の動作確認済み。PHPStan level 6 と非推奨 API 検査は指摘 0 件。書式・WPCS の既存指摘は残存（[6.3](#63-結果の判断)） |
 | PHP 検査スクリプト | Git 保存済み。Windows の基本的な正常系・異常系 7 ケースと実テーマ 48 ファイルの構文検査を確認（[6.4](#64-検査スクリプトの動作検証)） |
 | WPCS の既存指摘比較 | 基準 76 件、残存 75 件、Review 0。Windows 実機の 7 ケース、Composer・VS Code・問題パネル連携を確認済み（[6.5](#65-wpcs-の新規要確認指摘を検査する)） |
 | Sass | 現行フォルダーにコマンドを修正。5 種類の SCSS のコンパイル、テスト環境反映を確認済み |
@@ -1019,7 +1030,7 @@ npm run
 | テスト・本番の分離 | 別契約・別ドメイン、標準 DB 接続先の分離は開発者報告により確認。独自 DB・メール・外部 API・計測は未確認 |
 | [機能別索引](docs/feature-index.md) | v1.0 を Git に保存済み。計画 11 分類のコード調査と基本表示・操作の報告を反映。追加検証は未完了 |
 
-上表は 2026-12-03〜04 の確認記録です。PHP の一括検査は記録時点で 3 合格・2 不合格でした（[6.3](#63-結果の判断)）。機能別索引の基本確認は開発者の実機報告等による代表的な画面・操作の確認であり、全機能の網羅検証ではありません。送信・確認/完了遷移・通知・計測、管理画面の保存・権限、異常系等には未確認事項が残ります。Git とサーバー稼働コードの完全一致も未確認です。詳細は索引の各分類を参照します。
+上表は 2026-12-03〜04 の確認記録です。PHP の一括検査は記録時点で 4 合格・2 不合格でした（[6.3](#63-結果の判断)）。機能別索引の基本確認は開発者の実機報告等による代表的な画面・操作の確認であり、全機能の網羅検証ではありません。送信・確認/完了遷移・通知・計測、管理画面の保存・権限、異常系等には未確認事項が残ります。Git とサーバー稼働コードの完全一致も未確認です。詳細は索引の各分類を参照します。
 
 ### 12.2 今後の課題
 
@@ -1027,7 +1038,7 @@ npm run
 |---|---|
 | PHP 品質指摘の管理 | WPCS の新規・要確認指摘の比較を整備済み。既存指摘の個別調査・修正、基準の更新運用、書式指摘の管理は未完了 |
 | 機能別索引の維持・追加検証 | 変更時にコード・依存設定・影響範囲・確認結果を更新し、既存の追加テスト ID と未確認事項を順次検証 |
-| PHP 検査の強化・回帰テスト | PHPStan は level 6 を維持。level 7 の試験解析 56 件は未対応、level 7 以上の採用は必要時に検討。次は WordPress 非推奨 API の調査、機能別の追加確認 |
+| PHP 検査の強化・回帰テスト | PHPStan は level 6 を維持。level 7 の試験解析 56 件は未対応、level 7 以上の採用は必要時に検討。WordPress 非推奨 API の基本検査を導入済み。未収録・動的呼び出しの調査、機能別の追加確認は必要時に実施 |
 | GitHub Actions（CI） | 検査の自動実行と、既存指摘を含む合否判定の方針 |
 | JavaScript の管理方法 | 編集用 `.js`、配信用 `.min.js` への移行、`functions.php`・関連テンプレート・圧縮コマンドの整合 |
 | 画像圧縮の操作性 | VS Code タスクによる対象選択、パス指定、エラー終了コード・対象 0 件の扱い |
@@ -1039,15 +1050,14 @@ npm run
 | デプロイ・復旧 | 本番反映、バックアップ、ロールバックの標準手順 |
 | 実行時ログの保守 | 保存期限・自動ローテーションの検討、復旧操作の検証。事務所 PC で SSH 接続・ログ閲覧を確認 |
 
-詳細な構築・操作・エラー対処は環境構築マニュアル v4.8 を参照します。事務所 PC では通常クローンから構築し、既存のサーバー設定を作り直さず、検査・ビルド・SFTP・SSH/ログ閲覧を確認します。
+詳細な構築・操作・エラー対処は環境構築マニュアル v4.9 を参照します。事務所 PC では通常クローンから構築し、既存のサーバー設定を作り直さず、検査・ビルド・SFTP・SSH/ログ閲覧を確認します。
 
 今後の作業は次の順序を基本とします（2026-12-04 時点の方針。未完了の工程）：
 
-1. WordPress 非推奨 API の調査・検査方法の整備。現行の PHP 互換性検査とは区別する。
-2. WPCS 残存 75 件の個別調査・修正。出力エスケープ・nonce 検証を優先し、基準の保守方針を整備する。
-3. PHP 書式指摘の管理。最新の内訳と変更時の検査運用を整理する。
-4. GitHub Actions（CI）の構築。まず検査の自動化と合否判定を整え、既存不合格と新規指摘を区別する。Linux での再現を確認する。
-5. JavaScript・SCSS・画像圧縮などフロントエンドの開発運用を改善する。
-6. 事務所 PC での環境再現と日常作業の確認。
+1. WPCS 残存 75 件（前回記録）の個別調査・修正。比較を再実行して現状を確認し、出力エスケープ・nonce 検証を優先する。基準の保守方針を整備する。
+2. PHP 書式指摘の管理。最新の内訳と変更時の検査運用を整理する。
+3. GitHub Actions（CI）の構築。まず検査の自動化と合否判定を整え、既存不合格と新規指摘を区別する。Linux での再現を確認する。
+4. JavaScript・SCSS・画像圧縮などフロントエンドの開発運用を改善する。
+5. 事務所 PC での環境再現と日常作業の確認。
 
 テスト・本番環境の分離、バックアップ・復旧、実行時ログの保守、機能別索引の維持と追加検証は並行して進めます。安全性に関わる問題は優先して対処します。設定や運用を変更した場合は README とマニュアルを整合させ、機能の対応関係と確認記録は索引で管理します。
