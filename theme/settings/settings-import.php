@@ -8,6 +8,7 @@
 //親ページ判定コード　is_parent_slug()
 //if (is_parent_slug()=="recruit") のように使う
 
+/** @return string|null */
 function is_parent_slug()
 {
   global $post;
@@ -15,12 +16,15 @@ function is_parent_slug()
     $post_data = get_post($post->post_parent);
     return $post_data->post_name;
   }
+
+  return null;
 }
 
 /*------------------------------------*\
     ウィジェット機能登録 Widget
 \*------------------------------------*/
 //ウィジェットを非表示
+/** @return void */
 function unregister_default_widget()
 {
   unregister_widget('WP_Widget_Pages');            // 固定ページ
@@ -58,6 +62,7 @@ add_filter('widget_text', 'shortcode_unautop'); // Remove <p> tags in Dynamic Si
     各ページ共通の機能   common
 \*------------------------------------*/
 // global-stylesのインラインCSS出力を排除する
+/** @return void */
 function remove_global_styles()
 {
   wp_dequeue_style('global-styles');
@@ -66,6 +71,7 @@ function remove_global_styles()
 add_action('wp_enqueue_scripts', 'remove_global_styles');
 
 // ディスカッション設定でコメントのスレッド表示が許可されていれば、/wp-includes/js/comment-reply.js を読み込む
+/** @return void */
 function enable_threaded_comments()
 {
   if (!is_admin()) {
@@ -78,6 +84,10 @@ function enable_threaded_comments()
 add_action('get_header', 'enable_threaded_comments');
 
 // the_category() の出力のrel="category tag"はinvalidになるので、rel="tag"に変換
+/**
+ * @param string $thelist
+ * @return string
+ */
 function remove_category_rel_from_category_list($thelist)
 {
   return str_replace('rel="category tag"', 'rel="tag"', $thelist);
@@ -93,6 +103,7 @@ add_theme_support('html5', array('comment-list', 'comment-form', 'search-form', 
 https://for-someone.com/blog/4963/
 \*------------------------------------*/
 // Admin bar（ログイン中に出る黒いバー）を消すか？
+/** @return bool */
 function remove_admin_bar()
 {
   return false; //消したいときは true にする

@@ -4,6 +4,8 @@ defined('ABSPATH') || exit;
 /**
  * OGP / Twitter Card を一か所から出力する。
  * SEOプラグインは使用せず、各LPの独自出力制御は維持する。
+ *
+ * @return void
  */
 function output_ogp()
 {

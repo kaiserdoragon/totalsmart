@@ -4,6 +4,7 @@ defined('ABSPATH') || exit;
 // -------------------------------------
 // セキュリティヘッダーの送信
 // -------------------------------------
+/** @return void */
 function add_security_headers()
 {
   if (is_admin() || headers_sent()) {
@@ -26,6 +27,7 @@ add_action('send_headers', 'add_security_headers');
 // -------------------------------------
 // head の安全な軽量化
 // -------------------------------------
+/** @return void */
 function ts_cleanup_head_safe()
 {
   // WordPress バージョン出力を削除
@@ -52,6 +54,10 @@ function ts_cleanup_head_safe()
 }
 add_action('init', 'ts_cleanup_head_safe');
 
+/**
+ * @param mixed $plugins フックからの入力。配列以外は空配列にする。
+ * @return array<array-key, mixed>
+ */
 function ts_disable_tinymce_wpemoji($plugins)
 {
   return is_array($plugins) ? array_diff($plugins, ['wpemoji']) : [];
@@ -62,6 +68,7 @@ function ts_disable_tinymce_wpemoji($plugins)
 // -------------------------------------
 //　oEmbed のJS（wp-embed.min.js）を読み込ませない
 // -------------------------------------
+/** @return void */
 function ts_dequeue_wp_embed()
 {
   if (is_admin()) {
@@ -76,6 +83,7 @@ add_action('wp_enqueue_scripts', 'ts_dequeue_wp_embed', 100);
 // -------------------------------------
 // 管理用アイコン（dashicons）をフロントで読み込まない
 // -------------------------------------
+/** @return void */
 function ts_deregister_dashicons_for_guests()
 {
   if (is_admin()) {
@@ -123,6 +131,7 @@ if (!isset($content_width)) {
   $content_width = 1000; //テーマ内任意のoEmbedsや画像の最大許容幅
 }
 
+/** @return void */
 function ts_theme_setup()
 {
   // 翻訳ファイル読み込み
@@ -155,6 +164,10 @@ add_action('after_setup_theme', 'ts_theme_setup');
 // タイトルタグのカスタマイズ
 // -------------------------------------
 
+/**
+ * @param string $title
+ * @return string
+ */
 function custom_pre_get_document_title($title)
 {
   $site_name = get_bloginfo('name');
@@ -175,12 +188,20 @@ function custom_pre_get_document_title($title)
 }
 add_filter('pre_get_document_title', 'custom_pre_get_document_title');
 
+/**
+ * @param string $sep
+ * @return string
+ */
 function custom_document_title_separator($sep)
 {
   return '|';
 }
 add_filter('document_title_separator', 'custom_document_title_separator');
 
+/**
+ * @param array<string, string> $title
+ * @return array<string, string>
+ */
 function edit_document_title_parts($title)
 {
   unset($title['tagline']);
@@ -197,6 +218,11 @@ add_filter('document_title_parts', 'edit_document_title_parts');
 // -------------------------------------
 
 if (!function_exists('ts_normalize_meta_text')) {
+  /**
+   * @param mixed $text 保存値などの未検証入力。スカラー以外は空文字列にする。
+   * @param int|string $limit
+   * @return string
+   */
   function ts_normalize_meta_text($text, $limit = 160)
   {
     if (!is_scalar($text)) {
@@ -223,6 +249,12 @@ if (!function_exists('ts_normalize_meta_text')) {
 }
 
 if (!function_exists('ts_get_custom_seo_text')) {
+  /**
+   * @param int|string|false|null $post_id
+   * @param array<array-key, string> $meta_keys
+   * @param int|string $limit
+   * @return string
+   */
   function ts_get_custom_seo_text($post_id, $meta_keys, $limit)
   {
     $post_id = (int) $post_id;
@@ -243,6 +275,10 @@ if (!function_exists('ts_get_custom_seo_text')) {
 }
 
 if (!function_exists('ts_get_custom_seo_title')) {
+  /**
+   * @param int|string|false|null $post_id
+   * @return string
+   */
   function ts_get_custom_seo_title($post_id)
   {
     return ts_get_custom_seo_text($post_id, array('_ts_seo_title', 'ts_seo_title', '_seo_title', 'seo_title'), 60);
@@ -250,6 +286,10 @@ if (!function_exists('ts_get_custom_seo_title')) {
 }
 
 if (!function_exists('ts_get_custom_seo_description')) {
+  /**
+   * @param int|string|false|null $post_id
+   * @return string
+   */
   function ts_get_custom_seo_description($post_id)
   {
     return ts_get_custom_seo_text($post_id, array('_ts_seo_description', 'ts_seo_description', '_meta_description', 'meta_description', 'description'), 160);
@@ -257,6 +297,10 @@ if (!function_exists('ts_get_custom_seo_description')) {
 }
 
 if (!function_exists('ts_is_noindex_singular')) {
+  /**
+   * @param int|string|false|null $post_id
+   * @return bool
+   */
   function ts_is_noindex_singular($post_id = 0)
   {
     $post_id = $post_id ? (int) $post_id : (int) get_queried_object_id();
@@ -272,6 +316,8 @@ if (!function_exists('ts_get_noindex_page_slugs')) {
   /**
    * 検索結果に表示させない固定ページのスラッグ。
    * robots は ts_adjust_robots_meta()、description は header.php で参照する。
+   *
+   * @return list<string>
    */
   function ts_get_noindex_page_slugs()
   {
@@ -289,6 +335,7 @@ if (!function_exists('ts_get_noindex_page_slugs')) {
 }
 
 if (!function_exists('ts_get_fallback_meta_description')) {
+  /** @return string */
   function ts_get_fallback_meta_description()
   {
     if (is_search() || is_404()) {
@@ -332,6 +379,7 @@ if (!function_exists('ts_get_fallback_meta_description')) {
 }
 
 if (!function_exists('ts_get_fallback_canonical_url')) {
+  /** @return string|false */
   function ts_get_fallback_canonical_url()
   {
     if (is_search() || is_404()) {
@@ -387,6 +435,7 @@ add_action('wp', function () {
 }, 0);
 
 if (!function_exists('ts_add_seo_meta_box')) {
+  /** @return void */
   function ts_add_seo_meta_box()
   {
     $post_types = get_post_types(array('public' => true), 'names');
@@ -405,6 +454,10 @@ if (!function_exists('ts_add_seo_meta_box')) {
 add_action('add_meta_boxes', 'ts_add_seo_meta_box');
 
 if (!function_exists('ts_render_seo_meta_box')) {
+  /**
+   * @param WP_Post $post
+   * @return void
+   */
   function ts_render_seo_meta_box($post)
   {
     wp_nonce_field('ts_save_seo_meta_box', 'ts_seo_meta_box_nonce');
@@ -434,6 +487,10 @@ if (!function_exists('ts_render_seo_meta_box')) {
 }
 
 if (!function_exists('ts_save_seo_meta_box')) {
+  /**
+   * @param int $post_id
+   * @return void
+   */
   function ts_save_seo_meta_box($post_id)
   {
     if (
@@ -487,8 +544,8 @@ if (!function_exists('ts_get_local_business_schema')) {
    * 同一事業者をページごとに別の @id で定義すると、検索エンジンが
    * 別エンティティとして解釈する可能性があるため、#localbusiness に統一する。
    *
-   * @param array $overrides ページ固有の上書き値。
-   * @return array
+   * @param array<string, mixed> $overrides ページ固有の上書き値。
+   * @return array<string, mixed>
    */
   function ts_get_local_business_schema($overrides = array())
   {
@@ -563,6 +620,7 @@ if (!function_exists('ts_get_local_business_schema')) {
 }
 
 if (!function_exists('ts_output_website_schema_json_ld')) {
+  /** @return void */
   function ts_output_website_schema_json_ld()
   {
     if (is_admin() || !is_front_page()) {
@@ -598,6 +656,7 @@ if (!function_exists('ts_output_website_schema_json_ld')) {
 add_action('wp_head', 'ts_output_website_schema_json_ld', 20);
 
 if (!function_exists('ts_output_fallback_seo_meta')) {
+  /** @return void */
   function ts_output_fallback_seo_meta()
   {
     if (is_admin()) {
@@ -614,6 +673,10 @@ if (!function_exists('ts_output_fallback_seo_meta')) {
 add_action('wp_head', 'ts_output_fallback_seo_meta', 1);
 
 if (!function_exists('ts_adjust_robots_meta')) {
+  /**
+   * @param array<string, bool|string> $robots
+   * @return array<string, bool|string>
+   */
   function ts_adjust_robots_meta($robots)
   {
     if (is_admin()) {
@@ -730,6 +793,7 @@ add_filter('style_loader_tag', function ($tag) {
 
 // LP（特定のスラッグ）により条件判定させてJSを読み込み準備をする
 if (!function_exists('theme_is_lp_page')) {
+  /** @return bool */
   function theme_is_lp_page()
   {
     return is_page(array('cleaninglp', 'shuurilp', 'cleaning_thanks', 'shuuri_thanks', 'airconchangelp', 'airconchangelp_thanks'));
@@ -738,6 +802,7 @@ if (!function_exists('theme_is_lp_page')) {
 
 if (!function_exists('theme_enqueue_js_only_optimized_assets')) {
 
+  /** @return void */
   function theme_enqueue_js_only_optimized_assets()
   {
 
@@ -841,6 +906,11 @@ if (!function_exists('theme_enqueue_js_only_optimized_assets')) {
 
   /**
    * scriptタグへ defer を付与（全体JSのみ）
+   *
+   * @param string $tag
+   * @param string $handle
+   * @param string $src
+   * @return string|null
    */
   function theme_add_defer_attribute_safe($tag, $handle, $src)
   {
@@ -897,6 +967,7 @@ if (!function_exists('theme_enqueue_js_only_optimized_assets')) {
 // -------------------------------------
 
 // 出力されるメニューのHTMLタグ設定 add_globalmenu();をテンプレート側に書いて表示
+/** @return void */
 function add_globalmenu()
 {
   wp_nav_menu(array(
@@ -924,6 +995,11 @@ function add_globalmenu()
  * 投稿にアーカイブ(投稿一覧)を持たせるようにします。
  * ※ 記載後にパーマリンク設定で「変更を保存」してください。
  */
+/**
+ * @param array<string, mixed> $args
+ * @param string $post_type
+ * @return array<string, mixed>
+ */
 function post_has_archive($args, $post_type)
 {
   if ('post' == $post_type) {
@@ -937,6 +1013,7 @@ add_filter('register_post_type_args', 'post_has_archive', 10, 2);
 // 投稿記事のURLに/news/を含めたい場合は https://yamatonamiki.com/blog/178/ 参照の上用変更
 
 // ページネーション表示
+/** @return void */
 function wp_pagination()
 {
   global $wp_query;
@@ -963,6 +1040,10 @@ function wp_pagination()
 remove_filter('the_excerpt', 'wpautop'); // 自動挿入のpタグを抜粋欄から消す
 
 // 抜粋表示時のリンク表示を設定
+/**
+ * @param string $more
+ * @return string
+ */
 function custom_view_more($more)
 {
   global $post;
@@ -972,6 +1053,10 @@ function custom_view_more($more)
 add_filter('excerpt_more', 'custom_view_more');
 
 // 抜粋文字数設定（不具合時は WP Multibyte Patch プラグインを入れる）
+/**
+ * @param int $length
+ * @return int
+ */
 function custom_excerpt_length($length)
 {
   return 40; //単語数：日本語の場合は2倍の文字数
@@ -988,6 +1073,10 @@ if (function_exists('bcn_display_list')) {
 
   // デフォルトのHOMEパンくずを除去（HOMEが最後に入っている前提）
   add_action('bcn_after_fill', 'foo_pop');
+  /**
+   * @param bcn_breadcrumb_trail $trail
+   * @return void
+   */
   function foo_pop($trail)
   {
     array_pop($trail->breadcrumbs);
@@ -995,6 +1084,10 @@ if (function_exists('bcn_display_list')) {
 
   // 静的にパンくずを追加／特定固定ページは作り直す
   add_action('bcn_after_fill', 'my_static_breadcrumb_adder');
+  /**
+   * @param bcn_breadcrumb_trail $breadcrumb_trail
+   * @return void
+   */
   function my_static_breadcrumb_adder($breadcrumb_trail)
   {
 
@@ -1073,6 +1166,10 @@ if (function_exists('bcn_display_list')) {
 //  投稿タイプごとに一覧・アーカイブページにて表示件数を変更する
 // ---------------------------------------------
 
+/**
+ * @param WP_Query $query
+ * @return void
+ */
 function my_customize_query_total_posts($query)
 {
   // 管理画面、またはメインクエリではない場合は何もしない
@@ -1094,6 +1191,7 @@ add_action('pre_get_posts', 'my_customize_query_total_posts');
 //  カスタム追加設定 additional functions
 // ---------------------------------------------
 
+/** @return void */
 function categories_label()
 {
   global $post;
@@ -1160,6 +1258,12 @@ function categories_label()
 // -------------------------------------
 // お知らせページ名称変更
 // -------------------------------------
+/**
+ * @param string $translated
+ * @param string $text
+ * @param string $domain
+ * @return string
+ */
 function custom_gettext($translated, $text, $domain)
 {
   $custom_translates = array(
@@ -1183,6 +1287,7 @@ function custom_gettext($translated, $text, $domain)
 
 add_filter('gettext', 'custom_gettext', 10, 3);
 
+/** @return string */
 function trans_custom_gettext()
 {
   $args = func_get_args();
@@ -1203,6 +1308,10 @@ add_filter('ngettext_with_context', 'trans_custom_gettext', 10, 6);
 // -------------------------------------
 // 使用例: [myphp file="common-breadcrumb"]
 // .php付きも許可: [myphp file="common-breadcrumb.php"]
+/**
+ * @param mixed $params 未検証のショートコード属性。許可する値は関数内で検証する。
+ * @return string
+ */
 function Include_my_php($params = array())
 {
   $file = is_array($params) ? ($params['file'] ?? '') : '';
@@ -1319,6 +1428,7 @@ add_action(
 // -------------------------------------
 // YubinBangoライブラリ（郵便番号と住所連動）
 // -------------------------------------
+/** @return void */
 function ts_enqueue_yubinbango()
 {
   if (is_admin()) {
@@ -1381,6 +1491,11 @@ add_action('pre_get_posts', function ($q) {
   }
 });
 
+/**
+ * @param array<string, string> $clauses
+ * @param WP_Query $q
+ * @return array<string, string>
+ */
 function service_archive_orderby_service_cat_description($clauses, $q)
 {
   if (is_admin() || !$q->is_main_query() || !$q->is_post_type_archive('service')) {
@@ -1458,6 +1573,7 @@ add_action('wp_enqueue_scripts', function () {
 add_action('wp_ajax_question_live_search', 'question_live_search');
 add_action('wp_ajax_nopriv_question_live_search', 'question_live_search');
 
+/** @return void */
 function question_live_search()
 {
   check_ajax_referer('question_search', 'nonce'); // nonce検証

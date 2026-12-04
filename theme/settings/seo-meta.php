@@ -5,6 +5,7 @@
  */
 defined('ABSPATH') || exit;
 
+/** @return int */
 function ts_get_seo_settings_post_id()
 {
   if (is_admin() || is_search() || is_404()) {
@@ -24,6 +25,10 @@ function ts_get_seo_settings_post_id()
   return 0;
 }
 
+/**
+ * @param string $field
+ * @return string
+ */
 function ts_get_saved_page_seo_text($field)
 {
   if (!in_array($field, array('title', 'description'), true)) {
@@ -41,6 +46,10 @@ function ts_get_saved_page_seo_text($field)
     : ts_get_custom_seo_description($post_id);
 }
 
+/**
+ * @param string $fallback
+ * @return string
+ */
 function ts_resolve_saved_seo_title($fallback)
 {
   $saved = ts_get_saved_page_seo_text('title');
@@ -50,12 +59,20 @@ function ts_resolve_saved_seo_title($fallback)
 add_filter('pre_get_document_title', 'ts_resolve_saved_seo_title', 99);
 add_filter('document_title', 'ts_resolve_saved_seo_title', 99);
 
+/**
+ * @param string $fallback
+ * @return string
+ */
 function ts_resolve_saved_seo_description($fallback)
 {
   $saved = ts_get_saved_page_seo_text('description');
   return $saved !== '' ? $saved : $fallback;
 }
 
+/**
+ * @param array<string, bool|string> $robots
+ * @return array<string, bool|string>
+ */
 function ts_apply_saved_seo_robots($robots)
 {
   if (is_admin()) {
@@ -76,6 +93,7 @@ function ts_apply_saved_seo_robots($robots)
 }
 add_filter('wp_robots', 'ts_apply_saved_seo_robots', 99);
 
+/** @return void */
 function ts_output_thanks_seo_description()
 {
   if (!is_page() || !in_array(get_page_template_slug(), array(

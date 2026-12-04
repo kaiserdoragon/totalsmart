@@ -1,6 +1,7 @@
 <?php
 //https://matorel.com/archives/1209
 
+/** @return void */
 function create_pages_and_setting()
 {
 //$pages_array[] = array('title'=>'ページタイトル', 'name'=>'スラッグ', 'parent'=>'親スラッグ');	
@@ -11,6 +12,10 @@ function create_pages_and_setting()
   }
 }
 
+/**
+ * @param array{title: string, name: string, parent?: string} $val
+ * @return void
+ */
 function setting_pages($val)
 {
 //親ページ判別

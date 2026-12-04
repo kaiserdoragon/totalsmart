@@ -3,6 +3,7 @@ require_once get_template_directory() . '/settings/class-tgm-plugin-activation.p
 add_action( 'tgmpa_register', 'origintheme_register_required_plugins' );
 
 
+/** @return void */
 function origintheme_register_required_plugins() {
 	$plugins = array(
 		array(

@@ -10,6 +10,7 @@ parameters:
 
     scanFiles:
         - .phpstan-deps/breadcrumb-navxt-7.5.2/breadcrumb-navxt/class.bcn_breadcrumb.php
+        - .phpstan-deps/breadcrumb-navxt-7.5.2/breadcrumb-navxt/class.bcn_breadcrumb_trail.php
 
     excludePaths:
         analyse:
