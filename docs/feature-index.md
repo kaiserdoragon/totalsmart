@@ -1,10 +1,11 @@
 # totalsmart 機能別索引・依存関係
 
 作成日：2026-12-04  
-更新版：v1.0（計画11分類の基本調査・実機報告の反映完了。追加検証は未完了）  
+更新版：v1.1（計画11分類の基本調査と WPCS 改善後の回帰確認を反映。追加検証は未完了）  
 対象ブランチ：`feature/dev_ishii`  
 初版のコード確認基準：`474125e71b277d111b625693907148148b9f081e`
 FORM-01 / SIM-01 / ADDRESS-01 / EDITOR-01 のコード確認基準：`2c3fae482cc28aad8bef39537713a37318b9a94d`（前基準から索引追加のみ。テーマコードに差分なし）
+WPCS 改善後の差分確認基準：`18d4aae6ceff0245979cd62dbf79a23e11272f72`（回帰確認と未確認条件は第14章。全索引の再調査ではない）
 
 ## 1. 目的と使い方
 
@@ -573,11 +574,11 @@ LP本体・完了ページのコード上の対応とフォーム出力方法、
 
 | 役割 | ファイル | 識別子・確認箇所 |
 |---|---|---|
-| 問い合わせ入力 | [`theme/page-contact_corporate.php`](../theme/page-contact_corporate.php) | `id="contact"`、`apply_shortcodes()`、Contact Form 7 のコード上の ID `9a1f333`、`html_class="h-adr"`（36行） |
-| 問い合わせ確認 | [`theme/page-contact_corporate-confirm.php`](../theme/page-contact_corporate-confirm.php) | `id="confirm"`、`apply_shortcodes()`、Contact Form 7 のコード上の ID `5655751`（24行） |
+| 問い合わせ入力 | [`theme/page-contact_corporate.php`](../theme/page-contact_corporate.php) | `id="contact"`、`do_shortcode()`、Contact Form 7 のコード上の ID `9a1f333`、`html_class="h-adr"`（36行） |
+| 問い合わせ確認 | [`theme/page-contact_corporate-confirm.php`](../theme/page-contact_corporate-confirm.php) | `id="confirm"`、`do_shortcode()`、Contact Form 7 のコード上の ID `5655751`（24行） |
 | 問い合わせ完了 | [`theme/page-contact_corporate-thanks.php`](../theme/page-contact_corporate-thanks.php) | `id="thanks"`、トップページへの戻りリンク。採用完了テンプレートと内容同一 |
-| 採用入力 | [`theme/page-recruit.php`](../theme/page-recruit.php) | `id="entry"`、`apply_shortcodes()`、Contact Form 7 のコード上の ID `c490473`、`html_class="h-adr"`（893行）。別経路として外部採用サイトへのリンク（896行付近） |
-| 採用確認 | [`theme/page-recruit-confirm.php`](../theme/page-recruit-confirm.php) | `id="confirm"`、`apply_shortcodes()`、Contact Form 7 のコード上の ID `ce81b7e`（24行） |
+| 採用入力 | [`theme/page-recruit.php`](../theme/page-recruit.php) | `id="entry"`、`do_shortcode()`、Contact Form 7 のコード上の ID `c490473`、`html_class="h-adr"`（893行）。別経路として外部採用サイトへのリンク（896行付近） |
+| 採用確認 | [`theme/page-recruit-confirm.php`](../theme/page-recruit-confirm.php) | `id="confirm"`、`do_shortcode()`、Contact Form 7 のコード上の ID `ce81b7e`（24行） |
 | 採用完了 | [`theme/page-recruit-thanks.php`](../theme/page-recruit-thanks.php) | `id="thanks"`、トップページへの戻りリンク。問い合わせ完了テンプレートと内容同一 |
 | 共通ヘッダー・フッター | [`theme/header.php`](../theme/header.php)、[`theme/footer.php`](../theme/footer.php) | `get_header()` / `get_footer()` から利用。GTM、通常ナビゲーション、固定問い合わせボタン、`wp_head()` / `wp_footer()` |
 | 通常ページのSEO・パンくず | [`theme/functions.php`](../theme/functions.php)、[`theme/include/common-breadcrumb.php`](../theme/include/common-breadcrumb.php) | `ts_get_noindex_page_slugs()`（276〜288行付近）、`ts_adjust_robots_meta()`、`my_static_breadcrumb_adder()`、`bcn_display_list()`。COMMON-01 / SEO-01 参照 |
@@ -793,7 +794,7 @@ WordPress 管理画面における投稿一覧の並び順、既存投稿の編�
 
 ### 13.3 処理経路と条件
 
-- `functions.php` → `block/functions-include.php` → `enqueue_block_editor_assets` → `add_my_assets_to_block_editor()` → `block-style` と `block-custom`。CSS は `block/block_style.css`、JS は `block/block_custom.js` を読み込む。JS の登録時に依存スクリプトの配列は空、フッター出力を指定している。
+- `functions.php` → `block/functions-include.php` → `enqueue_block_editor_assets` → `add_my_assets_to_block_editor()` → `block-style` と `block-custom`。CSS は `block/block_style.css`、JS は `block/block_custom.js` を読み込む。JS の登録時に依存スクリプトの配列は空、フッター出力を指定している。第5段階の修正（18d4aae）以後は両ファイルの更新時刻をバージョンに使用し、取得不可の場合は WordPress のバージョンに戻す。実機でバージョン指定と表示を確認したとの報告あり。
 - `block_custom.js` は `custom/section`（sectionタグ囲み）と `custom/div`（divタグ囲み）を登録する。編集時は div と `InnerBlocks`（`templateLock: false`）で子ブロックを扱う。保存時はそれぞれ section / div と `InnerBlocks.Content` を出力する定義。両方とも anchor 対応を宣言する。エディタ用CSSは実線/破線と擬似要素で囲みを示す。既存ブロックの保存内容との整合や実際の公開HTMLは未検証。
 - SEO 設定欄は `get_post_types(array('public' => true), 'names')` の各投稿タイプへ登録する。保存は nonce、autosave、revision、`edit_post` 権限の確認後、正規化したSEOタイトル（最大60文字）・メタディスクリプション（最大160文字）と noindex を `_ts_seo_title`、`_ts_seo_description`、`_ts_seo_noindex` に反映する。空欄・未チェックは該当する現在のキーを削除する。旧キーとの互換性・公開側反映は SEO-01 を参照。これらはコード上の処理であり、今回の実機確認では保存しない。
 - `pre_get_posts` の管理画面側の処理は、管理画面かつメインクエリ、`post_type` が `information` の場合に限る。`orderby` GET パラメーターがある場合は処理せず、なければ `orderby=date`、`order=DESC` にする。手動並び替え後の挙動は未検証。
@@ -845,9 +846,23 @@ WordPress 管理画面における投稿一覧の並び順、既存投稿の編�
 | テスト環境の安全性 | 標準DB接続先以外の独自DB接続、メール通知・保存先・外部API・GTM/広告計測の分離、復旧方法の確認。フォーム送信、確認/完了ページへの直接アクセス、管理画面の保存を前提にしない |
 | コードと稼働環境 | Git の基準コミットと実際に配信・稼働するファイルの対応、プラグイン・投稿タイプ・分類・固定ページ等の実設定、Console・PHPログの詳細を確認 |
 | 既存の調査候補 | CODE-01（分類の使い分け）、CODE-02（LPスラッグとテンプレートの対応）、CODE-03（交換LPフォームIDとDOM ID）、修理LP ScrollHint、SEOタグの内容・JSON-LD、アクセシビリティ、計算入力境界、住所入力異常系、エディタ互換性。各分類の追加テストIDを参照。いずれも未検証条件を障害確定としない |
-| 開発環境 | PHPStan の段階的強化、既存WPCS・書式指摘の整理、追加検証とCI、事務所PCの再現等。索引の完成と開発環境全体の完成を区別する。日常の作業手順は README を参照 |
+| 開発環境 | PHPStan level 6 維持、WPCS 残存8件の管理と比較基準保守、書式指摘の整理、追加検証とCI、事務所PCの再現等。索引の完成と開発環境全体の完成を区別する。日常の作業手順は README を参照 |
 
 初版の基本調査完了後は、まず索引を `docs/feature-index.md` に反映し、差分・既存記録を確認して Git 管理する。README の索引案内や残課題の記載は現状と照合して必要に応じて更新する。索引は開発用資料であり、WordPress の配信用テーマに含めたりサーバーへ転送したりしない。
+
+### 14.2 WPCS 改善の回帰確認（2026-12-04）
+
+開発者報告：第1段階（a582ec8）8項目、第2段階（4e7cb7a）8項目、第4段階（a58b2c8）8項目、第5段階（18d4aae）10項目、計34項目正常。既存の基本確認67項目とは別の変更後確認記録であり、重複する画面・機能を含む。
+
+| 段階 | 関連機能・対象 | 確認結果・保留 |
+|---|---|---|
+| 1 | COMMON-01、SERVICE-01、通常投稿一覧、固定ページ、RSS | 404・プライバシー・セキュリティの画像とTOPリンク、サービスのシミュレーションバナー、リモートサポート表示・リンク、通常投稿一覧のカテゴリー表示・強調、RSS、Console・PHPログが正常 |
+| 2 | FORM-01、COMMON-01、SIM-01、固定ページ | 採用の画像・フォーム・外部採用リンク、TOPの画像3点、問い合わせ表示、シミュレーション再計算、固定ページCSS、SP表示、Console・PHPログが正常 |
+| 3 | LP-01、FORM-01 | LP完了3ファイルのリンクの出力時エスケープ、問い合わせ・採用の確認/完了4ファイルのクラス属性を修正。静的検査のみ。テスト環境での実行時検証は隔離確認まで保留 |
+| 4 | FAQ-01、INFO-01、FORM-01、ADDRESS-01、通常投稿・導入実績 | categories_label() は分類順とリンク・クラスを維持して出力時にエスケープ。Contact Form 7 4箇所は apply_shortcodes() から同等APIの do_shortcode() に変更。4投稿タイプの分類ラベル、問い合わせ・採用の表示と住所入力、SP表示、Console・PHPログが正常。確認ページ2ファイルは第3段階と同じ保留対象 |
+| 5 | SEO-01、COMMON-01、INFO-01、LP-01、EDITOR-01、ASSET-01 | タイトル・区切り、お知らせ一覧の遷移・抜粋、お役立ち情報の抜粋、ナビ・スライダー、交換LPタイトル・フォーム、ブロックエディタCSS、section/divブロック動作、CSS/JSバージョン、SP表示、Console・PHPログが正常 |
+
+PHPStan level 6、構文、PHP互換性、非推奨APIはPASS。書式とWPCS全件はFAIL。WPCS は基準76、残存8、Review 0、累計68件解消。基準・規則・除外は維持。残存指摘の判断は README §6.5 を参照。コメント返信設定の分岐、旧WordPressのdefer処理、エディタアセット欠損時の実機動作、送信・確認/完了遷移、通知・計測、投稿保存、本番反映、稼働コードの完全一致は未確認。環境隔離の確認までは送信や完了ページへの直接アクセスを行わない。
 
 ## 15. 更新履歴
 
@@ -864,3 +879,4 @@ WordPress 管理画面における投稿一覧の並び順、既存投稿の編�
 | 2026-12-04 | v0.9。SIM-01 のコード調査と基本動作7項目のユーザー報告を追記。算定基準・境界値・計測通信は未検証。次は ADDRESS-01 |
 | 2026-12-04 | v0.10。ADDRESS-01 のコード調査・基本動作7項目のユーザー報告を追記。異常系・データ更新は未検証。次は EDITOR-01 |
 | 2026-12-04 | v1.0。EDITOR-01 のコード調査・基本表示6項目のユーザー報告を追記。計画11分類の基本調査完了。進捗記述を更新し、残る横断的な確認・保留条件を整理。全機能・保存/送信・異常系の検証完了を意味しない |
+| 2026-12-04 | v1.1。WPCS の5段階改善、回帰確認34項目の報告、Contact Form 7 API とエディタアセットバージョンの更新、未確認事項を反映 |
