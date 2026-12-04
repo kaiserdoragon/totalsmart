@@ -1,0 +1,56 @@
+name: PHP CI
+
+on:
+  push:
+    branches:
+      - feature/dev_ishii
+
+permissions:
+  contents: read
+
+jobs:
+  php-check:
+    name: PHP quality checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout full Git history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify PHP and Composer
+        run: |
+          php -v
+          composer --version
+          php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 3 ? 0 : 1);'
+          composer validate --no-check-publish
+
+      - name: Restore development dependencies
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress
+          composer check-platform-reqs
+          git diff --exit-code -- composer.json composer.lock
+
+      - name: Restore Breadcrumb NavXT analysis dependencies
+        id: prepare
+        run: |
+          mkdir -p .phpstan-deps/breadcrumb-navxt-7.5.2
+          curl --fail --silent --show-error --location --retry 2 \
+            --output "$RUNNER_TEMP/breadcrumb-navxt.7.5.2.zip" \
+            https://downloads.wordpress.org/plugin/breadcrumb-navxt.7.5.2.zip
+          unzip -q "$RUNNER_TEMP/breadcrumb-navxt.7.5.2.zip" \
+            -d .phpstan-deps/breadcrumb-navxt-7.5.2
+          test -f .phpstan-deps/breadcrumb-navxt-7.5.2/breadcrumb-navxt/class.bcn_breadcrumb.php
+          test -f .phpstan-deps/breadcrumb-navxt-7.5.2/breadcrumb-navxt/class.bcn_breadcrumb_trail.php
+
+      # Do not suppress known failures: reproduce the current six-check summary.
+      - name: Run six PHP checks
+        run: composer check
+
+      # Run the comparison even if the full checks report existing findings.
+      - name: Compare WPCS with baseline
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: composer wpcs:new
