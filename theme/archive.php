@@ -105,9 +105,8 @@ get_header();
                 $li_classes[] = 'is-active';
               }
 
-              $class_attr = ' class="' . esc_attr(implode(' ', $li_classes)) . '"';
               ?>
-              <li<?php echo $class_attr; ?>>
+              <li class="<?php echo esc_attr(implode(' ', $li_classes)); ?>">
                 <a href="<?php echo esc_url($url); ?>">
                   <?php echo esc_html($cat->name); ?>
                 </a>

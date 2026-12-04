@@ -2,7 +2,7 @@
 
 <div class="eyecatch">
   <h1>プライバシーポリシー</h1>
-  <img src="<?php echo get_template_directory_uri(); ?>/img/page/eyecatch_404.jpg" alt="プライバシーポリシー" width="1920" height="600" loading="lazy" decoding="async">
+  <img src="<?php echo esc_url(get_template_directory_uri() . '/img/page/eyecatch_404.jpg'); ?>" alt="プライバシーポリシー" width="1920" height="600" loading="lazy" decoding="async">
 </div>
 <main class="notfound_page bg_gray privacy_page">
   <div class="breadcrumbs--wrap">
@@ -148,7 +148,7 @@
         <dt>（受付時間：平日9時00分～18時00分）</dt>
       </dl>
     </div>
-    <a class="btn_link" href="<?php echo home_url(); ?>">トップページへ</a>
+    <a class="btn_link" href="<?php echo esc_url(home_url()); ?>">トップページへ</a>
   </div>
 </main>
 <?php get_footer(); ?>

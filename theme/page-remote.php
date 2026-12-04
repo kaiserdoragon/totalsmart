@@ -11,7 +11,7 @@
 </div>
 
 <?php $slug_name = (string) get_post_field('post_name', null, 'raw'); ?>
-<main class="<?php echo $slug_name; ?>_page">
+<main class="<?php echo esc_attr($slug_name . '_page'); ?>">
   <section class="sec">
     <div class="container">
       <h2 class="ttl">
@@ -22,7 +22,7 @@
         弊社からのサービス提供後、お困りのことがございましたら、訪問または遠隔操作にてサポートさせていただきます。<br>
         弊社のリモート対応は、瞬時に世界中のPCやサーバーと接続可能なTeamViewerを利用します。
       </p>
-      <img src="<?php echo get_template_directory_uri(); ?>/img/remote/teamviewer.png" alt="" width="900" height="652" loading="lazy" decoding="async">
+      <img src="<?php echo esc_url(get_template_directory_uri() . '/img/remote/teamviewer.png'); ?>" alt="" width="900" height="652" loading="lazy" decoding="async">
       <a class="btn_link" href="https://download.teamviewer.com/download/TeamViewerQS.exe">こちらからダウンロードできます</a>
     </div>
   </section>

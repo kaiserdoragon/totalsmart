@@ -146,5 +146,5 @@ remove_action('wp_head', 'wp_generator');
 //RSSの出力をON
 //add_theme_support('automatic-feed-links');の代わり、コメントフィード削除版
 add_action('wp_head', function () {
-  printf('<link rel="alternate" type="application/rss+xml" title="%s" href="%s">%s', get_bloginfo('name'), get_bloginfo('rss2_url'), "\n");
+  printf('<link rel="alternate" type="application/rss+xml" title="%s" href="%s">%s', esc_attr(get_bloginfo('name')), esc_url(get_bloginfo('rss2_url')), "\n");
 });

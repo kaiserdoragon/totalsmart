@@ -186,7 +186,7 @@ get_header();
         省エネ対策や機器の見直しによって、どれくらいコスト削減が見込めるのかチェックしてみましょう。
       </p>
       <a href="<?php echo esc_url(home_url('/costaircon/')); ?>">
-        <img src="<?php echo get_template_directory_uri(); ?>/img/service/aircon_simulation_btn.jpg" alt="" width="300" height="250">
+        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/service/aircon_simulation_btn.jpg'); ?>" alt="" width="300" height="250">
       </a>
     </div>
   </section>

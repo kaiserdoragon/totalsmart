@@ -2,7 +2,7 @@
 
 <div class="eyecatch">
   <h1>情報セキュリティ方針</h1>
-  <img src="<?php echo get_template_directory_uri(); ?>/img/page/eyecatch_404.jpg" alt="情報セキュリティ方針" width="1920" height="600" loading="lazy" decoding="async">
+  <img src="<?php echo esc_url(get_template_directory_uri() . '/img/page/eyecatch_404.jpg'); ?>" alt="情報セキュリティ方針" width="1920" height="600" loading="lazy" decoding="async">
 </div>
 <div class="breadcrumbs--wrap">
   <?php get_template_part('include/common', 'breadcrumb'); ?>
@@ -41,7 +41,7 @@
         <p>当社は、法令や社会環境、情報セキュリティ上のリスクの変化に合わせて、情報セキュリティ確保への継続的な改善・向上を図ってまいります。</p>
       </li>
     </ol>
-    <a class="btn_link" href="<?php echo home_url(); ?>">トップページへ</a>
+    <a class="btn_link" href="<?php echo esc_url(home_url()); ?>">トップページへ</a>
   </div>
 </main>
 <?php get_footer(); ?>
