@@ -7,7 +7,7 @@
   <div>お問い合わせ</div>
 </div>
 
-<?php $slug_name = $post->post_name; ?>
+<?php $slug_name = (string) get_post_field('post_name', null, 'raw'); ?>
 
 <main class="<?php echo $slug_name; ?>_page bg_gray">
   <div class="container">

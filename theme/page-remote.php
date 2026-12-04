@@ -10,7 +10,7 @@
   <?php get_template_part( 'include/common', 'breadcrumb' ); ?>
 </div>
 
-<?php $slug_name = $post->post_name; ?>
+<?php $slug_name = (string) get_post_field('post_name', null, 'raw'); ?>
 <main class="<?php echo $slug_name; ?>_page">
   <section class="sec">
     <div class="container">

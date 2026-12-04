@@ -6,7 +6,7 @@
   <h1>業務用エアコン<br>経費削減</h1>
 </div>
 
-<?php $slug_name = $post->post_name; ?>
+<?php $slug_name = (string) get_post_field('post_name', null, 'raw'); ?>
 <main class="<?php echo $slug_name; ?>_page">
   <div class="breadcrumbs--wrap">
     <?php get_template_part('include/common', 'breadcrumb'); ?>

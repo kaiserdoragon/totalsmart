@@ -11,7 +11,7 @@
   <?php get_template_part('include/common', 'breadcrumb'); ?>
 </div>
 
-<?php $slug_name = $post->post_name; ?>
+<?php $slug_name = (string) get_post_field('post_name', null, 'raw'); ?>
 <main class="<?php echo $slug_name; ?>_page">
   <div class="container sec -bottom">
     <?php if (have_posts()): while (have_posts()) : the_post(); ?>

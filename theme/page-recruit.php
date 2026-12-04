@@ -67,7 +67,7 @@ $recruit_schema = [
 <div class="breadcrumbs--wrap">
   <?php get_template_part('include/common', 'breadcrumb'); ?>
 </div>
-<?php $slug_name = $post->post_name; ?>
+<?php $slug_name = (string) get_post_field('post_name', null, 'raw'); ?>
 <main class="<?php echo esc_attr($slug_name); ?>_page">
   <section class="recruit_lead">
     <div class="container">
