@@ -87,7 +87,10 @@ totalsmart/
 ├── docs/                   機能別索引（feature-index.md、Git で共有）
 ├── node_modules/           npm でインストールする開発ツール（ローカル）
 ├── quality/                WPCS の比較基準（Git で共有）
-├── scripts/                PHP の検査スクリプト
+├── scripts/                PHP の検査・単体テスト実行スクリプト
+├── tests/                  PHP の単体テスト（配信対象外）
+├── .phpunit-tools/         PHPUnit の固定版 PHAR（ローカル）
+├── .phpunit.cache/         PHPUnit のキャッシュ（ローカル）
 ├── theme/                  WordPress テーマのソース・配信用ファイル
 ├── vendor/                 Composer でインストールする開発ツール（ローカル）
 ├── .editorconfig           編集時の文字コード・改行・インデント
@@ -97,6 +100,7 @@ totalsmart/
 ├── .stylelintrc.js          Stylelint の検査設定
 ├── composer.json           PHP の依存関係と検査コマンド
 ├── composer.lock           PHP の依存関係の固定バージョン
+├── phpunit.xml.dist        PHPUnit の単体テスト設定
 ├── imagemin.mjs            画像圧縮スクリプト
 ├── package.json            Node.js の依存関係と実行コマンド
 ├── package-lock.json       Node.js の依存関係の固定バージョン
@@ -635,6 +639,7 @@ php ./vendor/bin/phpcs --standard=phpcs.xml.dist --no-cache --report=source -s -
 | PHP 書式 | 5,515 エラー以下、警告 0。正常な PHPCS レポートを取得・検証できる |
 | WPCS 全件 | 3 エラー以下、5 警告以下。正常な PHPCS レポートを取得・検証できる |
 | CI 判定処理 | 自己テスト全ケース合格、終了 0 |
+| PHP 単体テスト | 全テスト成功、空のスイートや警告等も不合格（[6.7](#67-phpunit-による-php-単体テスト)） |
 
 PHPCS 全件検査の指摘が上限内なら、残存指摘を警告として表示します。指摘増加、実行異常、不正な JSON、集計不整合、終了コード不整合は失敗とします。規則、除外、依存ロック、WPCS 比較基準は変更していません。ローカルの `composer check` は従来どおり全件検査を集計し、書式・WPCS 指摘があれば不合格になります。CI の成功は全指摘解消を意味しません。上限は暫定的な管理値であり、件数が同じ指摘の入れ替わりや旧基準に一致する再発を完全には検出できません。上限の引き上げや比較基準の変更は別途承認・検証を行います。
 
@@ -647,6 +652,47 @@ PHPCS 全件検査の指摘が上限内なら、残存指摘を警告として�
 Actions タブから該当コミットの PHP CI と各検査ログを確認してください。成功時も実際の WordPress 上の表示・動作はテスト環境で別途確認します。失敗時は該当ステップを調べ、上限や検査規則を緩めて通さないでください。
 
 CD は未構築です。次にテストサーバーの現行ファイルと Git の対応、配信対象・除外・削除方針、テストと本番の隔離、SSH/SFTP の接続とホスト鍵検証、退避・復旧方法を読み取り中心に確認します。検証後にテストへの自動反映を導入し、本番反映は実際にテストした同一の成果物に対する承認を条件とします。認証情報・秘密鍵・接続設定の実値は Git やチャットに記載しません。
+
+### 6.7 PHPUnit による PHP 単体テスト
+
+PHP 8.3 対応の PHPUnit 12.5.45 を、ルートの Composer 依存関係と分離した公式 PHAR として導入します。既存の `composer.lock` は WPCS 比較基準の検証に使用しているため変更しません。PHPUnit 13 は PHP 8.4 以上が必要です。PHPUnit 12 のバグ修正サポート終了予定は 2027-02-05 であり、更新時は PHP の対応版・署名・ハッシュ・CI 結果を確認します（[対応版](https://phpunit.de/supported-versions.html)、[署名の確認](https://phpunit.de/verify.html)）。
+
+| ファイル・フォルダー | 役割 |
+|---|---|
+| [phpunit.xml.dist](phpunit.xml.dist) | テスト対象と厳格な失敗条件（空のテストスイート・警告・スキップ等も失敗扱い） |
+| [tests/bootstrap.php](tests/bootstrap.php) | WordPress 本体を読み込まない単体テスト専用の最小限の代替関数・ダミー状態。実 WordPress と併用しない |
+| [tests/Unit/SeoMetaTest.php](tests/Unit/SeoMetaTest.php) | 実際の `theme/settings/seo-meta.php` のページ判定、保存値と既定値、robots のテスト |
+| [scripts/phpunit.php](scripts/phpunit.php) | 固定版 PHAR の取得、SHA-256 照合、PHPUnit 実行と終了コード伝播 |
+| `.phpunit-tools/`・`.phpunit.cache/` | ローカルの PHAR とキャッシュ。Git 管理外・配信対象外 |
+
+#### ローカルでの初回準備と実行
+
+VS Code でリポジトリ直下を開き、PHP 8.3 CLI・curl（Windows は curl.exe）を利用できる状態で、次の順に実行します。
+
+```powershell
+php scripts/phpunit.php --install
+php scripts/phpunit.php --version
+php scripts/phpunit.php
+Write-Host "PHPUnit exit code: $LASTEXITCODE"
+```
+
+各操作の失敗時は次の操作へ進まず、原因を確認します。PHPUnit は dom・json・libxml・mbstring・phar・xml・xmlwriter 等の PHP 拡張を必要とします。不足時は `php --ini`、`php -m` で CLI 設定を確認します。TLS 検証は無効化しません。ハッシュ不一致なら実行せず、対象のローカル PHAR のみを削除して取得し直します。既存の正常な PHAR があれば再取得せず照合します。VS Code の `Tasks: Run Task` から `PHP: Install PHPUnit`、`PHP: Run unit tests` も使用できます。
+
+#### CI と確認記録（2026-12-04）
+
+開発ブランチへの push で PHP CI の `PHP quality checks` と `PHP unit tests` の 2 ジョブを実行します。CI 全体が成功するには両方の成功が必要です。PHPUnit はバージョンと SHA-256 を固定し、実行前にも照合します。
+
+- [導入時の実行](https://github.com/kaiserdoragon/totalsmart/actions/runs/47272384033)（`0aa132b`）：テスト用関数の宣言順序により隔離ガードが誤作動し不合格。スタブの宣言順序を修正。
+- [署名検証と修正版の実行](https://github.com/kaiserdoragon/totalsmart/actions/runs/47272408764)（`7efb48c`）：公式の公開鍵フィンガープリントを照合して PHAR の GPG 署名を検証、PHPUnit 12.5.45、26 テスト・28 アサーション成功。静的検査ジョブも成功。
+- [共通実行スクリプトの確認](https://github.com/kaiserdoragon/totalsmart/actions/runs/47272561466)（`089f9fb`）：署名検証済みファイルの SHA-256 を固定。実際の取得・照合・バージョン確認、ダミーの改変 PHAR を終了コード 2 で拒否する試験、26 テスト・28 アサーション成功を確認。
+
+現時点の 26 ケースはページ条件（8）、保存済み SEO 情報（6）、既定値へのフォールバック等（4）、robots（8）です。正常系、未設定・対象外、優先順位・既存の指示の維持を検査します。テストダブルを使用するため、WordPress のフック実行、実 DB・プラグインとの連携、実ページの出力、カバレッジ測定は未検証です。ローカル Windows での取得・実行・VS Code タスクの動作は別途確認します。
+
+#### 今後のテスト運用
+
+PHP の新機能や重要な処理を変更するときは、期待結果・境界値・エラー条件を定め、単体テストを追加・更新します。既存コードの全件テスト化を初期導入の条件にしません。ダミー値のみを使用し、実データ・認証情報・サーバー接続をテストに持ち込みません。新規のテスト対象に必要な場合のみ代替関数を追加し、実 API の挙動を代替関数の成功だけで保証しません。失敗するテストを無効化して CI を通さず、仕様・実装・期待値のいずれが誤っているか確認します。
+
+WordPress 結合テストは専用の隔離された WordPress・DB で別設定を用意する後工程です。単体テスト用 bootstrap を流用せず、テスト・本番サーバーの DB を結合テストに使いません。JavaScript の単体テスト基盤・Vue 関連ツールは本格的な機能開発時に導入する方針で、今回は npm 依存関係や JS を変更しません。CD とブラウザテストは未構築です。
 
 ## 7. SCSS・CSS・JavaScript・画像を扱う
 
@@ -1072,6 +1118,7 @@ npm run
 | VS Code の PHP 整形・検査タスク | 導入済み。旧拡張機能の設定を整理済み |
 | PHP の書式・品質・静的解析・互換性・WordPress 非推奨 API 検査 | 6 種類の一括検査の動作確認済み。PHPStan level 6 と非推奨 API 検査は指摘 0 件。書式・WPCS の既存指摘は残存（[6.3](#63-結果の判断)） |
 | PHP 検査スクリプト | Git 保存済み。Windows の基本的な正常系・異常系 7 ケースと実テーマ 48 ファイルの構文検査を確認（[6.4](#64-検査スクリプトの動作検証)） |
+| PHP 単体テスト | PHPUnit 12.5.45、SEO 設定 26 ケース・28 アサーション、PHAR 検証と CI 上の動作確認済み（[6.7](#67-phpunit-による-php-単体テスト)）。Windows 実機未確認 |
 | WPCS の既存指摘比較 | 基準 76 件、残存 8 件、Review 0、累計 68 件解消。Windows 実機の 7 ケース、Composer・VS Code・問題パネル連携を確認済み（[6.5](#65-wpcs-の新規要確認指摘を検査する)） |
 | Sass | 現行フォルダーにコマンドを修正。5 種類の SCSS のコンパイル、テスト環境反映を確認済み |
 | UglifyJS | 6 種類の編集用原本から既存の圧縮済みファイルを再現できることを確認済み |
@@ -1094,7 +1141,8 @@ npm run
 | 機能別索引の維持・追加検証 | 変更時にコード・依存設定・影響範囲・確認結果を更新し、既存の追加テスト ID と未確認事項を順次検証 |
 | PHP 検査の強化・回帰テスト | PHPStan は level 6 を維持。level 7 の試験解析 56 件は未対応、level 7 以上の採用は必要時に検討。WordPress 非推奨 API の基本検査を導入済み。未収録・動的呼び出しの調査、機能別の追加確認は必要時に実施 |
 | GitHub Actions（CI） | 初期合否判定と Linux 実行確認済み（[6.6](#66-github-actions-による-ci)）。既存上限の保守、同数の入れ替わり・再発検出、PHP パッチ版統一は残課題 |
-| JavaScript の管理方法 | 編集用 `.js`、配信用 `.min.js` への移行、`functions.php`・関連テンプレート・圧縮コマンドの整合 |
+| PHP 自動テスト | 単体テストは新規機能・重要処理から拡充。隔離した WordPress 結合テスト基盤は未構築 |
+| JavaScript の管理方法 | 編集用 `.js`、配信用 `.min.js` への移行、`functions.php`・関連テンプレート・圧縮コマンドの整合。JS 単体テスト・Vue 関連環境は本格的な機能開発時に導入 |
 | 画像圧縮の操作性 | VS Code タスクによる対象選択、パス指定、エラー終了コード・対象 0 件の扱い |
 | 一時ファイルの管理 | `dist/` と圧縮時の一時 JS の管理・Git 除外方針 |
 | Node.js のパッケージ情報 | `package.json` の `name`・npm への誤公開防止設定を必要に応じて追加し、ロックファイルと整合させる |
@@ -1108,10 +1156,11 @@ npm run
 
 今後の作業は次の順序を基本とします（2026-12-04 時点の方針。CI を先行導入済み）：
 
-1. CD の準備。テストサーバーの稼働コードと Git の対応、転送対象、隔離、認証・復旧条件を確認する。未確認のまま自動転送しない。
-2. WPCS 残存 8 件の管理方針と PHP 書式指摘を整理する。暫定上限・比較基準の保守、再発検出を検討する。
-3. CI/CD の段階的な導入。初期 CI の Linux 実行は確認済み。テスト自動反映と実機確認・復旧の検証を経て、承認後の本番反映を構築する。
-4. JavaScript・SCSS・画像圧縮などフロントエンドの開発運用を改善する。
-5. 事務所 PC での環境再現と日常作業の確認。
+1. PHP の自動テスト。PHPUnit の初期導入と Linux CI は確認済み。Windows 実機を確認し、新規機能・重要処理からテストを追加する。隔離した WordPress 結合テスト環境を別工程で整備する。
+2. CD の準備。テストサーバーの稼働コードと Git の対応、転送対象、隔離、認証・復旧条件を確認する。未確認のまま自動転送しない。
+3. WPCS 残存 8 件の管理方針と PHP 書式指摘を整理する。暫定上限・比較基準の保守、再発検出を検討する。
+4. CI/CD の段階的な導入。初期 CI の Linux 実行は確認済み。テスト自動反映と実機確認・復旧の検証を経て、承認後の本番反映を構築する。
+5. JavaScript・SCSS・画像圧縮などフロントエンドの開発運用を改善する。JS 単体テストは本格的な機能開発時に導入する。
+6. 事務所 PC での環境再現と日常作業の確認。
 
 テスト・本番環境の分離、バックアップ・復旧、実行時ログの保守、機能別索引の維持と追加検証は並行して進めます。安全性に関わる問題は優先して対処します。設定や運用を変更した場合は README とマニュアルを整合させ、機能の対応関係と確認記録は索引で管理します。
