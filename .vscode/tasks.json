@@ -67,6 +67,31 @@
           }
         ]
       }
+    },
+    {
+      "label": "PHP: Install PHPUnit",
+      "type": "process",
+      "command": "php",
+      "args": [
+        "${workspaceFolder}/scripts/phpunit.php",
+        "--install"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "PHP: Run unit tests",
+      "type": "process",
+      "command": "php",
+      "args": [
+        "${workspaceFolder}/scripts/phpunit.php"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
     }
   ]
 }
