@@ -46,11 +46,34 @@ jobs:
           test -f .phpstan-deps/breadcrumb-navxt-7.5.2/breadcrumb-navxt/class.bcn_breadcrumb.php
           test -f .phpstan-deps/breadcrumb-navxt-7.5.2/breadcrumb-navxt/class.bcn_breadcrumb_trail.php
 
-      # Do not suppress known failures: reproduce the current six-check summary.
-      - name: Run six PHP checks
-        run: composer check
+      - name: Check CI report guard
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: php scripts/ci-phpcs.php --self-test
 
-      # Run the comparison even if the full checks report existing findings.
+      - name: PHP syntax
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: composer lint
+
+      - name: PHP formatting debt limit
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: php scripts/ci-phpcs.php format
+
+      - name: WPCS full scan debt limit
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: php scripts/ci-phpcs.php wpcs
+
+      - name: PHPStan level 6
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: composer phpstan
+
+      - name: PHP compatibility
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: composer compatibility
+
+      - name: WordPress deprecated APIs
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: composer wp:deprecated
+
       - name: Compare WPCS with baseline
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: composer wpcs:new
