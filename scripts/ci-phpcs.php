@@ -52,6 +52,17 @@ function evaluateReport(int $code, array $totals, int $maxErrors, int $maxWarnin
   return $totals['errors'] > $maxErrors || $totals['warnings'] > $maxWarnings ? 1 : 0;
 }
 
+function checkProcessOutput(string $output): void {
+  $output = trim($output);
+  if ($output === '') {
+    return;
+  }
+  // PHPCS 3.13.6 emits its normal timing line even with --report-file.
+  if (preg_match('/\ATime: [0-9A-Za-z., ]+; Memory: [0-9]+(?:\.[0-9]+)?[KMGT]?B\z/', $output) !== 1) {
+    throw new RuntimeException('Unexpected PHPCS output outside JSON report.');
+  }
+}
+
 function selfTest(): void {
   $message = ['type' => 'ERROR', 'fixable' => true];
   $report = [
@@ -101,6 +112,22 @@ function selfTest(): void {
     echo "PASS: $name\n";
     $passed++;
   }
+  foreach (['empty process output' => '', 'normal timing output' => "Time: 497ms; Memory: 24MB\n"] as $name => $output) {
+    checkProcessOutput($output);
+    echo "PASS: $name\n";
+    $passed++;
+  }
+  $rejected = false;
+  try {
+    checkProcessOutput("Warning: example\nTime: 497ms; Memory: 24MB\n");
+  } catch (RuntimeException $e) {
+    $rejected = true;
+  }
+  if (!$rejected) {
+    throw new RuntimeException('Self-test failed: unexpected process output');
+  }
+  echo "PASS: unexpected process output\n";
+  $passed++;
   printf("Self-tests: %d passed\n", $passed);
 }
 
@@ -145,8 +172,8 @@ try {
     }
     if (trim($output) !== '') {
       echo $output, PHP_EOL;
-      throw new RuntimeException('Unexpected PHPCS output outside JSON report.');
     }
+    checkProcessOutput($output);
     if (!in_array($code, [0, 1, 2], true)) {
       throw new RuntimeException('PHPCS processing error (exit ' . $code . ').');
     }
