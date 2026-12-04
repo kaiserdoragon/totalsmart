@@ -15,7 +15,7 @@ WordPress 本体、データベース、サーバーの認証情報、`wp-config
 資料更新日：2026-12-04  
 対象ブランチ：`feature/dev_ishii`  
 開発ツールの実装基準：[2cbf69c](https://github.com/kaiserdoragon/totalsmart/tree/2cbf69cbd79be7964f462ac6e5e18b161b21a8d0)  
-PHPStan level 1 の設定基準：[2982a99](https://github.com/kaiserdoragon/totalsmart/commit/2982a998f787baa4fe7c5d474279af9d24b940bc)  
+PHPStan level 4 の設定基準：[7bf38ad](https://github.com/kaiserdoragon/totalsmart/commit/7bf38ad339c1da7122897adc032e5d6ddd103ab4)  
 機能別索引 v1.0 の保存基準：[d72b9e2](https://github.com/kaiserdoragon/totalsmart/tree/d72b9e2d54d1640aafd9e855df61583192b75d84)  
 WPCS 比較基準：[08c2a94](https://github.com/kaiserdoragon/totalsmart/tree/08c2a946c9d59175a637772bdab37190e2d0b896)（基準時点の既存指摘 76 件。資料更新で変更しない）
 
@@ -164,7 +164,7 @@ totalsmart/
 | [`phpcs-format.xml`](phpcs-format.xml) | 演算子・制御構文・関数・配列などの PHP 書式 |
 | [`phpcs.xml.dist`](phpcs.xml.dist) | WordPress の入力・出力・nonce・SQL・品質など |
 | [`phpcs-compatibility.xml`](phpcs-compatibility.xml) | PHP 8.3 互換性の検査 |
-| [`phpstan.neon.dist`](phpstan.neon.dist) | 解析対象、level 1、PHP 8.3.37、外部クラス |
+| [`phpstan.neon.dist`](phpstan.neon.dist) | 解析対象、level 4、PHP 8.3.37、外部クラス |
 | [`package.json`](package.json) / [`package-lock.json`](package-lock.json) | Node.js 開発ツール、実行コマンド、固定バージョン |
 | [`.prettierrc.json`](.prettierrc.json) | 行幅 100、スペース 2 個、ダブルクォートなどの整形設定 |
 | [`.stylelintrc.js`](.stylelintrc.js) | CSS・SCSS の規約・品質検査 |
@@ -426,7 +426,7 @@ Check exit code: 1
 | PHP 構文 | PASS。実機で 48 ファイル・失敗 0 件・終了コード 0 を確認済み | 変更後も実際の検査件数・失敗件数と終了コードを確認 |
 | PHP 書式 | FAIL。以前の集計では 43 ファイル・5,399 件 | 編集ファイルの指摘と変更による新規指摘を確認（最新の総件数は未再確認） |
 | WPCS | FAIL。23 ファイル・65 エラー、11 警告（計 76 件） | 全件検査を維持し、`composer wpcs:new` で新規・要確認指摘を調査 |
-| PHPStan | 2026-12-03：level 0 で PASS。2026-12-04：level 1 でも指摘 0 件 | 終了コード 0。level 2 以上での合格を意味しない |
+| PHPStan | 2026-12-03：level 0 で PASS。2026-12-04：level 4 を正式採用、指摘 0 件 | 終了コード 0。level 5 以上での合格を意味しない |
 | PHP 互換性 | PASS。47 ファイル | 終了コード 0 |
 | 一括検査 | 3 合格・2 不合格 | 5 種類の検査が実行・集計されたことを確認 |
 
@@ -448,7 +448,15 @@ Write-Host "Lint exit code: $LASTEXITCODE"
 - テスト環境に変更した PHP 10 ファイルを反映し、共通処理 6 項目・固定ページの基本回帰 8 項目が正常との報告。問い合わせ・採用の確認/完了ページ 4 ファイルの実行時検証は隔離確認まで保留。本番反映・稼働コードの完全一致は未確認。
 - `phpstan.neon.dist` の level 1 を正式採用し、`composer phpstan` で指摘 0 件。設定基準は [2982a99](https://github.com/kaiserdoragon/totalsmart/commit/2982a998f787baa4fe7c5d474279af9d24b940bc)。
 
-次のレベルを試す場合は正式設定を維持し、`php vendor/bin/phpstan analyse -c phpstan.neon.dist --level=2 --no-progress --memory-limit=512M` で試験解析します。結果を分類してから修正・採用を判断します。
+2026-12-04 の level 4 採用記録（開発者の実機報告）：
+
+- level 2・3 は追加修正なしで指摘 0 件。level 4 の試験解析では、`functions.php` の `function.alreadyNarrowedType` 1 件と `single-service.php` の `nullCoalesce.offset` 3 件が発生。
+- `Include_my_php()` の属性取得を直接参照に変更し、文字列型の検証・許可ファイル一覧・パス制限・ファイル存在と読み取り権限の検証は維持。サービス詳細テンプレートでは使用されない代替値 3 件を削除（[cdfec9e](https://github.com/kaiserdoragon/totalsmart/commit/cdfec9e0fbd4bd2f3894cb8bf42686cee799bc1d)）。level 4 の再解析は指摘 0 件、除外設定の追加なし。
+- 設定変更前の `composer check` は 3 合格・2 不合格（書式・WPCS）。`composer wpcs:new` は Baseline 76、Current 76、Existing 76、Review 0、Baseline unmatched 0。書式違反の最新総件数は未再確認。
+- テスト環境へ変更した 2 ファイルを順次反映し、`single-service.php` の回帰確認 7 項目、`functions.php` の基本回帰確認 7 項目、既存ショートコード経由のパンくず表示は正常との報告。実環境でのショートコード異常入力、確認/完了ページ 4 ファイルの実行時検証、本番反映、稼働コードの完全一致は未確認。
+- `phpstan.neon.dist` を level 4 に変更し、正式設定での `composer phpstan` は指摘 0 件（[7bf38ad](https://github.com/kaiserdoragon/totalsmart/commit/7bf38ad339c1da7122897adc032e5d6ddd103ab4)）。level 1 の 14 件と合わせて 18 件を解消。
+
+次のレベルを試す場合は正式設定を維持し、`php vendor/bin/phpstan analyse -c phpstan.neon.dist --level=5 --no-progress --memory-limit=512M` で試験解析します。結果を分類してから修正・採用を判断します。
 
 ### 6.4 検査スクリプトの動作検証
 
@@ -976,7 +984,7 @@ npm run
 |---|---|
 | PHP・Composer 開発ツール | 自宅 PC で導入・実行確認済み |
 | VS Code の PHP 整形・検査タスク | 導入済み。旧拡張機能の設定を整理済み |
-| PHP の書式・品質・静的解析・互換性検査 | 個別・一括検査の動作確認済み。PHPStan level 1 を正式採用（指摘 0 件）。書式・WPCS の既存指摘は残存（[6.3](#63-結果の判断)） |
+| PHP の書式・品質・静的解析・互換性検査 | 個別・一括検査の動作確認済み。PHPStan level 4 を正式採用（指摘 0 件）。書式・WPCS の既存指摘は残存（[6.3](#63-結果の判断)） |
 | PHP 検査スクリプト | Git 保存済み。Windows の基本的な正常系・異常系 7 ケースと実テーマ 48 ファイルの構文検査を確認（[6.4](#64-検査スクリプトの動作検証)） |
 | WPCS の既存指摘比較 | 基準 76 件、Windows 実機の 7 ケース、Composer・VS Code・問題パネル連携を確認済み（[6.5](#65-wpcs-の新規要確認指摘を検査する)） |
 | Sass | 現行フォルダーにコマンドを修正。5 種類の SCSS のコンパイル、テスト環境反映を確認済み |
@@ -998,7 +1006,7 @@ npm run
 |---|---|
 | PHP 品質指摘の管理 | WPCS の新規・要確認指摘の比較を整備済み。既存指摘の個別調査・修正、基準の更新運用、書式指摘の管理は未完了 |
 | 機能別索引の維持・追加検証 | 変更時にコード・依存設定・影響範囲・確認結果を更新し、既存の追加テスト ID と未確認事項を順次検証 |
-| PHP 検査の強化・回帰テスト | PHPStan level 2 の試験解析（正式設定 level 1 は維持して結果を評価）、WordPress 非推奨 API の調査、機能別の追加確認 |
+| PHP 検査の強化・回帰テスト | PHPStan level 5 の試験解析（正式設定 level 4 は維持して結果を評価）、WordPress 非推奨 API の調査、機能別の追加確認 |
 | GitHub Actions（CI） | 検査の自動実行と、既存指摘を含む合否判定の方針 |
 | JavaScript の管理方法 | 編集用 `.js`、配信用 `.min.js` への移行、`functions.php`・関連テンプレート・圧縮コマンドの整合 |
 | 画像圧縮の操作性 | VS Code タスクによる対象選択、パス指定、エラー終了コード・対象 0 件の扱い |
@@ -1010,6 +1018,6 @@ npm run
 | デプロイ・復旧 | 本番反映、バックアップ、ロールバックの標準手順 |
 | 実行時ログの保守 | 保存期限・自動ローテーションの検討、復旧操作の検証。事務所 PC で SSH 接続・ログ閲覧を確認 |
 
-詳細な構築・操作・エラー対処は環境構築マニュアル v4.3 を参照します。事務所 PC では通常クローンから構築し、既存のサーバー設定を作り直さず、検査・ビルド・SFTP・SSH/ログ閲覧を確認します。
+詳細な構築・操作・エラー対処は環境構築マニュアル v4.4 を参照します。事務所 PC では通常クローンから構築し、既存のサーバー設定を作り直さず、検査・ビルド・SFTP・SSH/ログ閲覧を確認します。
 
-次の改善は PHPStan level 2 の試験解析から進め、結果を評価したうえで既存指摘の調査・追加検証・CI の方針を決めます。環境の分離・復旧と事務所 PC の再現は別途確認します。設定や運用を変更した場合は README とマニュアルを整合させ、機能の対応関係と確認記録は索引で管理します。
+次の改善は PHPStan level 5 の試験解析から進め、結果を評価したうえで既存指摘の調査・追加検証・CI の方針を決めます。環境の分離・復旧と事務所 PC の再現は別途確認します。設定や運用を変更した場合は README とマニュアルを整合させ、機能の対応関係と確認記録は索引で管理します。
