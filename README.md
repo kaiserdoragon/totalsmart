@@ -88,7 +88,8 @@ totalsmart/
 ├── node_modules/           npm でインストールする開発ツール（ローカル）
 ├── quality/                WPCS の比較基準（Git で共有）
 ├── scripts/                PHP の検査・単体テスト実行スクリプト
-├── tests/                  PHP の単体テスト（配信対象外）
+├── tests/                  PHP の単体・結合テスト（配信対象外）
+├── .wp-integration/        結合テスト専用 WordPress（CI のみ、Git 管理外）
 ├── .phpunit-tools/         PHPUnit の固定版 PHAR（ローカル）
 ├── .phpunit.cache/         PHPUnit のキャッシュ（ローカル）
 ├── theme/                  WordPress テーマのソース・配信用ファイル
@@ -101,6 +102,7 @@ totalsmart/
 ├── composer.json           PHP の依存関係と検査コマンド
 ├── composer.lock           PHP の依存関係の固定バージョン
 ├── phpunit.xml.dist        PHPUnit の単体テスト設定
+├── phpunit.integration.xml.dist  PHPUnit の結合テスト設定
 ├── imagemin.mjs            画像圧縮スクリプト
 ├── package.json            Node.js の依存関係と実行コマンド
 ├── package-lock.json       Node.js の依存関係の固定バージョン
@@ -640,6 +642,7 @@ php ./vendor/bin/phpcs --standard=phpcs.xml.dist --no-cache --report=source -s -
 | WPCS 全件 | 3 エラー以下、5 警告以下。正常な PHPCS レポートを取得・検証できる |
 | CI 判定処理 | 自己テスト全ケース合格、終了 0 |
 | PHP 単体テスト | 全テスト成功、空のスイートや警告等も不合格（[6.7](#67-phpunit-による-php-単体テスト)） |
+| WordPress 結合テスト | 隔離 DB の初期化・テーマ読み込み・全テスト成功（[6.8](#68-wordpress-結合テスト)） |
 
 PHPCS 全件検査の指摘が上限内なら、残存指摘を警告として表示します。指摘増加、実行異常、不正な JSON、集計不整合、終了コード不整合は失敗とします。規則、除外、依存ロック、WPCS 比較基準は変更していません。ローカルの `composer check` は従来どおり全件検査を集計し、書式・WPCS 指摘があれば不合格になります。CI の成功は全指摘解消を意味しません。上限は暫定的な管理値であり、件数が同じ指摘の入れ替わりや旧基準に一致する再発を完全には検出できません。上限の引き上げや比較基準の変更は別途承認・検証を行います。
 
@@ -680,19 +683,44 @@ Write-Host "PHPUnit exit code: $LASTEXITCODE"
 
 #### CI と確認記録（2026-12-04）
 
-開発ブランチへの push で PHP CI の `PHP quality checks` と `PHP unit tests` の 2 ジョブを実行します。CI 全体が成功するには両方の成功が必要です。PHPUnit はバージョンと SHA-256 を固定し、実行前にも照合します。
+導入当初は開発ブランチへの push で PHP CI の `PHP quality checks` と `PHP unit tests` の 2 ジョブを実行しました。現在は [6.8](#68-wordpress-結合テスト) の結合テストを加えた 3 ジョブがすべて成功する必要があります。PHPUnit はバージョンと SHA-256 を固定し、実行前にも照合します。
 
 - [導入時の実行](https://github.com/kaiserdoragon/totalsmart/actions/runs/47272384033)（`0aa132b`）：テスト用関数の宣言順序により隔離ガードが誤作動し不合格。スタブの宣言順序を修正。
 - [署名検証と修正版の実行](https://github.com/kaiserdoragon/totalsmart/actions/runs/47272408764)（`7efb48c`）：公式の公開鍵フィンガープリントを照合して PHAR の GPG 署名を検証、PHPUnit 12.5.45、26 テスト・28 アサーション成功。静的検査ジョブも成功。
 - [共通実行スクリプトの確認](https://github.com/kaiserdoragon/totalsmart/actions/runs/47272561466)（`089f9fb`）：署名検証済みファイルの SHA-256 を固定。実際の取得・照合・バージョン確認、ダミーの改変 PHAR を終了コード 2 で拒否する試験、26 テスト・28 アサーション成功を確認。
 
-現時点の 26 ケースはページ条件（8）、保存済み SEO 情報（6）、既定値へのフォールバック等（4）、robots（8）です。正常系、未設定・対象外、優先順位・既存の指示の維持を検査します。テストダブルを使用するため、WordPress のフック実行、実 DB・プラグインとの連携、実ページの出力、カバレッジ測定は未検証です。ローカル Windows での取得・実行・VS Code タスクの動作は別途確認します。
+現時点の 26 ケースはページ条件（8）、保存済み SEO 情報（6）、既定値へのフォールバック等（4）、robots（8）です。正常系、未設定・対象外、優先順位・既存の指示の維持を検査します。テストダブルを使用するため、WordPress のフック実行、実 DB・プラグインとの連携、実ページの出力、カバレッジ測定は未検証です。2026-12-04 に開発者が Windows CLI で 26 テスト・28 アサーション成功、終了コード 0（0.024 秒、30 MB）を報告しました。VS Code タスクを個別に起動した結果と事務所 PC での再現は未確認です。
 
 #### 今後のテスト運用
 
 PHP の新機能や重要な処理を変更するときは、期待結果・境界値・エラー条件を定め、単体テストを追加・更新します。既存コードの全件テスト化を初期導入の条件にしません。ダミー値のみを使用し、実データ・認証情報・サーバー接続をテストに持ち込みません。新規のテスト対象に必要な場合のみ代替関数を追加し、実 API の挙動を代替関数の成功だけで保証しません。失敗するテストを無効化して CI を通さず、仕様・実装・期待値のいずれが誤っているか確認します。
 
-WordPress 結合テストは専用の隔離された WordPress・DB で別設定を用意する後工程です。単体テスト用 bootstrap を流用せず、テスト・本番サーバーの DB を結合テストに使いません。JavaScript の単体テスト基盤・Vue 関連ツールは本格的な機能開発時に導入する方針で、今回は npm 依存関係や JS を変更しません。CD とブラウザテストは未構築です。
+WordPress 結合テストは専用の隔離された WordPress・DB と別設定で導入済みです（[6.8](#68-wordpress-結合テスト)）。単体テスト用 bootstrap を流用せず、テスト・本番サーバーの DB を結合テストに使いません。JavaScript の単体テスト基盤・Vue 関連ツールは本格的な機能開発時に導入する方針で、今回は npm 依存関係や JS を変更しません。CD とブラウザテストは未構築です。
+
+### 6.8 WordPress 結合テスト
+
+GitHub Actions に `WordPress integration tests` ジョブを追加しました。単体テストの代替関数は使わず、WordPress 本体と MySQL の使い捨て環境で、現在の Git コミットのテーマを有効化してテストします。WordPress 7.1.5 は [公式配布リポジトリの固定コミット](https://github.com/WordPress/WordPress/commit/7be93a9688cfcac7ea1c3ff00ad970ed8a47849b)、MySQL は公式イメージの 8.0.46 タグを使用します。PHP は CI の 8.3 系、PHPUnit は署名確認済みの 12.5.45 です。MySQL イメージはタグ固定であり、イメージダイジェストは未固定です。
+
+| 対象 | 役割 |
+|---|---|
+| [phpunit.integration.xml.dist](phpunit.integration.xml.dist) | 単体テストと分離した結合テスト設定 |
+| [tests/Integration/environment.php](tests/Integration/environment.php) | GitHub-hosted runner・ワークスペース・専用 DB ポートのガード |
+| [tests/Integration/config.php](tests/Integration/config.php) | CI 専用のダミー設定、WordPress HTTP API とメール送信の遮断 |
+| [tests/Integration/install.php](tests/Integration/install.php) | 空 DB の確認・WordPress 新規インストール・テーマの選択 |
+| [tests/Integration/bootstrap.php](tests/Integration/bootstrap.php) | 実 WordPress・テーマ・登録済みフックの確認 |
+| [tests/Integration/SeoMetaIntegrationTest.php](tests/Integration/SeoMetaIntegrationTest.php) | SEO の DB・WordPress API・保存処理の結合テスト |
+
+実行手順は CI が担当します。毎回新規の MySQL サービスを起動し、ループバックアドレスと割り当てられた専用ポート、ダミー認証情報、固定 DB 名を用います。空でない DB への初期化を拒否します。Git で管理されたテーマのみコピーし、テーマを有効化します。外部プラグインは無効のままです。自動更新・WP-Cron を無効化し、WordPress HTTP API を拒否、wp_mail を短絡します。この制御は任意の PHP ソケット等を含むネットワーク全体の遮断ではありません。実サーバーの設定・認証情報は使用しません。
+
+`php scripts/phpunit.php --integration` は専用 CI ジョブ内でのみ使用します。Windows に MySQL や WordPress を導入する必要はなく、通常の PC でこの引数を指定しないでください。結合テスト終了後、GitHub Actions のサービスコンテナ停止処理で専用環境を破棄します。テスト・本番サーバーへの転送は行いません。
+
+#### 実行結果（2026-12-04）
+
+[結合テスト初回実行](https://github.com/kaiserdoragon/totalsmart/actions/runs/47273118432)（`4fd9345`）：PHP 8.3.6、MySQL 8.0.46、WordPress 7.1.5。空 DB の確認、WordPress インストール、テーマ選択、全 8 テスト・62 アサーションの成功、コンテナ停止処理の成功を確認しました。静的検査・単体テストも成功し、3 ジョブすべて成功。単体・結合テスト合計 34 件・90 アサーションです。
+
+結合テストの対象は、現行・旧 SEO メタキーの優先、実クエリとタイトルフィルター、文字列正規化、noindex、管理者による保存・削除、nonce の欠落・不正、編集権限なしの保存拒否、WordPress HTTP API・メールの遮断です。MySQL 初期化ログにはタイムゾーンファイル関連の警告があり、今回の合格とは分けて管理します。日時処理の実機検証時に確認します。
+
+プラグインとの連携、実際のフォーム送信・通知・外部 API・計測、全テンプレート描画、ブラウザ操作、実サーバーとの完全な構成一致、テストカバレッジは未確認です。nonce・権限のテストは今回対象とした SEO 保存処理の検証であり、サイト全体の認可検証ではありません。新規機能・重要な既存処理を変更した際に、正常系・境界値・異常系を順次追加します。実際のデータ・認証情報は使いません。
 
 ## 7. SCSS・CSS・JavaScript・画像を扱う
 
@@ -1118,7 +1146,8 @@ npm run
 | VS Code の PHP 整形・検査タスク | 導入済み。旧拡張機能の設定を整理済み |
 | PHP の書式・品質・静的解析・互換性・WordPress 非推奨 API 検査 | 6 種類の一括検査の動作確認済み。PHPStan level 6 と非推奨 API 検査は指摘 0 件。書式・WPCS の既存指摘は残存（[6.3](#63-結果の判断)） |
 | PHP 検査スクリプト | Git 保存済み。Windows の基本的な正常系・異常系 7 ケースと実テーマ 48 ファイルの構文検査を確認（[6.4](#64-検査スクリプトの動作検証)） |
-| PHP 単体テスト | PHPUnit 12.5.45、SEO 設定 26 ケース・28 アサーション、PHAR 検証と CI 上の動作確認済み（[6.7](#67-phpunit-による-php-単体テスト)）。Windows 実機未確認 |
+| PHP 単体テスト | PHPUnit 12.5.45、SEO 設定 26 ケース・28 アサーション、PHAR 検証・CI 上の動作確認済み（[6.7](#67-phpunit-による-php-単体テスト)）。Windows CLI 合格は開発者報告 |
+| WordPress 結合テスト | 隔離 WordPress 7.1.5・MySQL 8.0.46、SEO 8 ケース・62 アサーション、3 CI ジョブ成功を確認（[6.8](#68-wordpress-結合テスト)） |
 | WPCS の既存指摘比較 | 基準 76 件、残存 8 件、Review 0、累計 68 件解消。Windows 実機の 7 ケース、Composer・VS Code・問題パネル連携を確認済み（[6.5](#65-wpcs-の新規要確認指摘を検査する)） |
 | Sass | 現行フォルダーにコマンドを修正。5 種類の SCSS のコンパイル、テスト環境反映を確認済み |
 | UglifyJS | 6 種類の編集用原本から既存の圧縮済みファイルを再現できることを確認済み |
@@ -1141,7 +1170,7 @@ npm run
 | 機能別索引の維持・追加検証 | 変更時にコード・依存設定・影響範囲・確認結果を更新し、既存の追加テスト ID と未確認事項を順次検証 |
 | PHP 検査の強化・回帰テスト | PHPStan は level 6 を維持。level 7 の試験解析 56 件は未対応、level 7 以上の採用は必要時に検討。WordPress 非推奨 API の基本検査を導入済み。未収録・動的呼び出しの調査、機能別の追加確認は必要時に実施 |
 | GitHub Actions（CI） | 初期合否判定と Linux 実行確認済み（[6.6](#66-github-actions-による-ci)）。既存上限の保守、同数の入れ替わり・再発検出、PHP パッチ版統一は残課題 |
-| PHP 自動テスト | 単体テストは新規機能・重要処理から拡充。隔離した WordPress 結合テスト基盤は未構築 |
+| PHP 自動テスト | 単体・結合テスト基盤を導入済み。新規機能・重要処理から拡充し、プラグイン連携やブラウザ動作は別途検証 |
 | JavaScript の管理方法 | 編集用 `.js`、配信用 `.min.js` への移行、`functions.php`・関連テンプレート・圧縮コマンドの整合。JS 単体テスト・Vue 関連環境は本格的な機能開発時に導入 |
 | 画像圧縮の操作性 | VS Code タスクによる対象選択、パス指定、エラー終了コード・対象 0 件の扱い |
 | 一時ファイルの管理 | `dist/` と圧縮時の一時 JS の管理・Git 除外方針 |
@@ -1156,7 +1185,7 @@ npm run
 
 今後の作業は次の順序を基本とします（2026-12-04 時点の方針。CI を先行導入済み）：
 
-1. PHP の自動テスト。PHPUnit の初期導入と Linux CI は確認済み。Windows 実機を確認し、新規機能・重要処理からテストを追加する。隔離した WordPress 結合テスト環境を別工程で整備する。
+1. PHP の自動テスト。PHPUnit の初期導入・Windows CLI の開発者報告・隔離 WordPress 結合テストの CI 実行を確認済み。新規機能・重要処理からテストを追加する。
 2. CD の準備。テストサーバーの稼働コードと Git の対応、転送対象、隔離、認証・復旧条件を確認する。未確認のまま自動転送しない。
 3. WPCS 残存 8 件の管理方針と PHP 書式指摘を整理する。暫定上限・比較基準の保守、再発検出を検討する。
 4. CI/CD の段階的な導入。初期 CI の Linux 実行は確認済み。テスト自動反映と実機確認・復旧の検証を経て、承認後の本番反映を構築する。
