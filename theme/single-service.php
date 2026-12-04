@@ -13,9 +13,9 @@ $type_settings = [
   ],
 ];
 
-$title    = $type_settings[$post_type]['title'] ?? 'お知らせ';
-$img_file = $type_settings[$post_type]['img'] ?? 'eyecatch_default.jpg';
-$slug     = $type_settings[$post_type]['slug'] ?? 'news';
+$title    = $type_settings[$post_type]['title'];
+$img_file = $type_settings[$post_type]['img'];
+$slug     = $type_settings[$post_type]['slug'];
 
 $post_id            = get_queried_object_id();
 $site_name          = get_bloginfo('name');

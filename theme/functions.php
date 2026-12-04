@@ -1194,10 +1194,7 @@ add_filter('ngettext_with_context', 'trans_custom_gettext', 10, 6);
 // .php付きも許可: [myphp file="common-breadcrumb.php"]
 function Include_my_php($params = array())
 {
-  $atts = shortcode_atts(
-    array('file' => ''),
-    is_array($params) ? $params : array()
-  );
+  $file = is_array($params) ? ($params['file'] ?? '') : '';
 
   // 追加時は安全性を確認し、識別子と固定ファイル名を明示的に登録する。
   $allowed_files = array(
@@ -1205,7 +1202,7 @@ function Include_my_php($params = array())
     'common-breadcrumb.php' => 'common-breadcrumb.php',
   );
 
-  if (!is_string($atts['file']) || !isset($allowed_files[$atts['file']])) {
+  if (!is_string($file) || !isset($allowed_files[$file])) {
     return '';
   }
 
@@ -1216,7 +1213,7 @@ function Include_my_php($params = array())
   }
 
   $include_dir = $theme_dir . DIRECTORY_SEPARATOR . 'include' . DIRECTORY_SEPARATOR;
-  $file_path = realpath($include_dir . $allowed_files[$atts['file']]);
+  $file_path = realpath($include_dir . $allowed_files[$file]);
 
   // シンボリックリンクなどでinclude/の外側へ出るファイルも拒否する。
   if (
