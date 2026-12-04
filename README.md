@@ -15,7 +15,7 @@ WordPress 本体、データベース、サーバーの認証情報、`wp-config
 資料更新日：2026-12-04  
 対象ブランチ：`feature/dev_ishii`  
 開発ツールの実装基準：[2cbf69c](https://github.com/kaiserdoragon/totalsmart/tree/2cbf69cbd79be7964f462ac6e5e18b161b21a8d0)  
-PHPStan level 5 の設定基準：[84b9ae5](https://github.com/kaiserdoragon/totalsmart/commit/84b9ae5fccb27dc4514cd34df1db3a576e6bd075)  
+PHPStan level 6 の設定基準：[bf0947a](https://github.com/kaiserdoragon/totalsmart/commit/bf0947ab205980af2c715113b668211188fad37f)  
 機能別索引 v1.0 の保存基準：[d72b9e2](https://github.com/kaiserdoragon/totalsmart/tree/d72b9e2d54d1640aafd9e855df61583192b75d84)  
 WPCS 比較基準：[08c2a94](https://github.com/kaiserdoragon/totalsmart/tree/08c2a946c9d59175a637772bdab37190e2d0b896)（基準時点の既存指摘 76 件。資料更新で変更しない）
 
@@ -164,7 +164,7 @@ totalsmart/
 | [`phpcs-format.xml`](phpcs-format.xml) | 演算子・制御構文・関数・配列などの PHP 書式 |
 | [`phpcs.xml.dist`](phpcs.xml.dist) | WordPress の入力・出力・nonce・SQL・品質など |
 | [`phpcs-compatibility.xml`](phpcs-compatibility.xml) | PHP 8.3 互換性の検査 |
-| [`phpstan.neon.dist`](phpstan.neon.dist) | 解析対象、level 5、PHP 8.3.37、外部クラス |
+| [`phpstan.neon.dist`](phpstan.neon.dist) | 解析対象、level 6、PHP 8.3.37、外部クラス |
 | [`package.json`](package.json) / [`package-lock.json`](package-lock.json) | Node.js 開発ツール、実行コマンド、固定バージョン |
 | [`.prettierrc.json`](.prettierrc.json) | 行幅 100、スペース 2 個、ダブルクォートなどの整形設定 |
 | [`.stylelintrc.js`](.stylelintrc.js) | CSS・SCSS の規約・品質検査 |
@@ -254,13 +254,14 @@ php ./vendor/bin/phpcs -i
 
 ### 3.4 PHPStan 用の外部ファイルを準備する
 
-PHPStan は Breadcrumb NavXT 7.5.2 の `bcn_breadcrumb` クラスを参照します。
+PHPStan は Breadcrumb NavXT 7.5.2 の `bcn_breadcrumb` と `bcn_breadcrumb_trail` の 2 クラスを参照します。
 
 ```powershell
-Test-Path .phpstan-deps/breadcrumb-navxt-7.5.2/breadcrumb-navxt/class.bcn_breadcrumb.php
+Test-Path .phpstan-deps/breadcrumb-navxt-7.5.2/breadcrumb-navxt/class.bcn_breadcrumb.php -PathType Leaf
+Test-Path .phpstan-deps/breadcrumb-navxt-7.5.2/breadcrumb-navxt/class.bcn_breadcrumb_trail.php -PathType Leaf
 ```
 
-`True` なら準備済みです。`False` の場合は、公式配布ファイルを取得・展開します。
+両方が `True` なら準備済みです。どちらかが `False` の場合は、公式配布ファイルを取得・展開します。
 
 ```powershell
 $dest = '.phpstan-deps/breadcrumb-navxt-7.5.2'
@@ -271,10 +272,11 @@ Invoke-WebRequest `
   -Uri 'https://downloads.wordpress.org/plugin/breadcrumb-navxt.7.5.2.zip' `
   -OutFile $zip -ErrorAction Stop
 Expand-Archive -LiteralPath $zip -DestinationPath $dest -Force -ErrorAction Stop
-Test-Path "$dest/breadcrumb-navxt/class.bcn_breadcrumb.php"
+Test-Path "$dest/breadcrumb-navxt/class.bcn_breadcrumb.php" -PathType Leaf
+Test-Path "$dest/breadcrumb-navxt/class.bcn_breadcrumb_trail.php" -PathType Leaf
 ```
 
-最後の結果が `True` になることを確認します。取得・展開に失敗した場合はエラーを解決してから進みます。展開と参照の確認後、ZIP ファイルは不要であれば削除できます。
+最後の 2 件の結果が両方 `True` になることを確認します。取得・展開に失敗した場合はエラーを解決してから進みます。展開と参照の確認後、ZIP ファイルは不要であれば削除できます。
 
 このフォルダーはローカル解析用です。サーバーにインストール・アップロードするものではありません。
 
@@ -426,7 +428,7 @@ Check exit code: 1
 | PHP 構文 | PASS。実機で 48 ファイル・失敗 0 件・終了コード 0 を確認済み | 変更後も実際の検査件数・失敗件数と終了コードを確認 |
 | PHP 書式 | FAIL。以前の集計では 43 ファイル・5,399 件 | 編集ファイルの指摘と変更による新規指摘を確認（最新の総件数は未再確認） |
 | WPCS | FAIL。基準 76 件から 1 件を解消し、2026-12-04 の再検査で 75 件（基準時点は 23 ファイル・65 エラー、11 警告） | 全件検査を維持し、`composer wpcs:new` で新規・要確認指摘を調査 |
-| PHPStan | 2026-12-03：level 0 で PASS。2026-12-04：level 5 を正式採用、指摘 0 件 | 終了コード 0。level 6 以上での合格を意味しない |
+| PHPStan | 2026-12-03：level 0 で PASS。2026-12-04：level 6 を正式採用、指摘 0 件 | 終了コード 0。level 7 以上での合格を意味しない |
 | PHP 互換性 | PASS。47 ファイル | 終了コード 0 |
 | 一括検査 | 3 合格・2 不合格 | 5 種類の検査が実行・集計されたことを確認 |
 
@@ -464,7 +466,14 @@ Write-Host "Lint exit code: $LASTEXITCODE"
 - テスト環境へ 2 ファイルを順次反映。`single.php` の記事詳細・FAQ・投稿者 JSON-LD 等 7 項目、`functions.php` のナビゲーション・パンくず・FAQ / information / サービス一覧のページ送り・1 ページ時の非表示・管理画面・Console / PHP ログ等 12 項目が正常との報告。合計 19 項目。確認/完了画面の実行時検証、本番反映、稼働コードの完全一致は未確認。
 - level 5 を正式採用し、正式設定の `composer phpstan` は指摘 0 件（[84b9ae5](https://github.com/kaiserdoragon/totalsmart/commit/84b9ae5fccb27dc4514cd34df1db3a576e6bd075)）。累計 23 件の PHPStan 指摘と WPCS 既存指摘 1 件を解消。
 
-次のレベルを試す場合は正式設定を維持し、`php vendor/bin/phpstan analyse -c phpstan.neon.dist --level=6 --no-progress --memory-limit=512M` で試験解析します。結果を分類してから修正・採用を判断します。
+2026-12-04 の level 6 採用記録（開発者の実機報告）：
+
+- 試験解析の型情報不足 97 件（`missingType.return` 58 件、`missingType.parameter` 37 件、`missingType.iterableValue` 2 件）を解消。PHP 7 ファイル・59 関数に主に PHPDoc で引数、戻り値、配列要素の型情報を補完。`is_parent_slug()` の暗黙的な null 戻り値を明示。`phpstan.neon.dist` の `scanFiles` に Breadcrumb NavXT 7.5.2 の `class.bcn_breadcrumb_trail.php` を追加（[2b4aa6b](https://github.com/kaiserdoragon/totalsmart/commit/2b4aa6b8c5bc55b5a9dfa84af14ba0d64a37ded2)）。実行時の型強制や除外設定の追加なし。
+- level 6 の再解析は指摘 0 件。`composer check` は 3 合格・2 不合格（書式・WPCS）。`composer wpcs:new` は Baseline 76、Current 75、Existing 75、Review 0、Baseline unmatched 1。基準・規則は維持し、書式違反の最新総件数は未再確認。
+- テスト環境へ PHP 7 ファイルを順次反映。関連ファイル 6 件の共通設定・SEO・OGP・管理画面・ブロックエディタ等 9 項目、`functions.php` の共通表示・SEO・JSON-LD・一覧・FAQ 検索・フォーム表示・住所入力・料金シミュレーション・LP・ショートコード・管理画面・ログ等 15 項目が正常との報告。計 24 項目。送信・確認/完了画面・保存処理の検証、本番反映、稼働コードの完全一致は未確認。
+- level 6 を正式採用し、正式設定の `composer phpstan` は指摘 0 件（[bf0947a](https://github.com/kaiserdoragon/totalsmart/commit/bf0947ab205980af2c715113b668211188fad37f)）。PHPStan の累計指摘解消数は 120 件（実行時不具合の修正件数ではない）。別 PC での 2 クラスの復元は未検証。
+
+次のレベルを試す場合は正式設定を維持し、`php vendor/bin/phpstan analyse -c phpstan.neon.dist --level=7 --no-progress --memory-limit=512M` で試験解析します。結果を分類してから修正・採用を判断します。
 
 ### 6.4 検査スクリプトの動作検証
 
@@ -994,7 +1003,7 @@ npm run
 |---|---|
 | PHP・Composer 開発ツール | 自宅 PC で導入・実行確認済み |
 | VS Code の PHP 整形・検査タスク | 導入済み。旧拡張機能の設定を整理済み |
-| PHP の書式・品質・静的解析・互換性検査 | 個別・一括検査の動作確認済み。PHPStan level 5 を正式採用（指摘 0 件）。書式・WPCS の既存指摘は残存（[6.3](#63-結果の判断)） |
+| PHP の書式・品質・静的解析・互換性検査 | 個別・一括検査の動作確認済み。PHPStan level 6 を正式採用（指摘 0 件）。書式・WPCS の既存指摘は残存（[6.3](#63-結果の判断)） |
 | PHP 検査スクリプト | Git 保存済み。Windows の基本的な正常系・異常系 7 ケースと実テーマ 48 ファイルの構文検査を確認（[6.4](#64-検査スクリプトの動作検証)） |
 | WPCS の既存指摘比較 | 基準 76 件、残存 75 件、Review 0。Windows 実機の 7 ケース、Composer・VS Code・問題パネル連携を確認済み（[6.5](#65-wpcs-の新規要確認指摘を検査する)） |
 | Sass | 現行フォルダーにコマンドを修正。5 種類の SCSS のコンパイル、テスト環境反映を確認済み |
@@ -1016,7 +1025,7 @@ npm run
 |---|---|
 | PHP 品質指摘の管理 | WPCS の新規・要確認指摘の比較を整備済み。既存指摘の個別調査・修正、基準の更新運用、書式指摘の管理は未完了 |
 | 機能別索引の維持・追加検証 | 変更時にコード・依存設定・影響範囲・確認結果を更新し、既存の追加テスト ID と未確認事項を順次検証 |
-| PHP 検査の強化・回帰テスト | PHPStan level 6 の試験解析（正式設定 level 5 は維持して結果を評価）、WordPress 非推奨 API の調査、機能別の追加確認 |
+| PHP 検査の強化・回帰テスト | PHPStan level 7 の試験解析（正式設定 level 6 は維持して結果を評価）、WordPress 非推奨 API の調査、機能別の追加確認 |
 | GitHub Actions（CI） | 検査の自動実行と、既存指摘を含む合否判定の方針 |
 | JavaScript の管理方法 | 編集用 `.js`、配信用 `.min.js` への移行、`functions.php`・関連テンプレート・圧縮コマンドの整合 |
 | 画像圧縮の操作性 | VS Code タスクによる対象選択、パス指定、エラー終了コード・対象 0 件の扱い |
@@ -1028,6 +1037,6 @@ npm run
 | デプロイ・復旧 | 本番反映、バックアップ、ロールバックの標準手順 |
 | 実行時ログの保守 | 保存期限・自動ローテーションの検討、復旧操作の検証。事務所 PC で SSH 接続・ログ閲覧を確認 |
 
-詳細な構築・操作・エラー対処は環境構築マニュアル v4.5 を参照します。事務所 PC では通常クローンから構築し、既存のサーバー設定を作り直さず、検査・ビルド・SFTP・SSH/ログ閲覧を確認します。
+詳細な構築・操作・エラー対処は環境構築マニュアル v4.6 を参照します。事務所 PC では通常クローンから構築し、既存のサーバー設定を作り直さず、検査・ビルド・SFTP・SSH/ログ閲覧を確認します。
 
-次の改善は PHPStan level 6 の試験解析から進め、結果を評価したうえで既存指摘の調査・追加検証・CI の方針を決めます。環境の分離・復旧と事務所 PC の再現は別途確認します。設定や運用を変更した場合は README とマニュアルを整合させ、機能の対応関係と確認記録は索引で管理します。
+次の改善は PHPStan level 7 の試験解析から進め、結果を評価したうえで既存指摘の調査・追加検証・CI の方針を決めます。環境の分離・復旧と事務所 PC の再現は別途確認します。設定や運用を変更した場合は README とマニュアルを整合させ、機能の対応関係と確認記録は索引で管理します。
