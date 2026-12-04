@@ -8,12 +8,16 @@
 | 環境構築マニュアル（別途管理） | 新しい PC の構築、詳しい操作・設定、トラブル対応 |
 | [機能別索引](docs/feature-index.md) | 機能 ID ごとのコード・依存関係・影響範囲・回帰確認・未確認事項 |
 
-作業時は取得した設定ファイル・ロックファイル・スクリプトを正本とし、資料の確認基準との差分を確認します。
+**現在の優先範囲は PHP の品質管理・自動テストと、デプロイ・復旧手順の整備です。** SCSS・CSS・JavaScript のビルド・検査の自動化は後回しにします。既存のフロントエンド用ソース、生成済みファイル、npm コマンドは維持します。PHP を優先する方針は、PHP 以外を削除したり PHP だけを転送したりする決定ではありません。
+
+作業時は取得した設定ファイル・ロックファイル・スクリプトを正本とし、資料の確認基準との差分を確認します。CI の確認記録は [6.6](#66-github-actions-による-ci)、CD 準備の現在地と次の手順は [8.5](#85-cd-準備の現在地と次の手順) を参照します。
 
 WordPress 本体、データベース、サーバーの認証情報、`wp-config.php`、サーバー側のログ・バックアップは、このリポジトリの管理対象ではありません。本番環境への反映・復旧の標準手順は今後整備します。
 
 資料更新日：2026-12-04  
 対象ブランチ：`feature/dev_ishii`  
+今回の構成確認基準：[b322841](https://github.com/kaiserdoragon/totalsmart/tree/b322841880e9bc0bca28381e05034c0e6aca68be)（資料更新前のコード・設定）
+
 開発ツールの実装基準：[2cbf69c](https://github.com/kaiserdoragon/totalsmart/tree/2cbf69cbd79be7964f462ac6e5e18b161b21a8d0)  
 PHPStan level 6 の設定基準：[bf0947a](https://github.com/kaiserdoragon/totalsmart/commit/bf0947ab205980af2c715113b668211188fad37f)  
 機能別索引 v1.0 の保存基準：[d72b9e2](https://github.com/kaiserdoragon/totalsmart/tree/d72b9e2d54d1640aafd9e855df61583192b75d84)  
@@ -36,18 +40,12 @@ WPCS 比較基準：[08c2a94](https://github.com/kaiserdoragon/totalsmart/tree/0
 
 ## 1. 開発環境の全体像
 
-```text
-自宅 PC・事務所 PC（Windows）
-  VS Code で totalsmart/ を開く
-      |
-      +-- theme/ のソースコードを編集する
-      +-- PHP・Composer・Node.js で整形・検査・ビルドする
-      |
-      +-- SFTP --> テスト環境で表示・機能を確認する
-      +-- SSH --> テスト環境のデバッグログを確認する
-      |
-      +-- Git --> GitHub に変更を保存する
-```
+| 作業場所 | 現在行うこと |
+|---|---|
+| Windows の VS Code | `theme/` の編集、PHP の整形・検査・単体テスト、Git 保存 |
+| GitHub Actions | 開発ブランチへの push 後、PHP 静的検査・単体テスト・隔離 WordPress 結合テスト |
+| テストサーバー | 対象ファイルの手動 SFTP 反映、表示・機能・実行時ログの確認 |
+| CD | 未構築。配信対象・バックアップ・復旧・認証と保護設定を準備中 |
 
 **VS Code で開くのは `totalsmart/`、サーバーへ転送するのは `theme/` 内の必要な配信用ファイルです。**
 
@@ -114,7 +112,7 @@ totalsmart/
 └── README.md               この作業手順書
 ```
 
-`dist/` は画像圧縮時に生成されます。GitHub の確認時点では追跡されていませんが、現在の `.gitignore` には除外設定がないため、誤ってステージングしないよう注意します。
+`dist/` は `imagemin.mjs` が生成する画像圧縮結果の一時出力先です。ルートの `/dist/` を `.gitignore` で除外します。採用する画像は内容を確認して必要なテーマ内の配信先へ移し、元画像を含む作業中のファイルを一括削除しません。
 
 ### 2.2 WordPress テーマ（`theme/`）
 
@@ -181,7 +179,7 @@ totalsmart/
 
 ## 3. 開発環境を準備する
 
-初めて構築する PC は、Git・VS Code の準備 → クローン → PHP・Composer・Node.js 等の準備 → 依存関係の復元 → 起動確認の順に進めます。インストールの詳細は環境構築マニュアルを参照します。構築済みの PC は [10. 別の PC で作業を再開する](#10-別の-pc-で作業を再開する) を参照します。
+初めて構築する PC は、Git・VS Code の準備 → クローン → PHP・Composer の準備 → 依存関係の復元 → 起動確認の順に進めます。フロントエンドを編集する場合は Node.js・npm も準備します。インストールの詳細は環境構築マニュアルを参照します。構築済みの PC は [10. 別の PC で作業を再開する](#10-別の-pc-で作業を再開する) を参照します。
 
 ### 3.1 GitHub からプロジェクトを取得する
 
@@ -223,6 +221,11 @@ php -v
 php --ini
 php -m
 composer --version
+```
+
+フロントエンドも扱う場合：
+
+```powershell
 node -v
 npm -v
 ```
@@ -289,6 +292,8 @@ Test-Path "$dest/breadcrumb-navxt/class.bcn_breadcrumb_trail.php" -PathType Leaf
 このフォルダーはローカル解析用です。サーバーにインストール・アップロードするものではありません。
 
 ### 3.5 フロントエンド開発ツールをインストールする
+
+フロントエンドを編集・生成する PC で必要な手順です。PHP の検査と単体テストだけを実行するために、npm の再インストールや Sass の追加調査を行う必要はありません。
 
 ```powershell
 npm ci
@@ -431,68 +436,40 @@ Check exit code: 1
 
 ### 6.3 結果の判断
 
-以下は 2026-12-03〜04 の開発者による実機報告（書式件数は以前の集計）です。作業時は再実行した結果で判断します。
+以下は 2026-12-03〜04 の開発者報告と CI の記録です。作業時は再実行した結果で判断し、過去のファイル件数を固定の合格条件にしません。
 
 | 検査 | 記録済みの結果 | 判断・次の行動 |
 |---|---|---|
-| PHP 構文 | PASS。実機で 48 ファイル・失敗 0 件・終了コード 0 を確認済み | 変更後も実際の検査件数・失敗件数と終了コードを確認 |
-| PHP 書式 | FAIL。以前の集計では 43 ファイル・5,399 件 | 編集ファイルの指摘と変更による新規指摘を確認（最新の総件数は未再確認） |
-| WPCS | FAIL。基準 76 件から累計 68 件を解消し、2026-12-04 の第 5 段階の再検査で 8 件（基準時点は 23 ファイル・65 エラー、11 警告） | 全件検査を維持し、`composer wpcs:new` で新規・要確認指摘を調査 |
-| PHPStan | 2026-12-03：level 0 で PASS。2026-12-04：level 6 を正式採用、指摘 0 件 | 終了コード 0。level 7 以上での合格を意味しない |
-| PHP 互換性 | PASS。47 ファイル | 終了コード 0 |
-| WordPress 非推奨 API | PASS。2026-12-04 の実機報告で指摘 0 件・終了コード 0 | WPCS 3.4.1 の収録済み規則の範囲。未収録の API・動的呼び出し・プラグイン独自の非推奨処理は別途確認 |
-| 一括検査 | 4 合格・2 不合格 | 6 種類の検査が実行・集計されたことを確認 |
+| PHP 構文 | 実機で 48 ファイル、失敗 0、終了コード 0 | 変更後も対象数・失敗数・終了コードを確認 |
+| PHP 書式 | 既存指摘あり。CI 導入時は 5,515 エラー・警告 0。以前の Windows 集計は 5,399 件で、実機の最新総数は未報告 | 実行環境と対象コミットをそろえて比較し、編集箇所の指摘を確認 |
+| WPCS | 基準 76 件から 68 件を解消し、残存 3 エラー・5 警告 | 全件検査と `composer wpcs:new` を併用。残存理由は [6.5](#65-wpcs-の新規要確認指摘を検査する) |
+| PHPStan | level 6、指摘 0、終了コード 0 | level 6 を維持。level 7 以上の合格を意味しない |
+| PHP 互換性 | 47 ファイル、終了コード 0 | PHP 8.3 を対象とする現行規則の範囲で判断 |
+| WordPress 非推奨 API | 指摘 0、終了コード 0 | 収録済み規則の範囲。動的呼び出し・未収録 API・プラグイン独自の非推奨処理は別途確認 |
+| 一括検査 | 6 検査中 4 合格・2 不合格、全体終了コード 1 | 書式・WPCS の既存指摘を確認。CI の暫定上限による判定とは区別 |
 
-`composer check` は全検査が合格なら終了コード 0、1 種類以上不合格なら終了コード 1 です。記録済みの結果では既存の指摘により 1 でした。終了コード 1 は不合格があることを示すため、毎回内訳を確認します。同じ件数でも新規指摘がないことの証明にはならないため、変更箇所を個別に確認します。
+`composer check` は全検査合格なら終了コード 0、1 種類以上不合格なら 1 です。同じ件数でも新規指摘がないことの証明にはならないため、毎回内訳と変更箇所を確認します。
 
-構文検査の件数を確認する場合：
+#### PHPStan の採用設定と変更記録
 
-```powershell
-composer lint
-Write-Host "Lint exit code: $LASTEXITCODE"
-```
+PHPStan は level 6 を正式設定とし、当面のレベル引き上げを終了します。段階的な修正・回帰確認の記録は次のコミットと機能別索引を参照します。以下の回帰確認は開発者報告で、サイト全体の網羅検証ではありません。
 
-対象ファイル数は今後の変更によって増減します。上表の過去の件数を固定の合格条件にしません。
+| 段階 | 主な変更・根拠 | 確認範囲・採用設定 |
+|---|---|---|
+| level 1 | `remove_action()` の余分な引数 5 件と固定ページ 9 件の投稿スラッグ参照を修正（[4e9c828](https://github.com/kaiserdoragon/totalsmart/commit/4e9c828e5a6ec90bbeaa6c5a881c82b41160dc08)、[fb6859c](https://github.com/kaiserdoragon/totalsmart/commit/fb6859ca841d857f1d497ac0435eb43296088db1)） | 指摘 14 → 0、基本回帰 14 項目正常。[2982a99](https://github.com/kaiserdoragon/totalsmart/commit/2982a998f787baa4fe7c5d474279af9d24b940bc) |
+| level 4 | ショートコードの重複した型判定とサービス詳細の不要な代替値を整理。許可ファイル・パス・権限検証は維持（[cdfec9e](https://github.com/kaiserdoragon/totalsmart/commit/cdfec9e0fbd4bd2f3894cb8bf42686cee799bc1d)） | level 2・3 は追加修正なし、level 4 の 4 指摘解消。基本回帰 14 項目とパンくずを確認。[7bf38ad](https://github.com/kaiserdoragon/totalsmart/commit/7bf38ad339c1da7122897adc032e5d6ddd103ab4) |
+| level 5 | 引数型 5 件を修正し、ページ送りを文字列の場合のみ `wp_kses_post()` で出力（[6a4206b](https://github.com/kaiserdoragon/totalsmart/commit/6a4206be47885a3b3b877772bd4833ac02674579)、[e178ad6](https://github.com/kaiserdoragon/totalsmart/commit/e178ad62f073414719efc1128b9c32ddbc4ee076)） | PHPStan 5 件・WPCS 1 件解消、回帰 19 項目正常。[84b9ae5](https://github.com/kaiserdoragon/totalsmart/commit/84b9ae5fccb27dc4514cd34df1db3a576e6bd075) |
+| level 6 | PHP 7 ファイル・59 関数の型情報 97 件を主に PHPDoc で補完し、Breadcrumb NavXT の参照クラスを追加。実行時の型強制・除外追加なし（[2b4aa6b](https://github.com/kaiserdoragon/totalsmart/commit/2b4aa6b8c5bc55b5a9dfa84af14ba0d64a37ded2)） | 指摘 0、回帰 24 項目正常。累計 120 指摘解消（不具合修正件数ではない）。正式設定 [bf0947a](https://github.com/kaiserdoragon/totalsmart/commit/bf0947ab205980af2c715113b668211188fad37f) |
 
-2026-12-04 の level 1 採用記録（開発者の実機報告）：
+level 7 の試験解析では 14 ファイル・56 指摘（`argument.type` 48、`binaryOp.invalid` 6、`property.notFound` 2）が報告されています。採用・一括修正・検査除外は行っていません。実行時不具合の確定件数ではなく、必要性と修正・検証コストを評価して個別に判断します。
 
-- 試験解析の指摘は 14 件。`settings/settings-import.php` の `remove_action()` の余分な第 4 引数 5 件を削除（[4e9c828](https://github.com/kaiserdoragon/totalsmart/commit/4e9c828e5a6ec90bbeaa6c5a881c82b41160dc08)）。固定ページ 9 ファイルで `$post->post_name` の参照を `(string) get_post_field('post_name', null, 'raw')` に変更（[fb6859c](https://github.com/kaiserdoragon/totalsmart/commit/fb6859ca841d857f1d497ac0435eb43296088db1)）。指摘は 14 → 9 → 0 件、除外設定の追加なし。
-- 設定変更前の `composer check` は 3 合格・2 不合格（書式・WPCS）。`composer wpcs:new` は Baseline 76、Current 76、Existing 76、Review 0、Baseline unmatched 0。書式違反の最新総件数は未再確認。
-- テスト環境に変更した PHP 10 ファイルを反映し、共通処理 6 項目・固定ページの基本回帰 8 項目が正常との報告。問い合わせ・採用の確認/完了ページ 4 ファイルの実行時検証は隔離確認まで保留。本番反映・稼働コードの完全一致は未確認。
-- `phpstan.neon.dist` の level 1 を正式採用し、`composer phpstan` で指摘 0 件。設定基準は [2982a99](https://github.com/kaiserdoragon/totalsmart/commit/2982a998f787baa4fe7c5d474279af9d24b940bc)。
+問い合わせ・採用の確認/完了画面、送信・通知・保存処理、ショートコード異常入力、本番反映、Git と稼働コードの完全一致には未確認事項があります。必要な隔離条件を確認してから検証します。別 PC での Breadcrumb NavXT 2 クラスの復元も未確認です。
 
-2026-12-04 の level 4 採用記録（開発者の実機報告）：
+#### WordPress 非推奨 API 検査
 
-- level 2・3 は追加修正なしで指摘 0 件。level 4 の試験解析では、`functions.php` の `function.alreadyNarrowedType` 1 件と `single-service.php` の `nullCoalesce.offset` 3 件が発生。
-- `Include_my_php()` の属性取得を直接参照に変更し、文字列型の検証・許可ファイル一覧・パス制限・ファイル存在と読み取り権限の検証は維持。サービス詳細テンプレートでは使用されない代替値 3 件を削除（[cdfec9e](https://github.com/kaiserdoragon/totalsmart/commit/cdfec9e0fbd4bd2f3894cb8bf42686cee799bc1d)）。level 4 の再解析は指摘 0 件、除外設定の追加なし。
-- 設定変更前の `composer check` は 3 合格・2 不合格（書式・WPCS）。`composer wpcs:new` は Baseline 76、Current 76、Existing 76、Review 0、Baseline unmatched 0。書式違反の最新総件数は未再確認。
-- テスト環境へ変更した 2 ファイルを順次反映し、`single-service.php` の回帰確認 7 項目、`functions.php` の基本回帰確認 7 項目、既存ショートコード経由のパンくず表示は正常との報告。実環境でのショートコード異常入力、確認/完了ページ 4 ファイルの実行時検証、本番反映、稼働コードの完全一致は未確認。
-- `phpstan.neon.dist` を level 4 に変更し、正式設定での `composer phpstan` は指摘 0 件（[7bf38ad](https://github.com/kaiserdoragon/totalsmart/commit/7bf38ad339c1da7122897adc032e5d6ddd103ab4)）。level 1 の 14 件と合わせて 18 件を解消。
+`phpcs-wp-deprecated.xml` と `composer wp:deprecated` は WPCS 3.4.1 の `DeprecatedFunctions`、`DeprecatedClasses`、`DeprecatedParameters`、`DeprecatedParameterValues` を使用します。`minimum_wp_version` は `7.1` です。固定版の規則は WordPress 7.0 までの収録内容に依存し、7.1 の追加情報・動的呼び出し・プラグイン独自処理・実行時通知を網羅しません（[固定版の規則](https://github.com/WordPress/WordPress-Coding-Standards/blob/ec2ff942335f33683a5957a85d138753876a05cf/WordPress/Sniffs/WP/DeprecatedFunctionsSniff.php)）。
 
-2026-12-04 の level 5 採用記録（開発者の実機報告）：
-
-- 試験解析の `argument.type` 5 件を解消。`functions.php` で不要な `walker` 指定を省略、`str_replace()` の検索値を文字列化、`bcn_breadcrumb()` のテンプレートと URL を空文字列に変更。`single.php` の投稿者 ID を整数化（[6a4206b](https://github.com/kaiserdoragon/totalsmart/commit/6a4206be47885a3b3b877772bd4833ac02674579)）。
-- WPCS 比較で既存指摘の行変更により Review 1、Baseline unmatched 1。基準の同一指摘を確認し、`wp_pagination()` の戻り値を文字列の場合のみ `wp_kses_post()` で出力するよう修正（[e178ad6](https://github.com/kaiserdoragon/totalsmart/commit/e178ad62f073414719efc1128b9c32ddbc4ee076)）。再検査で Baseline 76、Current 75、Existing 75、Review 0、Baseline unmatched 1。基準・規則・除外設定は維持。
-- `composer check` は 3 合格・2 不合格（書式・WPCS）。level 5 の再解析は指摘 0 件。書式違反の最新総件数は未再確認。
-- テスト環境へ 2 ファイルを順次反映。`single.php` の記事詳細・FAQ・投稿者 JSON-LD 等 7 項目、`functions.php` のナビゲーション・パンくず・FAQ / information / サービス一覧のページ送り・1 ページ時の非表示・管理画面・Console / PHP ログ等 12 項目が正常との報告。合計 19 項目。確認/完了画面の実行時検証、本番反映、稼働コードの完全一致は未確認。
-- level 5 を正式採用し、正式設定の `composer phpstan` は指摘 0 件（[84b9ae5](https://github.com/kaiserdoragon/totalsmart/commit/84b9ae5fccb27dc4514cd34df1db3a576e6bd075)）。累計 23 件の PHPStan 指摘と WPCS 既存指摘 1 件を解消。
-
-2026-12-04 の level 6 採用記録（開発者の実機報告）：
-
-- 試験解析の型情報不足 97 件（`missingType.return` 58 件、`missingType.parameter` 37 件、`missingType.iterableValue` 2 件）を解消。PHP 7 ファイル・59 関数に主に PHPDoc で引数、戻り値、配列要素の型情報を補完。`is_parent_slug()` の暗黙的な null 戻り値を明示。`phpstan.neon.dist` の `scanFiles` に Breadcrumb NavXT 7.5.2 の `class.bcn_breadcrumb_trail.php` を追加（[2b4aa6b](https://github.com/kaiserdoragon/totalsmart/commit/2b4aa6b8c5bc55b5a9dfa84af14ba0d64a37ded2)）。実行時の型強制や除外設定の追加なし。
-- level 6 の再解析は指摘 0 件。`composer check` は 3 合格・2 不合格（書式・WPCS）。`composer wpcs:new` は Baseline 76、Current 75、Existing 75、Review 0、Baseline unmatched 1。基準・規則は維持し、書式違反の最新総件数は未再確認。
-- テスト環境へ PHP 7 ファイルを順次反映。関連ファイル 6 件の共通設定・SEO・OGP・管理画面・ブロックエディタ等 9 項目、`functions.php` の共通表示・SEO・JSON-LD・一覧・FAQ 検索・フォーム表示・住所入力・料金シミュレーション・LP・ショートコード・管理画面・ログ等 15 項目が正常との報告。計 24 項目。送信・確認/完了画面・保存処理の検証、本番反映、稼働コードの完全一致は未確認。
-- level 6 を正式採用し、正式設定の `composer phpstan` は指摘 0 件（[bf0947a](https://github.com/kaiserdoragon/totalsmart/commit/bf0947ab205980af2c715113b668211188fad37f)）。PHPStan の累計指摘解消数は 120 件（実行時不具合の修正件数ではない）。別 PC での 2 クラスの復元は未検証。
-
-level 7 の試験解析（開発者の実機報告）：`php vendor/bin/phpstan analyse -c phpstan.neon.dist --level=7 --no-progress --memory-limit=512M` を実行し、14 ファイルで 56 件の指摘（`argument.type` 48 件、`binaryOp.invalid` 6 件、`property.notFound` 2 件）。投稿 ID・URL・ターム取得等の戻り値やプロパティの型に関する指摘。level 7 は採用せず、この対応としてのコード修正は行わない。実行時不具合の確定件数ではない。必要な場合は同じコマンドで再解析し、個別に妥当性と影響を確認する。
-
-2026-12-04 の運用方針（変更後）：PHPStan は level 6 を正式設定として維持し、当面の解析レベル引き上げを終了します。level 7 の試験解析で検出された 56 件は未対応の調査事項として記録し、一括修正・検査除外の追加・ベースラインの変更は行いません。level 7 以上の採用は将来の必要性と修正・検証コストを評価して別途判断します。実際の不具合・安全性に関わる指摘は解析レベルにかかわらず個別に対処します。
-
-2026-12-04 の WordPress 非推奨 API 検査の導入記録（開発者の実機報告）：
-
-- `phpcs-wp-deprecated.xml` と `composer wp:deprecated` を追加（[0a6069c](https://github.com/kaiserdoragon/totalsmart/commit/0a6069cbb9b484ba3162763388c6b442f3e134f3)）。固定済みの WPCS 3.4.1 の `WordPress.WP.DeprecatedFunctions`、`DeprecatedClasses`、`DeprecatedParameters`、`DeprecatedParameterValues` を使用。対象は `theme/` 内の PHP、既存と同じ外部ライブラリ除外。`minimum_wp_version` は運用対象の WordPress 7.1 系に合わせて `7.1` を指定し、指摘の重大度判定に用いる。規則の非推奨情報は WordPress 7.0 までの収録内容に依存する（[固定版の規則](https://github.com/WordPress/WordPress-Coding-Standards/blob/ec2ff942335f33683a5957a85d138753876a05cf/WordPress/Sniffs/WP/DeprecatedFunctionsSniff.php)）。WordPress 7.1 の追加情報、動的呼び出し、プラグイン独自の非推奨処理、実行時の非推奨通知を網羅するものではない。
-- 現行テーマは指摘なし・終了コード 0。一時 PHP ファイルの `get_page_by_title('Dummy')` は WordPress 6.2.0 からの非推奨関数として 1 件検出、終了コード 1。静的解析のみ実行し、テーマの実行・変更はなし。クラス・引数・引数値の個別検出試験および一時ファイル削除の実機結果は未確認。
-- `scripts/check.php` に `wp:deprecated` を追加（[92c1a65](https://github.com/kaiserdoragon/totalsmart/commit/92c1a6537a7303a6ee3c3608f142baee10d835e5)）。6 種類の一括検査で 4 合格・2 不合格（書式・WPCS）、終了コード 1、追加検査は PASS。PHPStan level 6 と PHP 8.3 互換性も PASS。既存の WPCS 規則・基準、ロックファイル、テーマは変更なし。WPCS 残存 75 件は前回の比較記録であり、今回の一括検査では件数・比較結果を未再確認。
+導入コミットは [0a6069c](https://github.com/kaiserdoragon/totalsmart/commit/0a6069cbb9b484ba3162763388c6b442f3e134f3)、一括検査への追加は [92c1a65](https://github.com/kaiserdoragon/totalsmart/commit/92c1a6537a7303a6ee3c3608f142baee10d835e5) です。現行テーマの指摘 0 と、一時ファイルの `get_page_by_title('Dummy')` を 1 件検出することは開発者報告で確認済みです。クラス・引数・引数値の個別検出試験と、その一時ファイルの削除結果は未確認です。
 
 ### 6.4 検査スクリプトの動作検証
 
@@ -525,21 +502,19 @@ Write-Host "Exit code: $LASTEXITCODE"
 
 VS Code から実行する場合は、編集内容を保存し、`Ctrl + Shift + P` → `Tasks: Run Task` → `PHP: Check new WPCS issues` を選択します。要確認指摘は `Ctrl + Shift + M` で開く「問題」パネルに WPCS として表示されます。指摘をクリックすると該当ファイル・行・列へ移動できます。他の拡張機能の指摘とは区別してください。
 
-初回の実機確認結果（比較機能の導入時。現在の結果は再実行して判断）：
+2026-12-04 の比較記録（開発者報告、CI でも基準・残存・Review の結果を確認）：
 
 ```text
-=== WPCS baseline comparison ===
-Baseline commit: 08c2a94
 Baseline: 76
-Current: 76
-Existing: 76
+Current: 8
+Existing: 8
 Review: 0
-Baseline unmatched: 0
+Baseline unmatched: 68
 Result: NO UNMATCHED DIAGNOSTICS
 Exit code: 0
 ```
 
-2026-12-04 の最新比較は Baseline 76、Current 8、Existing 8、Review 0、Baseline unmatched 68、NO UNMATCHED DIAGNOSTICS（開発者報告）。先行するページ送りの修正と 5 段階の改善で累計 68 件を解消。基準時点の記録は保持します。
+先行するページ送り修正と 5 段階の改善で累計 68 件を解消しました。比較基準は 76 件のまま保持します。
 
 | 項目 | 意味 |
 |---|---|
@@ -561,7 +536,7 @@ Exit code: 0
 - `scripts/wpcs-new.php`：PHPCS の JSON レポートを取得し、基準コミットからの Git 差分で未変更行の行番号を対応づけます。同一記録は一度ずつ照合し、変更行や対応できない指摘は要確認になります。PHP ソースと基準データは変更しません。
 - 比較には基準コミットを含む Git 履歴、ロックファイルから復元した依存関係（PHPCS 3.13.6）、同じ検査規則が必要です。`phpcs.xml.dist`・`composer.lock`・`.gitattributes` の基準コミットとの差分があると比較を中断します。CI でも基準コミットを取得できるようにする必要があります。
 - 既存指摘との照合は、処理の意味や依存関係の変更、実行時の不具合を判定するものではありません。行移動や修正の内容によっては既存指摘も要確認になります。構文・書式・静的解析・互換性検査およびテスト環境での確認も行います。
-- ベースラインの自動更新は行いません。解消した指摘が古い基準に残ったまま再発すると、既存指摘として照合される可能性があります。基準の見直しは、修正・検査規則変更の内容と指摘を個別に確認してから実施する別工程とします。基準ファイルの更新手順・CI での運用は未確定です。
+- ベースラインの自動更新は行いません。解消した指摘が古い基準に残ったまま再発すると、既存指摘として照合される可能性があります。基準の見直しは、修正・検査規則変更の内容と指摘を個別に確認してから実施する別工程とします。基準ファイルの更新・再発検出の保守手順は未確定です。現在の CI 判定は [6.6](#66-github-actions-による-ci) に記載します。
 
 #### 既存指摘の内訳
 
@@ -646,19 +621,17 @@ php ./vendor/bin/phpcs --standard=phpcs.xml.dist --no-cache --report=source -s -
 
 PHPCS 全件検査の指摘が上限内なら、残存指摘を警告として表示します。指摘増加、実行異常、不正な JSON、集計不整合、終了コード不整合は失敗とします。規則、除外、依存ロック、WPCS 比較基準は変更していません。ローカルの `composer check` は従来どおり全件検査を集計し、書式・WPCS 指摘があれば不合格になります。CI の成功は全指摘解消を意味しません。上限は暫定的な管理値であり、件数が同じ指摘の入れ替わりや旧基準に一致する再発を完全には検出できません。上限の引き上げや比較基準の変更は別途承認・検証を行います。
 
-2026-12-04 の実行記録：
+2026-12-04 の確認基準は [b322841 の実行](https://github.com/kaiserdoragon/totalsmart/actions/runs/47273310266) で、`PHP quality checks`・`PHP unit tests`・`WordPress integration tests` の 3 ジョブが成功しています。ワークフローの権限は `contents: read`、サーバー転送処理はありません。
 
-- [初回実行](../../actions/runs/47270644694)（`02301f2`）：Ubuntu 24.04、PHP 8.3.6、Composer 2.11.3。Git 全履歴・依存ロック・Breadcrumb NavXT 7.5.2 の 2 クラスを復元。6 検査中 4 合格・2 不合格（書式 5,515 エラー・WPCS 3 エラーと 5 警告）。比較は Review 0。
-- [判定導入時の実行](../../actions/runs/47271194208)（`f724274`）：自己テスト 11 ケースは合格。PHPCS の正常な処理時間・メモリ表示を誤って実行異常として検出したため修正。
-- [修正版実行](../../actions/runs/47271298395)（`b1a8d38`）：自己テスト 14 ケースと全 CI 検査が合格。書式 5,515 エラー・警告 0、WPCS 3 エラー・5 警告、基準 76、残存 8、Review 0。CI の PHP は 8.3.6 で、ローカルの 8.3.37 とパッチバージョンが異なる。Ubuntu の PHP 8.3 系を検証する現行設定であり、厳密なバージョン統一は未実施。
+判定処理の [検証済み実行](https://github.com/kaiserdoragon/totalsmart/actions/runs/47271298395) では自己テスト 14 ケースが合格し、書式 5,515 エラー・警告 0、WPCS 3 エラー・5 警告、基準 76・残存 8・Review 0 を記録しました。CI の PHP は 8.3.6、ローカル報告は 8.3.37 で、パッチバージョンの統一は未実施です。
 
 Actions タブから該当コミットの PHP CI と各検査ログを確認してください。成功時も実際の WordPress 上の表示・動作はテスト環境で別途確認します。失敗時は該当ステップを調べ、上限や検査規則を緩めて通さないでください。
 
-CD は未構築です。次にテストサーバーの現行ファイルと Git の対応、配信対象・除外・削除方針、テストと本番の隔離、SSH/SFTP の接続とホスト鍵検証、退避・復旧方法を読み取り中心に確認します。検証後にテストへの自動反映を導入し、本番反映は実際にテストした同一の成果物に対する承認を条件とします。認証情報・秘密鍵・接続設定の実値は Git やチャットに記載しません。
+CD は未構築です。接続確認・配信対象の調査結果と、デプロイ・復旧の準備は [8.5](#85-cd-準備の現在地と次の手順) に集約します。
 
 ### 6.7 PHPUnit による PHP 単体テスト
 
-PHP 8.3 対応の PHPUnit 12.5.45 を、ルートの Composer 依存関係と分離した公式 PHAR として導入します。既存の `composer.lock` は WPCS 比較基準の検証に使用しているため変更しません。PHPUnit 13 は PHP 8.4 以上が必要です。PHPUnit 12 のバグ修正サポート終了予定は 2027-02-05 であり、更新時は PHP の対応版・署名・ハッシュ・CI 結果を確認します（[対応版](https://phpunit.de/supported-versions.html)、[署名の確認](https://phpunit.de/verify.html)）。
+PHPUnit 12.5.45 を、ルートの Composer 依存関係と分離した公式 PHAR として導入済みです。PHP 8.3 の実行確認は下記の記録を参照します。既存の `composer.lock` は WPCS 比較基準に使用するため維持し、PHPUnit の更新時は [対応版・サポート期間](https://phpunit.de/supported-versions.html)、[署名](https://phpunit.de/verify.html)、固定ハッシュ、CI 結果を確認します。
 
 | ファイル・フォルダー | 役割 |
 |---|---|
@@ -683,11 +656,10 @@ Write-Host "PHPUnit exit code: $LASTEXITCODE"
 
 #### CI と確認記録（2026-12-04）
 
-導入当初は開発ブランチへの push で PHP CI の `PHP quality checks` と `PHP unit tests` の 2 ジョブを実行しました。現在は [6.8](#68-wordpress-結合テスト) の結合テストを加えた 3 ジョブがすべて成功する必要があります。PHPUnit はバージョンと SHA-256 を固定し、実行前にも照合します。
+現在の CI は静的検査・単体テスト・結合テストの 3 ジョブを実行します。PHPUnit のバージョンと SHA-256 を固定し、実行前にも照合します。
 
-- [導入時の実行](https://github.com/kaiserdoragon/totalsmart/actions/runs/47272384033)（`0aa132b`）：テスト用関数の宣言順序により隔離ガードが誤作動し不合格。スタブの宣言順序を修正。
-- [署名検証と修正版の実行](https://github.com/kaiserdoragon/totalsmart/actions/runs/47272408764)（`7efb48c`）：公式の公開鍵フィンガープリントを照合して PHAR の GPG 署名を検証、PHPUnit 12.5.45、26 テスト・28 アサーション成功。静的検査ジョブも成功。
-- [共通実行スクリプトの確認](https://github.com/kaiserdoragon/totalsmart/actions/runs/47272561466)（`089f9fb`）：署名検証済みファイルの SHA-256 を固定。実際の取得・照合・バージョン確認、ダミーの改変 PHAR を終了コード 2 で拒否する試験、26 テスト・28 アサーション成功を確認。
+- [署名検証](https://github.com/kaiserdoragon/totalsmart/actions/runs/47272408764)：公式公開鍵のフィンガープリントを照合し、PHAR の GPG 署名を検証済み。
+- [共通実行スクリプトの検証](https://github.com/kaiserdoragon/totalsmart/actions/runs/47272561466)：取得・ハッシュ照合・バージョン確認、改変 PHAR の拒否（終了コード 2）、26 テスト・28 アサーション成功を確認済み。
 
 現時点の 26 ケースはページ条件（8）、保存済み SEO 情報（6）、既定値へのフォールバック等（4）、robots（8）です。正常系、未設定・対象外、優先順位・既存の指示の維持を検査します。テストダブルを使用するため、WordPress のフック実行、実 DB・プラグインとの連携、実ページの出力、カバレッジ測定は未検証です。2026-12-04 に開発者が Windows CLI で 26 テスト・28 アサーション成功、終了コード 0（0.024 秒、30 MB）を報告しました。VS Code タスクを個別に起動した結果と事務所 PC での再現は未確認です。
 
@@ -723,6 +695,8 @@ GitHub Actions に `WordPress integration tests` ジョブを追加しました�
 プラグインとの連携、実際のフォーム送信・通知・外部 API・計測、全テンプレート描画、ブラウザ操作、実サーバーとの完全な構成一致、テストカバレッジは未確認です。nonce・権限のテストは今回対象とした SEO 保存処理の検証であり、サイト全体の認可検証ではありません。新規機能・重要な既存処理を変更した際に、正常系・境界値・異常系を順次追加します。実際のデータ・認証情報は使いません。
 
 ## 7. SCSS・CSS・JavaScript・画像を扱う
+
+この章は既存の手動開発手順です。PHP を優先する現在の工程では、SCSS・CSS・JavaScript のビルド・品質検査・テストの自動化、Sass の入力・出力先やパーシャル数の追加調査を進めません。必要な修正時に既存手順を使用し、ソース・生成済みファイル・ライブラリは保持します。
 
 ### 7.1 使用ツール
 
@@ -761,7 +735,7 @@ GitHub Actions に `WordPress integration tests` ジョブを追加しました�
 | `npm run js-min` | `scripts.js` から `scripts.min.js` を生成（現行運用の注意点は [7.4](#74-javascript-の編集圧縮)） |
 | `npm run imagemin` | `imagemin.mjs` で指定したフォルダーの画像を圧縮 |
 
-`dev` と `pro` は CSS の出力形式の違いです。どちらのコマンドもサーバーに自動転送するものではありません。
+`dev` と `pro` は CSS の出力形式の違いです。Dart Sass を使う 8 コマンドはすべて `--watch` と `--no-source-map` を指定し、dev は expanded、pro は compressed で出力します。サーバーへの自動転送処理はありません。将来 CI のビルドを追加する際に監視なしの処理を検討します。未実装の `sass:build` 等は現在の実行コマンドではありません。
 
 ### 7.3 SCSS の編集・CSS の生成
 
@@ -1005,6 +979,67 @@ tail -n 0 -f "$HOME/<PRIVATE_LOG_DIR>/<DEBUG_LOG_FILE>"
 
 Query Monitor は導入しません。既存の検査・ログ・ブラウザ開発者ツール・VS Code の検索を優先し、追加プラグインは代替可否、保守・安全性、適用環境と削除・復旧方法を評価してから導入を判断します。
 
+### 8.5 CD 準備の現在地と次の手順
+
+PHP の CI は動作済みですが、**バックアップ・ロールバック・テスト／本番への自動デプロイは未構築**です。以下は 2026-12-04 の確認記録です。
+
+#### 接続・GitHub 設定の確認状況
+
+| 項目 | 確認できたこと | 未確認・未実施 |
+|---|---|---|
+| テストサーバーへの SSH | 開発者が `SSH_PUBLIC_KEY_OK` と `SSH_EXIT_CODE=0` を報告。指定した公開鍵認証条件でリモートコマンドを正常実行 | GitHub Actions からの無人接続、本番接続、デプロイ処理 |
+| SSH 鍵 | 引継ぎ記録ではパスフレーズ付き ED25519 のテスト用鍵を作成・公開鍵登録済み | 接続成功だけで鍵の権限制限や Actions での利用を保証しない |
+| リポジトリ | Public、対象開発ブランチの保護なしを API で確認 | 変更権限と運用に合う保護設定の設計 |
+| Rulesets・Environments | 開発者の画面確認では未設定 | 実設定の構築・デプロイ元ブランチ制限・承認制御 |
+| デプロイ用 Secrets | 引継ぎ記録では未登録 | 現在の登録状況は再確認していない |
+| サーバーツール | 引継ぎ記録では SSH・SFTP・rsync・tar が使用可能 | バックアップ作成・復元、実転送の検証 |
+
+認証情報の登録と自動デプロイの有効化は、適用する運用規程・管理範囲・保護設定を確認してから進めます。現時点では有効化していません。専用鍵を作成しただけでは、接続先アカウントのサーバー操作権限は制限されません。
+
+SSH の正常終了は確認済みのため、通常の作業再開時に鍵の再作成や詳細ログ採取を繰り返しません。接続先・鍵・端末が変わった場合やエラーが発生した場合のみ、ホスト鍵を検証したうえで再確認します。
+
+一時 SSH 診断ログの削除結果は未確認です。保存先と今回の診断用ファイルであることを利用者の PC で確認してから扱います。サーバーの運用ログ、SSH 鍵、`known_hosts`、接続設定を同じ整理対象にしません。
+
+#### 配信対象の調査結果
+
+基準コミットの `theme/` は 1,687 ファイルです。利用者の拡張子別集計と GitHub のツリーを照合しています。
+
+| 種別 | 件数 | 現時点の扱い |
+|---|---:|---|
+| PHP | 48 | PHP 検査と回帰確認の対象。配信対象は参照関係と配置先を確認 |
+| JavaScript | 974 | 既存の実行用ファイル・原本・外部ライブラリを保持 |
+| SCSS | 65 | CSS の原本として Git 管理を維持。自動ビルドの追加は後回し |
+| CSS | 14 | 既存の生成済み CSS とテーマ情報を保持 |
+| 画像（ICO を含む） | 579 | ページで必要な素材を保持 |
+| 動画 | 2 | 用途を確認して保持 |
+| その他 | 5 | `htaccess`、ライセンス、README、翻訳ファイル。拡張子だけで除外しない |
+| 合計 | 1,687 | 全件を無条件に転送する決定ではない |
+
+`theme/js/yubinbango/` の JavaScript 952 件は、ライブラリ 1 件と 3 桁の数字名の住所データ 951 件です。[同梱 README](theme/js/yubinbango/README.md) に郵便番号から住所を自動入力する用途とローカル配信の構成が記録されています。[functions.php](theme/functions.php) の `ts_enqueue_yubinbango()` が、対象ページでライブラリとテーマ内の住所データを読み込む構成も確認しています。ライブラリ・住所データ・README・LICENSE を保持し、今回の調査だけでブラウザ上の動作確認済みとはしません。
+
+`theme/` 内の `node_modules` の Git 追跡は 0 件です。これは PC 内に存在しないことを意味しません。拡張子のない 2 ファイルは `theme/htaccess` と `theme/js/yubinbango/LICENSE` で、不要ファイルとは判断していません。
+
+配信用の CSS・JavaScript・画像等もテーマの実行に必要です。SCSS・編集用 JS のサーバー転送からの除外と、Git の原本削除は別の判断です。最終的な転送対象は、読み込み元・生成先・ライセンス・既存サーバー構成を確認して確定します。
+
+#### 次に進める順序
+
+1. **利用者の Windows 作業ツリーを確認する。** 未コミットの変更件数はまだ受領していません。GitHub の状態から PC の未保存・未追跡ファイルは判断できません。
+2. **配信対象と配置先を確定する。** CI に合格したコミットの必要ファイルを成果物にまとめる方式、サーバーの現行ファイルとの差分、転送対象外のファイルを整理します。既存の CSS・JS を使用し、フロントエンドの自動ビルド追加は前提にしません。
+3. **バックアップと復元手順を検証する。** 対象・保存先・復元範囲を決め、上書きだけでなく新規追加や削除からも戻せることをテスト環境で確認します。
+4. **保護設定と無人接続を整える。** 適用する運用条件を確認し、テスト／本番の認証情報分離、ホスト鍵の固定・検証、許可ブランチ、承認方法を具体化します。
+5. **Dry Run からテストへの反映へ進める。** 差分確認、バックアップ成功、全 CI ジョブ成功を条件にテストデプロイを検証します。削除対象と復旧方法を確認するまでは `rsync --delete` を導入しません。
+6. **実機確認した同一成果物を本番へ反映する。** テストでの動作・復旧確認後、人間の承認を条件に実施します。テスト時とは異なるコミットや再生成した成果物を混用しません。
+
+最初の作業ツリー確認は、VS Code のリポジトリ直下の PowerShell で実行します。
+
+```powershell
+$changes = @(git status --porcelain=v1 --untracked-files=all); $code = $LASTEXITCODE; Write-Output "GIT_EXIT_CODE=$code"; if ($code -eq 0) { Write-Output "UNCOMMITTED_ENTRIES=$($changes.Count)" }
+```
+
+終了コード 0・件数 0 は、その Git コマンドの表示対象に変更がないことを示します。Git 除外ファイルやエディタの未保存内容まで含む確認ではありません。1 件以上の場合はローカルで差分を確認し、必要な変更を保存してから成果物を作成します。件数だけを理由に削除・リセット・一括コミットしません。
+
+ホスト名などの秘密の接続先、実ユーザー名、秘密鍵、パスフレーズ、認証情報、未許可の社内情報は GitHub・チャットへ投稿しません。共有する場合は終了コード・件数等に絞ります。
+
 ## 9. Git へ保存する
 
 GitHub のリポジトリは公開されているため、認証情報や公開が許可されていない情報を登録しないことが重要です。
@@ -1021,7 +1056,7 @@ GitHub のリポジトリは公開されているため、認証情報や公開�
 | `.vscode/settings.json`・`.vscode/tasks.json` | `dist/` の一時出力、不要な一時ファイル |
 | `.gitignore`・`.gitattributes`・README・`docs/feature-index.md` | 秘密鍵・認証情報・非公開情報 |
 
-`dist/` や一時的な `theme/js/scripts.min.js` は現行の `.gitignore` による除外対象ではありません。現段階では必要なファイルだけを選択して登録し、誤登録を防ぎます。
+ルートの `/dist/` は `.gitignore` の除外対象です。一時的な `theme/js/scripts.min.js` は除外対象ではないため、既存の編集用原本・実際の読み込み先を確認し、必要なファイルだけを選択して登録します。
 
 `.gitignore` はルート `.vscode/` の中身を原則除外し、`settings.json` と `tasks.json` だけを例外としています。`theme/.vscode/` も除外対象です。
 
@@ -1098,7 +1133,7 @@ git pull --ff-only origin feature/dev_ishii
 | 状況 | 操作 |
 |---|---|
 | PHP 依存関係が未導入、または Composer の依存関係が変更された | `composer install --prefer-dist --no-interaction` |
-| Node.js 依存関係が未導入、または npm の依存関係が変更された | `npm ci` |
+| フロントエンドを扱う際、Node.js 依存関係が未導入または変更された | `npm ci` |
 | `.phpstan-deps/` の参照ファイルが不足 | [3.4](#34-phpstan-用の外部ファイルを準備する) の手順 |
 | SFTP 接続設定がない | [8.1](#81-sftp-の設定) で PC ごとに設定 |
 
@@ -1107,9 +1142,11 @@ composer check
 Write-Host "Check exit code: $LASTEXITCODE"
 composer wpcs:new
 Write-Host "WPCS comparison exit code: $LASTEXITCODE"
-npm ls --depth=0
-npm run
+php scripts/phpunit.php
+Write-Host "PHPUnit exit code: $LASTEXITCODE"
 ```
+
+PHPUnit の初回準備は [6.7](#67-phpunit-による-php-単体テスト) を参照します。フロントエンドを編集する場合のみ `npm ls --depth=0` と `npm run` で依存関係・コマンドを確認します。
 
 現在の検査結果・依存関係・登録コマンドと比較し、作業を再開します。PHP 本体、Path、各拡張機能、SFTP 設定は PC ごとに準備します。必要な PC では SSH 接続と既存ログの閲覧も確認します（[8.4](#84-実行時ログを確認する)）。
 
@@ -1146,6 +1183,7 @@ npm run
 | VS Code の PHP 整形・検査タスク | 導入済み。旧拡張機能の設定を整理済み |
 | PHP の書式・品質・静的解析・互換性・WordPress 非推奨 API 検査 | 6 種類の一括検査の動作確認済み。PHPStan level 6 と非推奨 API 検査は指摘 0 件。書式・WPCS の既存指摘は残存（[6.3](#63-結果の判断)） |
 | PHP 検査スクリプト | Git 保存済み。Windows の基本的な正常系・異常系 7 ケースと実テーマ 48 ファイルの構文検査を確認（[6.4](#64-検査スクリプトの動作検証)） |
+| PHP CI | 静的検査・単体・結合テストの 3 ジョブが成功。基準コミットと実行記録は [6.6](#66-github-actions-による-ci) |
 | PHP 単体テスト | PHPUnit 12.5.45、SEO 設定 26 ケース・28 アサーション、PHAR 検証・CI 上の動作確認済み（[6.7](#67-phpunit-による-php-単体テスト)）。Windows CLI 合格は開発者報告 |
 | WordPress 結合テスト | 隔離 WordPress 7.1.5・MySQL 8.0.46、SEO 8 ケース・62 アサーション、3 CI ジョブ成功を確認（[6.8](#68-wordpress-結合テスト)） |
 | WPCS の既存指摘比較 | 基準 76 件、残存 8 件、Review 0、累計 68 件解消。Windows 実機の 7 ケース、Composer・VS Code・問題パネル連携を確認済み（[6.5](#65-wpcs-の新規要確認指摘を検査する)） |
@@ -1157,6 +1195,7 @@ npm run
 | 画像圧縮 | 依存関係整理後の画像圧縮を開発者が確認済み |
 | Git・SFTP | 共通設定の共有、接続設定の Git 除外を整備済み。テスト・本番の切り替え用ファイルは維持 |
 | WordPress 実行時ログ | テスト環境で非公開ログへの警告記録、ファイル・行番号、SSH 監視、権限、検証用ファイルの削除を確認済み（[8.4](#84-実行時ログを確認する)） |
+| SSH 公開鍵接続 | テスト側でリモートコマンドと終了コード 0 を開発者が確認。Actions からの接続は未検証（[8.5](#85-cd-準備の現在地と次の手順)） |
 | テスト・本番の分離 | 別契約・別ドメイン、標準 DB 接続先の分離は開発者報告により確認。独自 DB・メール・外部 API・計測は未確認 |
 | [機能別索引](docs/feature-index.md) | v1.1。計画 11 分類の基本調査・実機報告と WPCS 改善後の変更・回帰確認を反映。追加検証は未完了 |
 
@@ -1164,32 +1203,24 @@ npm run
 
 ### 12.2 今後の課題
 
-| 課題 | 実施内容 |
+**当面は PHP と CD の準備を優先します。** CD の次の操作は [8.5](#85-cd-準備の現在地と次の手順) に一本化し、完了済みの SSH 診断やフロントエンドの詳細調査を繰り返しません。
+
+| 優先範囲 | 残る作業 |
 |---|---|
-| PHP 品質指摘の管理 | WPCS は 68 件解消、残存 8 件の判断を記録済み。残存指摘の承認・再確認、基準の更新運用、書式指摘の管理は未完了 |
-| 機能別索引の維持・追加検証 | 変更時にコード・依存設定・影響範囲・確認結果を更新し、既存の追加テスト ID と未確認事項を順次検証 |
-| PHP 検査の強化・回帰テスト | PHPStan は level 6 を維持。level 7 の試験解析 56 件は未対応、level 7 以上の採用は必要時に検討。WordPress 非推奨 API の基本検査を導入済み。未収録・動的呼び出しの調査、機能別の追加確認は必要時に実施 |
-| GitHub Actions（CI） | 初期合否判定と Linux 実行確認済み（[6.6](#66-github-actions-による-ci)）。既存上限の保守、同数の入れ替わり・再発検出、PHP パッチ版統一は残課題 |
-| PHP 自動テスト | 単体・結合テスト基盤を導入済み。新規機能・重要処理から拡充し、プラグイン連携やブラウザ動作は別途検証 |
-| JavaScript の管理方法 | 編集用 `.js`、配信用 `.min.js` への移行、`functions.php`・関連テンプレート・圧縮コマンドの整合。JS 単体テスト・Vue 関連環境は本格的な機能開発時に導入 |
-| 画像圧縮の操作性 | VS Code タスクによる対象選択、パス指定、エラー終了コード・対象 0 件の扱い |
-| 一時ファイルの管理 | `dist/` と圧縮時の一時 JS の管理・Git 除外方針 |
-| Node.js のパッケージ情報 | `package.json` の `name`・npm への誤公開防止設定を必要に応じて追加し、ロックファイルと整合させる |
-| Prettier・Stylelint の運用 | 現行設定で対象ファイルを検査し、整形と品質検査の運用を確立する |
-| 別 PC での環境再現 | 事務所 PC で環境復元・各検査・ビルドを確認 |
-| テスト・本番環境の管理 | 独自 DB・メール・保存先・外部 API・GTM/広告計測の隔離、ブランチと稼働コードの対応、SFTP 切り替えの安全性 |
-| CD・デプロイ・復旧 | テストの配信対象・差分確認と退避・復旧手順を先に確立し、CI 合格後のテスト自動反映、実機確認した同一成果物の承認後の本番反映を検討。自動転送は未構築 |
-| 実行時ログの保守 | 保存期限・自動ローテーションの検討、復旧操作の検証。事務所 PC で SSH 接続・ログ閲覧を確認 |
+| PHP 品質指摘 | WPCS 残存 8 件の判断・再確認、書式指摘、暫定上限と比較基準の保守。同数の入れ替わり・再発検出 |
+| PHP 自動テスト | 新規機能・重要処理に合わせて単体・結合テストを拡充。プラグイン連携・ブラウザ・送信等は必要な隔離を確認して別途検証 |
+| PHP 静的解析 | level 6 を維持。level 7 の 56 指摘や非推奨規則の未収録・動的呼び出しは必要時に調査 |
+| CD・デプロイ・復旧 | 作業ツリー、配信対象、稼働コード、バックアップ・復元、無人接続・保護設定を確認後、テストから段階的に導入 |
+| 実行環境とログ | 独自 DB・メール・外部 API・計測の隔離、ログの保存期限・自動管理、復旧確認。CI と実機の PHP パッチ版差異 |
+| 機能別索引・別 PC | 変更時の索引更新、事務所 PC の PHP 検査・単体テスト・SSH/ログ閲覧の再現 |
 
-詳細な構築・操作・エラー対処は環境構築マニュアル v4.10 を参照します。事務所 PC では通常クローンから構築し、既存のサーバー設定を作り直さず、検査・ビルド・SFTP・SSH/ログ閲覧を確認します。
+将来検討するフロントエンドの項目は以下に集約します。既存の設定・依存関係・生成済みファイルを維持し、現在の PHP/CD 作業の必須条件にはしません。
 
-今後の作業は次の順序を基本とします（2026-12-04 時点の方針。CI を先行導入済み）：
+- SCSS・CSS：増えるファイルとフォルダーに対応する入力・出力規則、監視なしのビルド、品質検査。
+- JavaScript：編集用原本と配信用ファイルの命名・圧縮・読み込みの整合、必要な機能からの単体テスト。
+- 画像・npm：圧縮対象の選択と異常終了の扱い、一時 JS の管理、パッケージ情報、Prettier・Stylelint の運用。ルート `/dist/` の Git 除外は整備済み。
 
-1. PHP の自動テスト。PHPUnit の初期導入・Windows CLI の開発者報告・隔離 WordPress 結合テストの CI 実行を確認済み。新規機能・重要処理からテストを追加する。
-2. CD の準備。テストサーバーの稼働コードと Git の対応、転送対象、隔離、認証・復旧条件を確認する。未確認のまま自動転送しない。
-3. WPCS 残存 8 件の管理方針と PHP 書式指摘を整理する。暫定上限・比較基準の保守、再発検出を検討する。
-4. CI/CD の段階的な導入。初期 CI の Linux 実行は確認済み。テスト自動反映と実機確認・復旧の検証を経て、承認後の本番反映を構築する。
-5. JavaScript・SCSS・画像圧縮などフロントエンドの開発運用を改善する。JS 単体テストは本格的な機能開発時に導入する。
-6. 事務所 PC での環境再現と日常作業の確認。
+詳細な構築・操作・エラー対処は環境構築マニュアル v4.11 を参照します。事務所 PC では通常クローンから構築し、既存のサーバー設定を作り直さず、担当作業に必要な環境を復元します。
 
 テスト・本番環境の分離、バックアップ・復旧、実行時ログの保守、機能別索引の維持と追加検証は並行して進めます。安全性に関わる問題は優先して対処します。設定や運用を変更した場合は README とマニュアルを整合させ、機能の対応関係と確認記録は索引で管理します。
+

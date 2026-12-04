@@ -19,3 +19,6 @@ node_modules
 
 # Disposable WordPress integration checkout (CI only)
 /.wp-integration/
+
+# Local image optimization output
+/dist/
