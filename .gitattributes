@@ -1,6 +1,0 @@
-# PHP line endings
-theme/**/*.php text eol=lf
-
-# VS Code line endings
-.vscode/settings.json text eol=lf
-.vscode/tasks.json text eol=lf
