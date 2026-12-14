@@ -837,8 +837,11 @@ $home_schema = [
         </h2>
         <img src="<?php echo esc_url(get_theme_file_uri('/img/page/contact_logo.png')); ?>" alt="トータルスマート株式会社" width="1100" height="117" loading="lazy" decoding="async">
       </div>
-      <p>ご不明な点やご質問、または詳細な情報をお求めの場合は、どうぞお気軽にお問い合わせください。<br>
-        専門のスタッフが迅速にサポートします。</p>
+      <p>
+        ご不明な点やご質問、または詳細な情報をお求めの場合は、どうぞお気軽にお問い合わせください。<br>
+        専門のスタッフが迅速にサポートします。<br>
+        また遠隔操作にてリモートサポートも実施しています。
+      </p>
       <div class="cv_contact--inner">
         <ul>
           <li>
@@ -850,6 +853,9 @@ $home_schema = [
           <span>受付時間<br class="is-hidden_sp">平日9:00～18:00</span>
         </a>
       </div>
+      <a class="cv_contact--remote" href="<?php echo esc_url(home_url('/remote/')); ?>">
+        <img src="<?php echo esc_url(get_theme_file_uri('/img/top/contact_remote.jpg')); ?>" alt="リモートサポート" width="345" height="220" loading="lazy" decoding="async">
+      </a>
     </div>
   </section>
 

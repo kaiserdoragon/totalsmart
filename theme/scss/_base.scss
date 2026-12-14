@@ -704,7 +704,7 @@ main {
       flex-wrap: wrap;
       gap: 30px;
       justify-content: flex-end;
-      width: 55%;
+      width: 45%;
 
       a {
         text-decoration: underline;
@@ -766,7 +766,7 @@ main {
     width: 100%;
     max-width: 800px;
     padding: 60px 10px;
-    margin: auto;
+    margin: 0 auto 30px;
     background: #fff;
 
     .-page & {
@@ -886,6 +886,13 @@ main {
       font-size: var(--fz30);
       background: url(../img/page/contact_tel.png) no-repeat left 25px center / 30px, #0052a7;
     }
+  }
+
+  // .cv_contact--remote
+  &--remote {
+    display: block;
+    width: fit-content;
+    margin: auto;
   }
 
   @include max-mq {

@@ -54,6 +54,7 @@
         <li><a href="<?php echo esc_url(home_url('/contact_corporate/')); ?>">お問い合わせ</a></li>
         <li><a href="<?php echo esc_url(home_url('/security/')); ?>">情報セキュリティ方針</a></li>
         <li><a href="<?php echo esc_url(home_url('/privacy/')); ?>">プライバシーポリシー</a></li>
+        <li><a href="<?php echo esc_url(home_url('/remote/')); ?>">リモートサポート</a></li>
       </ul>
     </div>
 
