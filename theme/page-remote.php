@@ -19,8 +19,7 @@
         <span>REMOTE</span>
       </h2>
       <p>
-        弊社からのサービス提供後、お困りのことがございましたら、訪問または遠隔操作にてサポートさせていただきます。<br>
-        弊社のリモート対応は、瞬時に世界中のPCやサーバーと接続可能なTeamViewerを利用します。
+        弊社からのサービス提供後、お困りのことがございましたら、訪問または遠隔操作にてサポートさせていただきます。
       </p>
       <img src="<?php echo esc_url(get_template_directory_uri() . '/img/remote/teamviewer.png'); ?>" alt="" width="900" height="652" loading="lazy" decoding="async">
       <a class="btn_link" href="https://download.teamviewer.com/download/TeamViewerQS.exe">こちらからダウンロードできます</a>
