@@ -3,6 +3,13 @@ defined('ABSPATH') || exit;
 get_header();
 ?>
 <main class="ts-product">
+  <div class="eyecatch">
+    <?php if (has_post_thumbnail()): ?>
+      <?php the_post_thumbnail('full', ['alt' => get_the_title() . 'のアイキャッチ画像', 'fetchpriority' => 'high']); ?>
+    <?php else: ?>
+    <?php endif; ?>
+    <h1><?php the_title(); ?></h1>
+  </div>
   <div class="breadcrumbs--wrap">
     <?php get_template_part('include/common', 'breadcrumb'); ?>
   </div>
