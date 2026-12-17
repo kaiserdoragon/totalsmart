@@ -31,8 +31,8 @@ $count = count($slides);
         <?php endforeach; ?>
       </div>
       <?php if ($count > 1) : ?>
-        <button type="button" class="ts-prev" aria-label="前の画像">‹</button>
-        <button type="button" class="ts-next" aria-label="次の画像">›</button>
+        <button type="button" class="ts-prev" aria-label="前の画像"></button>
+        <button type="button" class="ts-next" aria-label="次の画像"></button>
       <?php endif; ?>
     </div>
     <?php if ($count > 1) : ?>
