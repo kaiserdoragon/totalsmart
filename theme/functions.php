@@ -741,6 +741,9 @@ add_action('wp_enqueue_scripts', function () {
     $enqueue('mytheme-scrollhint', 'css/scroll-hint.css',        ['mytheme-reset']);
     $enqueue('mytheme-theme',      'style.css', ['mytheme-reset', 'mytheme-swiper', 'mytheme-scrollhint']);
     $enqueue('mytheme-custom',     'css/style.css', ['mytheme-theme']);
+    if (is_singular('product')) {
+      $enqueue('ts-product-view', 'css/product.css', ['mytheme-custom']);
+    }
     return;
   }
 
@@ -890,6 +893,10 @@ if (!function_exists('theme_enqueue_js_only_optimized_assets')) {
     $register_local_script('scrollhint',   'js/scroll-hint.min.js',   array(), 'defer');
     $register_local_script('mainscripts',  'js/scripts.js',           array('jquery'), 'defer');
     $register_local_script('slider',       'js/slider.js',            array('jquery', 'swiperjs'), 'defer');
+
+    if (is_singular('product')) {
+      $register_local_script('ts-product-view', 'js/product-gallery.js', ['swiperjs'], 'defer');
+    }
 
     if (is_page('costaircon')) {
       $register_local_script('prohibited',  'js/simulation.js',         array('jquery'), 'defer');
