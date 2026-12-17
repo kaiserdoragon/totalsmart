@@ -1,0 +1,26 @@
+#ts-product-gallery .ts-gallery-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+  list-style: none;
+}
+#ts-product-gallery .ts-gallery-list li {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #c3c4c7;
+  background: white;
+}
+#ts-product-gallery .ts-gallery-list img {
+  grid-column: 1 / -1;
+  width: 136px;
+  height: 112px;
+  object-fit: contain;
+  justify-self: center;
+  cursor: grab;
+}
+#ts-product-gallery .button { padding-inline: 7px; }
+#ts-product-gallery [role="status"] { margin-left: 8px; }

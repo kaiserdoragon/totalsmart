@@ -117,6 +117,9 @@ require_once locate_template('settings/settings-import.php', true);
 // 管理画面で保存したSEO設定を各テンプレートへ反映する。
 require_once __DIR__ . '/settings/seo-meta.php';
 
+// 商品編集画面の追加画像
+require_once __DIR__ . '/settings/product-gallery-admin.php';
+
 // 通常投稿にサンプル投稿を自動追加
 require_once locate_template('settings/sample-post.php', true);
 
