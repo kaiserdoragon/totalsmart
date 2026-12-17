@@ -1174,7 +1174,14 @@ function my_customize_query_total_posts($query)
     return;
   }
 
-  // 対象とする投稿タイプ
+  // 商品一覧と商品カテゴリーは公開商品を1ページ9件ずつ表示
+  if (!$query->is_feed() && !$query->is_search() && ($query->is_post_type_archive('product') || $query->is_tax('product_item'))) {
+    $query->set('post_type', 'product');
+    $query->set('post_status', 'publish');
+    $query->set('posts_per_page', 9);
+    return;
+  }
+
   $post_types = ['question', 'information', 'introduction', 'post'];
 
   if ($query->is_post_type_archive($post_types) || $query->is_home() || $query->is_category() || $query->is_tax(['infomation_item', 'question_cat'])) {

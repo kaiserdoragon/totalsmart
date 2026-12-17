@@ -1,42 +1,42 @@
 <?php
 /*------------------------------------*\
-お役立ち情報一覧ページ
+取り扱い商品一覧ページ
 \*------------------------------------*/
 
 $ts_archive_title       = '取り扱い商品';
 $ts_archive_slug        = 'product';
 $ts_taxonomy_slug       = 'product_item';
-$ts_archive_img_file    = 'eyecatch_information.jpg';
-$ts_archive_base_url    = get_post_type_archive_link('information') ?: home_url('/product/');
-$ts_current_paged       = max(1, get_query_var('paged'), get_query_var('page'));
+$ts_archive_img_file    = 'eyecatch_default.jpg';
+$ts_archive_base_url    = get_post_type_archive_link('product') ?: home_url('/product/');
 $ts_is_tax              = is_tax($ts_taxonomy_slug);
 $ts_current_term        = $ts_is_tax ? get_queried_object() : null;
-$ts_archive_url         = ($ts_current_paged > 1)
-  ? get_pagenum_link($ts_current_paged)
-  : (($ts_is_tax && $ts_current_term instanceof WP_Term) ? get_term_link($ts_current_term) : $ts_archive_base_url);
+$ts_term_url            = $ts_current_term instanceof WP_Term ? get_term_link($ts_current_term) : null;
+$ts_archive_url         = is_string($ts_term_url) ? $ts_term_url : $ts_archive_base_url;
 $ts_doc_title           = ($ts_is_tax && $ts_current_term instanceof WP_Term)
-  ? $ts_current_term->name . 'のお役立ち情報'
+  ? $ts_current_term->name . 'の取り扱い商品'
   : $ts_archive_title;
 $ts_archive_description = ($ts_is_tax && $ts_current_term instanceof WP_Term)
-  ? $ts_current_term->name . 'に関するお役立ち情報一覧ページです。'
+  ? $ts_current_term->name . 'に関する取り扱い商品一覧ページです。'
   : '取り扱い商品一覧ページです。';
 $ts_site_name           = get_bloginfo('name');
 
+$ts_current_paged = max(1, (int) get_query_var('paged'));
 if ($ts_current_paged > 1) {
-  $ts_doc_title .= ' ' . $ts_current_paged . 'ページ目';
+  $ts_archive_url = get_pagenum_link($ts_current_paged, false);
 }
+$ts_page_title = $ts_doc_title . ($ts_current_paged > 1 ? ' ' . $ts_current_paged . 'ページ目' : '');
 
 $GLOBALS['ts_meta_description_override'] = $ts_archive_description;
 
 /**
  * このアーカイブ専用の title を付与
  */
-add_filter('pre_get_document_title', function ($title) use ($ts_doc_title, $ts_site_name, $ts_taxonomy_slug) {
-  if (!(is_post_type_archive('information') || is_tax($ts_taxonomy_slug))) {
+add_filter('pre_get_document_title', function ($title) use ($ts_page_title, $ts_site_name, $ts_taxonomy_slug) {
+  if (!(is_post_type_archive('product') || is_tax($ts_taxonomy_slug))) {
     return $title;
   }
 
-  return $ts_doc_title . ' | ' . $ts_site_name;
+  return $ts_page_title . ' | ' . $ts_site_name;
 }, 20);
 
 // canonical は functions.php の共通処理で出力する。
@@ -65,23 +65,23 @@ get_header();
     <div class="container -md">
       <section>
         <h1 class="ttl">
-          <?php echo esc_html($ts_archive_title); ?>
+          <?php echo esc_html($ts_doc_title); ?>
           <span><?php echo esc_html(strtoupper($ts_archive_slug)); ?></span>
         </h1>
 
         <?php
-        $ts_information_terms = get_terms([
+        $ts_product_terms = get_terms([
           'taxonomy'   => $ts_taxonomy_slug,
           'hide_empty' => false,
         ]);
 
-        if (!empty($ts_information_terms) && !is_wp_error($ts_information_terms)) {
-          $ts_information_other_terms = [];
-          $ts_information_terms = array_values(array_filter(
-            $ts_information_terms,
-            function ($ts_information_term) use (&$ts_information_other_terms) {
-              if ('その他' === trim($ts_information_term->name)) {
-                $ts_information_other_terms[] = $ts_information_term;
+        if (!empty($ts_product_terms) && !is_wp_error($ts_product_terms)) {
+          $ts_product_other_terms = [];
+          $ts_product_terms = array_values(array_filter(
+            $ts_product_terms,
+            function ($ts_product_term) use (&$ts_product_other_terms) {
+              if ('その他' === trim($ts_product_term->name)) {
+                $ts_product_other_terms[] = $ts_product_term;
                 return false;
               }
 
@@ -89,22 +89,22 @@ get_header();
             }
           ));
 
-          $ts_information_terms = array_merge($ts_information_terms, $ts_information_other_terms);
+          $ts_product_terms = array_merge($ts_product_terms, $ts_product_other_terms);
         }
         ?>
 
-        <?php if (!empty($ts_information_terms) && !is_wp_error($ts_information_terms)) : ?>
+        <?php if (!empty($ts_product_terms) && !is_wp_error($ts_product_terms)) : ?>
           <ul class="category_list">
             <li<?php echo !$ts_is_tax ? ' class="is-active"' : ''; ?>>
               <a href="<?php echo esc_url($ts_archive_base_url); ?>">すべて</a>
             </li>
 
-            <?php foreach ($ts_information_terms as $ts_information_term) : ?>
-              <?php $ts_information_term_url = get_term_link($ts_information_term); ?>
-              <?php if (!is_wp_error($ts_information_term_url)) : ?>
-                <li<?php echo is_tax($ts_taxonomy_slug, $ts_information_term->term_id) ? ' class="is-active"' : ''; ?>>
-                  <a href="<?php echo esc_url($ts_information_term_url); ?>">
-                    <?php echo esc_html($ts_information_term->name); ?>
+            <?php foreach ($ts_product_terms as $ts_product_term) : ?>
+              <?php $ts_product_term_url = get_term_link($ts_product_term); ?>
+              <?php if (!is_wp_error($ts_product_term_url)) : ?>
+                <li<?php echo is_tax($ts_taxonomy_slug, $ts_product_term->term_id) ? ' class="is-active"' : ''; ?>>
+                  <a href="<?php echo esc_url($ts_product_term_url); ?>">
+                    <?php echo esc_html($ts_product_term->name); ?>
                   </a>
                 </li>
               <?php endif; ?>
@@ -124,14 +124,11 @@ get_header();
               $terms = get_the_terms(get_the_ID(), $ts_taxonomy_slug);
               $top_term_name = '';
 
-              if ($terms && !is_wp_error($terms)) {
-                $top_term = $terms[0];
-                while (!empty($top_term->parent)) {
-                  $top_term = get_term($top_term->parent, $ts_taxonomy_slug);
-                }
-                if ($top_term && !is_wp_error($top_term)) {
-                  $top_term_name = $top_term->name;
-                }
+              if (is_array($terms) && !empty($terms)) {
+                $term = $terms[0];
+                $ancestors = get_ancestors($term->term_id, $ts_taxonomy_slug, 'taxonomy');
+                $root = $ancestors ? get_term(end($ancestors), $ts_taxonomy_slug) : $term;
+                $top_term_name = $root instanceof WP_Term ? $root->name : $term->name;
               }
 
               $ts_position++;
@@ -146,33 +143,25 @@ get_header();
               ?>
               <li>
                 <a href="<?php echo esc_url(get_permalink()); ?>">
-                  <div class="information--image">
+                  <div class="product_page--image">
                     <?php if (has_post_thumbnail()) : ?>
                       <?php
-                      the_post_thumbnail('info-thumb', [
-                        'alt'      => the_title_attribute(['echo' => false]),
+                      the_post_thumbnail('medium_large', [
+                        'alt'      => '',
                         'loading'  => 'lazy',
                         'decoding' => 'async',
                       ]);
                       ?>
                     <?php else : ?>
-                      <img
-                        src="<?php echo esc_url(get_theme_file_uri('/img/top/information.jpg')); ?>"
-                        alt=""
-                        width="345"
-                        height="220"
-                        loading="lazy"
-                        decoding="async">
+                      <span>商品画像は準備中です</span>
                     <?php endif; ?>
                   </div>
 
-                  <div class="information--meta">
-                    <?php if ('' !== $top_term_name) : ?>
-                      <span class="information--cat">
-                        <?php echo esc_html($top_term_name); ?>
-                      </span>
-                    <?php endif; ?>
-                  </div>
+                  <?php if ('' !== $top_term_name) : ?>
+                    <span class="product_page--cat">
+                      <?php echo esc_html($top_term_name); ?>
+                    </span>
+                  <?php endif; ?>
 
                   <h2><?php echo esc_html(get_the_title()); ?></h2>
                 </a>
@@ -180,13 +169,16 @@ get_header();
             <?php endwhile; ?>
           </ul>
         <?php else : ?>
-          <p>記事が見つかりませんでした。</p>
+          <p>商品が見つかりませんでした。</p>
         <?php endif; ?>
       </section>
 
-      <div class="pagination">
-        <?php wp_pagination(); ?>
-      </div>
+      <?php global $wp_query; ?>
+      <?php if ($wp_query->max_num_pages > 1) : ?>
+        <nav class="pagination" aria-label="取り扱い商品のページ送り">
+          <?php wp_pagination(); ?>
+        </nav>
+      <?php endif; ?>
     </div>
   </div>
 
@@ -206,17 +198,13 @@ get_header();
     ],
   ];
 
-  if ($ts_is_tax && $ts_current_term instanceof WP_Term) {
-    $ts_current_term_url = get_term_link($ts_current_term);
-
-    if (!is_wp_error($ts_current_term_url)) {
-      $ts_breadcrumb_items[] = [
-        '@type'    => 'ListItem',
-        'position' => 3,
-        'name'     => $ts_current_term->name,
-        'item'     => $ts_current_term_url,
-      ];
-    }
+  if ($ts_current_term instanceof WP_Term && is_string($ts_term_url)) {
+    $ts_breadcrumb_items[] = [
+      '@type'    => 'ListItem',
+      'position' => 3,
+      'name'     => $ts_current_term->name,
+      'item'     => $ts_term_url,
+    ];
   }
 
   $ts_schema = [
@@ -230,7 +218,7 @@ get_header();
         '@type'       => 'CollectionPage',
         '@id'         => $ts_archive_url . '#webpage',
         'url'         => $ts_archive_url,
-        'name'        => $ts_doc_title,
+        'name'        => $ts_page_title,
         'description' => $ts_archive_description,
         'isPartOf'    => [
           '@type' => 'WebSite',
