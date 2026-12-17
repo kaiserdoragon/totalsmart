@@ -9,7 +9,7 @@ foreach (wp_parse_id_list($ids) as $id) {
     continue;
   }
   $alt = trim((string) get_post_meta($id, '_wp_attachment_image_alt', true));
-  $image = wp_get_attachment_image($id, 'large', false, [
+  $image = wp_get_attachment_image($id, 'full', false, [
     'alt' => $alt ?: get_the_title() . ' 商品画像' . (count($slides) + 1),
     'loading' => $slides ? 'lazy' : 'eager',
     'decoding' => 'async',
@@ -45,7 +45,10 @@ $count = count($slides);
           <?php endforeach; ?>
         </div>
       </div>
-      <p class="ts-count" aria-live="polite">1 / <?php echo (int) $count; ?></p>
+      <div class="ts-controls">
+        <p class="ts-count">1 / <?php echo (int) $count; ?></p>
+        <button type="button" class="ts-toggle">一時停止</button>
+      </div>
     <?php endif; ?>
   <?php endif; ?>
 </div>
