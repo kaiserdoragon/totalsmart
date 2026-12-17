@@ -22,9 +22,9 @@ $count = count($slides);
 ?>
 <div class="ts-gallery" role="group" aria-label="商品画像">
   <?php if (!$count) : ?>
-    <p class="ts-gallery__empty">商品画像は準備中です</p>
+    <p class="ts-gallery--empty">商品画像は準備中です</p>
   <?php else : ?>
-    <div class="swiper ts-gallery__main">
+    <div class="swiper ts-gallery--main">
       <div class="swiper-wrapper">
         <?php foreach ($slides as $image) : ?>
           <div class="swiper-slide"><?php echo $image; // wp_get_attachment_image の出力。 ?></div>
@@ -36,7 +36,7 @@ $count = count($slides);
       <?php endif; ?>
     </div>
     <?php if ($count > 1) : ?>
-      <div class="swiper ts-gallery__thumbs">
+      <div class="swiper ts-gallery--thumbs">
         <div class="swiper-wrapper">
           <?php foreach (array_keys($slides) as $index => $id) : ?>
             <button class="swiper-slide" type="button" aria-label="商品画像<?php echo (int) $index + 1; ?>を表示">

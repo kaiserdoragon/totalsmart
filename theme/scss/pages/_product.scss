@@ -8,24 +8,24 @@
   color: #25364a;
   overflow-wrap: anywhere;
 
-  // .ts-product__inner
-  &__inner {
+  // .ts-product--inner
+  &--inner {
     box-sizing: border-box;
     width: min(1350px, 100%);
     padding: 0 min(4vw, 25px);
     margin: auto;
   }
 
-  // .ts-product__intro
-  &__intro {
+  // .ts-product--intro
+  &--intro {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     margin-bottom: 8px;
   }
 
-  // .ts-product__summary
-  &__summary {
+  // .ts-product--summary
+  &--summary {
     h1 {
       font-size: clamp(24px, 3vw, 36px);
       font-weight: 700;
@@ -34,8 +34,8 @@
     }
   }
 
-  // .ts-product__lead
-  &__lead {
+  // .ts-product--lead
+  &--lead {
     margin-top: 6px;
     line-height: 1.9;
   }
@@ -101,14 +101,14 @@
     padding: 0;
   }
 
-  // .ts-gallery__main
-  &__main {
+  // .ts-gallery--main
+  &--main {
     aspect-ratio: 16 / 9;
     background: #fff;
   }
 
-  // .ts-gallery__empty
-  &__empty {
+  // .ts-gallery--empty
+  &--empty {
     display: grid;
     place-items: center;
     aspect-ratio: 16 / 9;
@@ -144,8 +144,8 @@
     right: 4px;
   }
 
-  // .ts-gallery__thumbs
-  &__thumbs {
+  // .ts-gallery--thumbs
+  &--thumbs {
     margin-top: clamp(12px, 2vw, 24px);
 
     .swiper-slide {
@@ -169,11 +169,11 @@
   &:not(:has(.swiper-initialized)) {
     .ts-prev,
     .ts-next,
-    .ts-gallery__thumbs {
+    .ts-gallery--thumbs {
       display: none;
     }
 
-    .ts-gallery__main {
+    .ts-gallery--main {
       overflow-x: auto;
       scroll-snap-type: x mandatory;
     }

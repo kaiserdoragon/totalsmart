@@ -1,7 +1,7 @@
 (() => {
   if (typeof Swiper === "undefined") return;
   document.querySelectorAll(".ts-gallery").forEach((root) => {
-    const strip = root.querySelector(".ts-gallery__thumbs");
+    const strip = root.querySelector(".ts-gallery--thumbs");
     if (!strip || strip.swiper) return;
 
     const buttons = strip.querySelectorAll("button");
@@ -14,7 +14,7 @@
       breakpoints: { 768: { slidesPerView: 5 } },
       a11y: { enabled: false },
     });
-    const main = new Swiper(root.querySelector(".ts-gallery__main"), {
+    const main = new Swiper(root.querySelector(".ts-gallery--main"), {
       speed,
       effect: "fade",
       fadeEffect: { crossFade: true },

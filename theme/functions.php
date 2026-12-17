@@ -741,9 +741,6 @@ add_action('wp_enqueue_scripts', function () {
     $enqueue('mytheme-scrollhint', 'css/scroll-hint.css',        ['mytheme-reset']);
     $enqueue('mytheme-theme',      'style.css', ['mytheme-reset', 'mytheme-swiper', 'mytheme-scrollhint']);
     $enqueue('mytheme-custom',     'css/style.css', ['mytheme-theme']);
-    if (is_singular('product')) {
-      $enqueue('ts-product-view', 'css/product.css', ['mytheme-custom']);
-    }
     return;
   }
 

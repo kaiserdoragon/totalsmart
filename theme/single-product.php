@@ -12,13 +12,13 @@ get_header();
     <?php get_template_part('include/common', 'breadcrumb'); ?>
   </div>
   <?php while (have_posts()) : the_post(); ?>
-    <article class="ts-product__inner">
-      <div class="ts-product__intro">
+    <article class="ts-product--inner">
+      <div class="ts-product--intro">
         <?php get_template_part('template-parts/product-gallery'); ?>
-        <div class="ts-product__summary">
+        <div class="ts-product--summary">
           <h1><?php echo esc_html(get_the_title()); ?></h1>
           <?php if (has_excerpt()) : ?>
-            <div class="ts-product__lead"><?php the_excerpt(); ?></div>
+            <div class="ts-product--lead"><?php the_excerpt(); ?></div>
           <?php endif; ?>
         </div>
       </div>
