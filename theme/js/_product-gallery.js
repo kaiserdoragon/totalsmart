@@ -5,8 +5,7 @@
     if (!strip || strip.swiper) return;
 
     const buttons = strip.querySelectorAll("button");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const speed = reduced ? 0 : 650;
+    const speed = 650;
     const thumbs = new Swiper(strip, {
       slidesPerView: 4,
       spaceBetween: 10,
@@ -20,7 +19,7 @@
       effect: "fade",
       fadeEffect: { crossFade: true },
       rewind: true,
-      autoplay: { enabled: !reduced, delay: 4000, disableOnInteraction: false },
+      autoplay: { enabled: true, delay: 4000, disableOnInteraction: false },
       thumbs: { swiper: thumbs },
       navigation: {
         prevEl: root.querySelector(".ts-prev"),
@@ -31,7 +30,7 @@
 
     const toggle = root.querySelector(".ts-toggle");
     function updateLabel() {
-      toggle.textContent = main.autoplay.running ? "一時停止" : "自動再生";
+      toggle.textContent = main.autoplay.running ? "一時停止" : "再開";
     }
     toggle.addEventListener("click", () => {
       if (main.autoplay.running) main.autoplay.stop();
