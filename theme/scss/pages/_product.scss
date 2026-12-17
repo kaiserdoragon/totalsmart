@@ -10,12 +10,10 @@
 
   // .ts-product__inner
   &__inner {
-    width: min(1120px, 90%);
-    margin: clamp(32px, 5vw, 72px) auto;
-
-    > .btn_link {
-      margin: 48px auto 0;
-    }
+    box-sizing: border-box;
+    width: min(1350px, 100%);
+    padding: 0 min(4vw, 25px);
+    margin: auto;
   }
 
   // .ts-product__intro
@@ -112,8 +110,8 @@
   // .ts-gallery__empty
   &__empty {
     display: grid;
-    aspect-ratio: 16 / 9;
     place-items: center;
+    aspect-ratio: 16 / 9;
     background: #f6f6f6;
   }
 
@@ -152,8 +150,8 @@
 
     .swiper-slide {
       align-self: flex-start;
-      aspect-ratio: 16 / 9;
       height: auto;
+      aspect-ratio: 16 / 9;
 
       &[aria-current="true"] {
         outline: 2px solid #0052a7;
