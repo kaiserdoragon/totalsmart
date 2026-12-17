@@ -25,7 +25,7 @@ function ts_render_product_gallery(WP_Post $post)
   $ids = is_array($images) ? wp_parse_id_list($images) : [];
   $ids = array_values(array_diff($ids, [(int) get_post_thumbnail_id($post)]));
   ?>
-  <p>1枚目はアイキャッチ画像です。ここには2枚目以降を追加してください。</p>
+  <p>先頭の画像から順にスライダーに表示します。アイキャッチ画像は商品詳細ページ上部に別途表示されます。</p>
   <p class="description">ドラッグまたは前後のボタンで並び替えられます。「外す」を押してもメディアライブラリには残ります。</p>
   <input type="hidden" name="ts_gallery_ids" value="<?php echo esc_attr(implode(',', $ids)); ?>">
   <ol class="ts-gallery-list">

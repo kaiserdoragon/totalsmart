@@ -3,6 +3,11 @@ defined('ABSPATH') || exit;
 get_header();
 ?>
 <main class="ts-product">
+  <?php if (has_post_thumbnail()) : ?>
+    <div class="eyecatch">
+      <?php the_post_thumbnail('full', ['fetchpriority' => 'high', 'loading' => 'eager']); ?>
+    </div>
+  <?php endif; ?>
   <div class="breadcrumbs--wrap">
     <?php get_template_part('include/common', 'breadcrumb'); ?>
   </div>

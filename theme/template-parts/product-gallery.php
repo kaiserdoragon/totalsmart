@@ -2,10 +2,10 @@
 defined('ABSPATH') || exit;
 $ids = get_post_meta(get_the_ID(), 'product_gallery', true);
 $ids = is_array($ids) ? $ids : [];
-array_unshift($ids, get_post_thumbnail_id());
+$cover_id = (int) get_post_thumbnail_id();
 $slides = [];
 foreach (wp_parse_id_list($ids) as $id) {
-  if (!$id || !wp_attachment_is_image($id) || 'trash' === get_post_status($id)) {
+  if (!$id || $id === $cover_id || !wp_attachment_is_image($id) || 'trash' === get_post_status($id)) {
     continue;
   }
   $alt = trim((string) get_post_meta($id, '_wp_attachment_image_alt', true));
