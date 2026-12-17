@@ -19,7 +19,7 @@
       effect: "fade",
       fadeEffect: { crossFade: true },
       rewind: true,
-      autoplay: { enabled: true, delay: 4000, disableOnInteraction: false },
+      autoplay: { delay: 4000, disableOnInteraction: false },
       thumbs: { swiper: thumbs },
       navigation: {
         prevEl: root.querySelector(".ts-prev"),
@@ -28,23 +28,14 @@
       a11y: { prevSlideMessage: "前の画像", nextSlideMessage: "次の画像" },
     });
 
-    const toggle = root.querySelector(".ts-toggle");
-    function updateLabel() {
-      toggle.textContent = main.autoplay.running ? "一時停止" : "再開";
-    }
-    toggle.addEventListener("click", () => {
-      if (main.autoplay.running) main.autoplay.stop();
-      else main.autoplay.start();
-      updateLabel();
-    });
-    updateLabel();
 
+    const counter = root.querySelector(".ts-count");
     function update() {
       buttons.forEach((button, i) => {
         button.setAttribute("aria-current", String(main.activeIndex === i));
         main.slides[i].setAttribute("aria-hidden", String(main.activeIndex !== i));
       });
-      root.querySelector(".ts-count").textContent = (main.activeIndex + 1) + " / " + buttons.length;
+      counter.textContent = (main.activeIndex + 1) + " / " + buttons.length;
     }
     buttons.forEach((button, i) => {
       button.addEventListener("click", () => main.slideTo(i));

@@ -79,11 +79,9 @@
       &:focus-visible { outline: 3px dashed #0052a7; outline-offset: -5px; }
     }
   }
-  .ts-controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 4px; }
-  .ts-count { grid-column: 2; font-size: 14px; }
-  .ts-toggle { justify-self: end; padding: 6px 10px; color: #0052a7; font-size: 14px; }
+  .ts-count { margin-top: 4px; text-align: center; font-size: 14px; }
   &:not(:has(.swiper-initialized)) {
-    .ts-prev, .ts-next, .ts-controls, .ts-gallery__thumbs { display: none; }
+    .ts-prev, .ts-next, .ts-count, .ts-gallery__thumbs { display: none; }
     .ts-gallery__main { overflow-x: auto; scroll-snap-type: x mandatory; }
     .swiper-slide { scroll-snap-align: start; }
   }
