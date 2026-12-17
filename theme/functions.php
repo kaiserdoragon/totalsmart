@@ -1699,3 +1699,36 @@ add_filter(
   10,
   2
 );
+
+
+// 1. product専用のタグ（カスタムタクソノミー）を追加
+add_action('init', function () {
+  register_taxonomy('product_tag', 'product', [
+    'label'             => '取り扱い商品タグ', // 管理画面に表示される名前
+    'hierarchical'      => false,     // falseでタグ形式（trueだとカテゴリー形式）
+    'public'            => true,
+    'show_ui'           => true,      // 管理画面にメニューを表示
+    'show_admin_column' => true,      // 投稿一覧にタグの列を表示
+    'show_in_rest'      => true,      // ブロックエディタ（Gutenberg）に表示
+  ]);
+});
+
+// 2. 管理画面の「product」一覧にタグの絞り込みドロップダウンを追加
+add_action('restrict_manage_posts', function ($post_type) {
+  if ($post_type !== 'product') {
+    return;
+  }
+  $taxonomy = 'product_tag';
+  $selected = isset($_GET[$taxonomy]) ? sanitize_text_field(wp_unslash($_GET[$taxonomy])) : '';
+
+  wp_dropdown_categories([
+    'show_option_all' => 'すべての商品タグ',
+    'taxonomy'        => $taxonomy,
+    'name'            => $taxonomy,
+    'orderby'         => 'name',
+    'selected'        => $selected,
+    'show_count'      => true,
+    'hide_empty'      => false,
+    'value_field'     => 'slug',
+  ]);
+});

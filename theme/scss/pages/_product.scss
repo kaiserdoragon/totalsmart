@@ -6,6 +6,12 @@
 // ---------------------------------------------
 
 .product_page {
+  .category_list {
+    li {
+      max-width: 200px;
+    }
+  }
+
   // .product_page--inner
   &--inner {
     display: grid;
@@ -18,16 +24,21 @@
     }
 
     h2 {
+      margin-bottom: 15px;
       font-size: var(--fz20);
-      font-weight: 700;
-      color: #0052a7;
-      overflow-wrap: anywhere;
+      font-weight: 800;
+      color: #00458d;
     }
 
     @include max-mq {
       grid-template-columns: 1fr;
       row-gap: 30px;
     }
+  }
+
+  // .product_page--tag
+  &--tag {
+    font-size: var(--fz16);
   }
 
   // .product_page--image
@@ -43,9 +54,31 @@
   &--cat {
     display: inline-block;
     padding: 2px 10px;
-    margin-bottom: 5px;
+    margin-bottom: 15px;
     font-size: var(--fz14);
-    background: #eef6ff;
+    color: #0052a7;
+    background: #e1f1ff;
+    border-radius: 100px;
+  }
+
+  // .product_page--excerpt
+  &--excerpt {
+    padding-bottom: 30px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #0052a7;
+  }
+
+  // .product_page--btn
+  &--btn {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: 200px;
+    padding: 10px 0 10px 31px;
+    margin: auto;
+    color: #fff;
+    background: url(../img/product/triangle.png) no-repeat right 30px center / 8%, #13a3ff;
+    border-radius: 100px;
   }
 }
 

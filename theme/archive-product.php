@@ -62,7 +62,7 @@ get_header();
   </div>
 
   <div class="archive_page">
-    <div class="container -md">
+    <div class="container -lg">
       <section>
         <h1 class="ttl">
           <?php echo esc_html($ts_doc_title); ?>
@@ -143,6 +143,11 @@ get_header();
               ?>
               <li>
                 <a href="<?php echo esc_url(get_permalink()); ?>">
+                  <?php if ('' !== $top_term_name) : ?>
+                    <span class="product_page--cat">
+                      <?php echo esc_html($top_term_name); ?>
+                    </span>
+                  <?php endif; ?>
                   <div class="product_page--image">
                     <?php if (has_post_thumbnail()) : ?>
                       <?php
@@ -162,14 +167,30 @@ get_header();
                         decoding="async">
                     <?php endif; ?>
                   </div>
+                  <?php
+                  $terms = get_the_terms(get_the_ID(), 'product_tag');
 
-                  <?php if ('' !== $top_term_name) : ?>
-                    <span class="product_page--cat">
-                      <?php echo esc_html($top_term_name); ?>
-                    </span>
+                  if ($terms && ! is_wp_error($terms)) : ?>
+                    <div class="product_page--tag">
+                      <?php foreach ($terms as $term) : ?>
+                        <span><?php echo esc_html($term->name); ?></span>
+                      <?php endforeach; ?>
+                    </div>
                   <?php endif; ?>
-
                   <h2><?php echo esc_html(get_the_title()); ?></h2>
+                  <?php if (has_excerpt()) : ?>
+                    <p class="product_page--excerpt">
+                      <?php
+                      // 80 ＝ 全角で約40文字分（半角は1、全角は2でカウントされます）
+                      $excerpt = mb_strimwidth(get_the_excerpt(), 0, 80, '', 'UTF-8');
+                      echo nl2br(esc_html($excerpt));
+                      ?>
+                    </p>
+                  <?php endif; ?>
+                  <span class="product_page--btn">詳細はこちら</span>
+
+
+
                 </a>
               </li>
             <?php endwhile; ?>
