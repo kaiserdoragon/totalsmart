@@ -45,7 +45,6 @@ $count = count($slides);
           <?php endforeach; ?>
         </div>
       </div>
-      <p class="ts-count">1 / <?php echo (int) $count; ?></p>
     <?php endif; ?>
   <?php endif; ?>
 </div>

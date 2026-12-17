@@ -28,14 +28,11 @@
       a11y: { prevSlideMessage: "前の画像", nextSlideMessage: "次の画像" },
     });
 
-
-    const counter = root.querySelector(".ts-count");
     function update() {
       buttons.forEach((button, i) => {
         button.setAttribute("aria-current", String(main.activeIndex === i));
         main.slides[i].setAttribute("aria-hidden", String(main.activeIndex !== i));
       });
-      counter.textContent = (main.activeIndex + 1) + " / " + buttons.length;
     }
     buttons.forEach((button, i) => {
       button.addEventListener("click", () => main.slideTo(i));
