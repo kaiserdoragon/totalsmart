@@ -3,11 +3,10 @@ defined('ABSPATH') || exit;
 get_header();
 ?>
 <main class="ts-product">
-  <?php if (has_post_thumbnail()) : ?>
-    <div class="eyecatch">
-      <?php the_post_thumbnail('full', ['fetchpriority' => 'high', 'loading' => 'eager']); ?>
-    </div>
-  <?php endif; ?>
+  <div class="eyecatch">
+    <div><?php the_title(); ?></div>
+    <img src="<?php echo esc_url(get_template_directory_uri()); ?>/img/page/eyecatch_service.jpg" alt="" width="1920" height="600" fetchpriority="high" decoding="async">
+  </div>
 
   <?php while (have_posts()) : the_post(); ?>
     <div class="breadcrumbs--wrap">

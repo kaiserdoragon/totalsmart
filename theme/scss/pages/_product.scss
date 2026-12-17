@@ -32,16 +32,10 @@
 
   // .product_page--image
   &--image {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 16 / 9;
-    margin-bottom: 10px;
-    background: #f6f6f6;
-
     img {
       width: 100%;
-      height: 100%;
-      object-fit: contain;
+      aspect-ratio: 345 / 220;
+      object-fit: cover;
     }
   }
 

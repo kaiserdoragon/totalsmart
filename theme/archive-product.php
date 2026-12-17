@@ -97,18 +97,18 @@ get_header();
           <ul class="category_list">
             <li<?php echo !$ts_is_tax ? ' class="is-active"' : ''; ?>>
               <a href="<?php echo esc_url($ts_archive_base_url); ?>">すべて</a>
-            </li>
+              </li>
 
-            <?php foreach ($ts_product_terms as $ts_product_term) : ?>
-              <?php $ts_product_term_url = get_term_link($ts_product_term); ?>
-              <?php if (!is_wp_error($ts_product_term_url)) : ?>
-                <li<?php echo is_tax($ts_taxonomy_slug, $ts_product_term->term_id) ? ' class="is-active"' : ''; ?>>
-                  <a href="<?php echo esc_url($ts_product_term_url); ?>">
-                    <?php echo esc_html($ts_product_term->name); ?>
-                  </a>
-                </li>
-              <?php endif; ?>
-            <?php endforeach; ?>
+              <?php foreach ($ts_product_terms as $ts_product_term) : ?>
+                <?php $ts_product_term_url = get_term_link($ts_product_term); ?>
+                <?php if (!is_wp_error($ts_product_term_url)) : ?>
+                  <li<?php echo is_tax($ts_taxonomy_slug, $ts_product_term->term_id) ? ' class="is-active"' : ''; ?>>
+                    <a href="<?php echo esc_url($ts_product_term_url); ?>">
+                      <?php echo esc_html($ts_product_term->name); ?>
+                    </a>
+                    </li>
+                  <?php endif; ?>
+                <?php endforeach; ?>
           </ul>
         <?php endif; ?>
 
@@ -153,7 +153,13 @@ get_header();
                       ]);
                       ?>
                     <?php else : ?>
-                      <span>商品画像は準備中です</span>
+                      <img
+                        src="<?php echo esc_url(get_theme_file_uri('/img/top/information.jpg')); ?>"
+                        alt=""
+                        width="345"
+                        height="220"
+                        loading="lazy"
+                        decoding="async">
                     <?php endif; ?>
                   </div>
 
