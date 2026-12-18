@@ -25,12 +25,6 @@ get_header();
       <h1 class="ts-product--ttl"><?php echo esc_html(get_the_title()); ?></h1>
       <?php if ($ts_product_public) : ?>
         <?php $ts_categories = get_the_term_list($ts_product_id, 'product_item', '', '、'); ?>
-        <?php if (is_string($ts_categories) && '' !== $ts_categories) : ?>
-          <p class="u-mb30">カテゴリー　<?php echo wp_kses_post($ts_categories); ?></p>
-        <?php endif; ?>
-        <?php if (has_excerpt() && '' !== $ts_summary) : ?>
-          <p class="u-mb30"><?php echo nl2br(esc_html(wp_strip_all_tags($ts_product_excerpt))); ?></p>
-        <?php endif; ?>
         <?php get_template_part('template-parts/product-gallery'); ?>
       <?php endif; ?>
       <div class="ts-product--content">
