@@ -26,7 +26,7 @@ function ts_render_product_gallery(WP_Post $post)
   $ids = array_values(array_diff($ids, [(int) get_post_thumbnail_id($post)]));
   ?>
   <p><strong>推奨画像サイズ：横1,920 × 縦1,080 px（16:9）</strong><br>画像はすべて16:9に揃えてください。比率が異なると、表示時に上下または左右が切り取られます。</p>
-  <p>先頭の画像から順にスライダーに表示します。アイキャッチ画像は商品詳細ページ上部に別途表示されます。</p>
+  <p>商品詳細ではアイキャッチ画像が自動で1枚目に表示されます。追加画像は下の並び順で続きます。アイキャッチ画像が未設定の場合は、追加画像の先頭が1枚目になります。</p>
   <p class="description">ドラッグまたは前後のボタンで並び替えられます。「外す」を押してもメディアライブラリには残ります。</p>
   <input type="hidden" name="ts_gallery_ids" value="<?php echo esc_attr(implode(',', $ids)); ?>">
   <ol class="ts-gallery-list">
