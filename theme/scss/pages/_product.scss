@@ -89,8 +89,17 @@
 // ---------------------------------------------
 
 .ts-product {
-  color: #25364a;
-  overflow-wrap: anywhere;
+  .eyecatch--ttl {
+    font-size: var(--fz60);
+
+    @media (width <= 1200px) {
+      font-size: var(--fz55);
+    }
+
+    @include max-mq {
+      font-size: var(--fz40);
+    }
+  }
 
   // .ts-product--ttl
   &--ttl {

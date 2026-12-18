@@ -13,7 +13,7 @@ get_header();
 ?>
 <main class="ts-product">
   <div class="eyecatch">
-    <div><?php the_title(); ?></div>
+    <div class="eyecatch--ttl"><?php the_title(); ?></div>
     <img src="<?php echo esc_url(get_template_directory_uri()); ?>/img/page/eyecatch_service.jpg" alt="" width="1920" height="600" fetchpriority="high" decoding="async">
   </div>
 
