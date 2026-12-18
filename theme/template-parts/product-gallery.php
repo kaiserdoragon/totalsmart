@@ -36,8 +36,7 @@ $count = count($slides);
     <div class="swiper ts-gallery--main">
       <div class="swiper-wrapper">
         <?php foreach ($slides as $image) : ?>
-          <div class="swiper-slide"><?php echo $image; // wp_get_attachment_image の出力。 
-                                    ?></div>
+          <div class="swiper-slide"><?php echo $image; ?></div>
         <?php endforeach; ?>
       </div>
       <?php if ($count > 1) : ?>
@@ -49,7 +48,7 @@ $count = count($slides);
       <div class="swiper ts-gallery--thumbs">
         <div class="swiper-wrapper">
           <?php foreach (array_keys($slides) as $index => $id) : ?>
-            <button class="swiper-slide" type="button" aria-label="商品画像<?php echo (int) $index + 1; ?>を表示">
+            <button class="swiper-slide" type="button" aria-label="商品画像<?php echo $index + 1; ?>を表示">
               <?php echo wp_get_attachment_image($id, 'medium', false, ['alt' => '', 'loading' => 'lazy']); ?>
             </button>
           <?php endforeach; ?>
@@ -58,36 +57,3 @@ $count = count($slides);
     <?php endif; ?>
   <?php endif; ?>
 </div>
-
-<section class="ts-product--features">
-  <h2>商品の特徴</h2>
-  <ul>
-    <li>
-      <img src="../../wp-content/themes/theme/img/product/test1.jpg" alt="" width="290" height="200" fetchpriority="high" decoding="async">
-      <h3>店舗にオフィスの空調環境</h3>
-      <p>
-        店舗にオフィスの空調環境を快
-        適にする、天井埋込タイプの業
-        務用エアコンです
-      </p>
-    </li>
-    <li>
-      <img src="../../wp-content/themes/theme/img/product/test1.jpg" alt="" width="290" height="200" fetchpriority="high" decoding="async">
-      <h3>店舗にオフィスの空調環境</h3>
-      <p>
-        店舗にオフィスの空調環境を快
-        適にする、天井埋込タイプの業
-        務用エアコンです
-      </p>
-    </li>
-    <li>
-      <img src="../../wp-content/themes/theme/img/product/test1.jpg" alt="" width="290" height="200" fetchpriority="high" decoding="async">
-      <h3>店舗にオフィスの空調環境</h3>
-      <p>
-        店舗にオフィスの空調環境を快
-        適にする、天井埋込タイプの業
-        務用エアコンです
-      </p>
-    </li>
-  </ul>
-</section>

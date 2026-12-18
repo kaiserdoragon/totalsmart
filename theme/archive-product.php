@@ -75,25 +75,21 @@ get_header();
           'hide_empty' => false,
         ]);
 
-        if (!empty($ts_product_terms) && !is_wp_error($ts_product_terms)) {
-          $ts_product_other_terms = [];
-          $ts_product_terms = array_values(array_filter(
-            $ts_product_terms,
-            function ($ts_product_term) use (&$ts_product_other_terms) {
-              if ('その他' === trim($ts_product_term->name)) {
-                $ts_product_other_terms[] = $ts_product_term;
-                return false;
-              }
-
-              return true;
-            }
-          ));
-
-          $ts_product_terms = array_merge($ts_product_terms, $ts_product_other_terms);
+        if (!is_array($ts_product_terms)) {
+          $ts_product_terms = [];
         }
+
+        $ts_product_other_terms = [];
+        foreach ($ts_product_terms as $key => $ts_product_term) {
+          if ('その他' === trim($ts_product_term->name)) {
+            $ts_product_other_terms[] = $ts_product_term;
+            unset($ts_product_terms[$key]);
+          }
+        }
+        $ts_product_terms = array_merge($ts_product_terms, $ts_product_other_terms);
         ?>
 
-        <?php if (!empty($ts_product_terms) && !is_wp_error($ts_product_terms)) : ?>
+        <?php if ($ts_product_terms) : ?>
           <ul class="category_list">
             <li<?php echo !$ts_is_tax ? ' class="is-active"' : ''; ?>>
               <a href="<?php echo esc_url($ts_archive_base_url); ?>">すべて</a>
@@ -114,7 +110,6 @@ get_header();
 
         <?php
         $ts_item_list_elements = [];
-        $ts_position = 0;
         ?>
 
         <?php if (have_posts()) : ?>
@@ -131,18 +126,19 @@ get_header();
                 $top_term_name = $root instanceof WP_Term ? $root->name : $term->name;
               }
 
-              $ts_position++;
+              $ts_product_url = get_permalink();
+              $ts_product_title = get_the_title();
               $ts_item_list_elements[] = [
                 '@type'    => 'ListItem',
-                'position' => $ts_position,
+                'position' => count($ts_item_list_elements) + 1,
                 'item'     => [
-                  '@id'  => get_permalink(),
-                  'name' => get_the_title(),
+                  '@id'  => $ts_product_url,
+                  'name' => $ts_product_title,
                 ],
               ];
               ?>
               <li>
-                <a href="<?php echo esc_url(get_permalink()); ?>">
+                <a href="<?php echo esc_url($ts_product_url); ?>">
                   <?php if ('' !== $top_term_name) : ?>
                     <span class="product_page--cat">
                       <?php echo esc_html($top_term_name); ?>
@@ -177,9 +173,8 @@ get_header();
                       <?php endforeach; ?>
                     </div>
                   <?php endif; ?>
-                  <h2><?php echo esc_html(get_the_title()); ?></h2>
+                  <h2><?php echo esc_html($ts_product_title); ?></h2>
 
-                  <!--Custom Post Type UIのサポートのの「抜粋」にチェックを入れて発動する-->
                   <?php if (has_excerpt()) : ?>
                     <p class="product_page--excerpt">
                       <?php
@@ -190,9 +185,6 @@ get_header();
                     </p>
                   <?php endif; ?>
                   <span class="product_page--btn">詳細はこちら</span>
-
-
-
                 </a>
               </li>
             <?php endwhile; ?>
