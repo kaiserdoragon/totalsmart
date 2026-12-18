@@ -94,16 +94,29 @@
 
   // .ts-product--ttl
   &--ttl {
-    font-size: clamp(24px, 3vw, 36px);
-    font-weight: 700;
-    line-height: 1.4;
-    color: #0052a7;
+    position: relative;
+    margin-bottom: 15px;
+    font-size: var(--fz40);
+    font-weight: 800;
+    color: #ffff;
+    text-align: center;
+    background: #0052a7;
+
+    &::after {
+      position: absolute;
+      top: 0;
+      left: 25px;
+      width: 7px;
+      height: 100%;
+      content: "";
+      background: #fff;
+    }
   }
 
   // .ts-product--inner
   &--inner {
     box-sizing: border-box;
-    width: min(1250px, 100%);
+    width: min(950px, 100%);
     padding: 60px min(4vw, 25px) 120px;
     margin: auto;
   }
@@ -132,6 +145,71 @@
         font-weight: 700;
         background: #eef6ff;
       }
+    }
+  }
+
+  // .ts-product--features
+  &--features {
+    margin-top: 80px;
+
+    h2 {
+      position: relative;
+      margin-bottom: 60px;
+      font-size: var(--fz30);
+      font-weight: 800;
+      color: #0052a7;
+
+      &::after {
+        position: absolute;
+        bottom: -9px;
+        left: 0;
+        width: 40px;
+        height: 3px;
+        content: "";
+        background: #0052a7;
+      }
+    }
+
+    ul {
+      position: relative;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      justify-content: center;
+      counter-reset: item;
+    }
+
+    li {
+      position: relative;
+      width: calc((100% - 30px) / 3);
+
+      &::before {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 60px;
+        font-weight: 800;
+        color: #fff;
+        text-align: center;
+        content: counter(item, decimal-leading-zero);
+        counter-increment: item;
+        background: #f07;
+      }
+    }
+
+    img {
+      display: block;
+      margin-bottom: 15px;
+    }
+
+    h3 {
+      padding-bottom: 5px;
+      margin-bottom: 15px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #0052a7;
+      text-align: center;
+      border-bottom: 1px solid #b5d9ff;
     }
   }
 }
@@ -263,3 +341,6 @@
     }
   }
 }
+
+
+

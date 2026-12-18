@@ -58,3 +58,36 @@ $count = count($slides);
     <?php endif; ?>
   <?php endif; ?>
 </div>
+
+<section class="ts-product--features">
+  <h2>商品の特徴</h2>
+  <ul>
+    <li>
+      <img src="../../wp-content/themes/theme/img/product/test1.jpg" alt="" width="290" height="200" fetchpriority="high" decoding="async">
+      <h3>店舗にオフィスの空調環境</h3>
+      <p>
+        店舗にオフィスの空調環境を快
+        適にする、天井埋込タイプの業
+        務用エアコンです
+      </p>
+    </li>
+    <li>
+      <img src="../../wp-content/themes/theme/img/product/test1.jpg" alt="" width="290" height="200" fetchpriority="high" decoding="async">
+      <h3>店舗にオフィスの空調環境</h3>
+      <p>
+        店舗にオフィスの空調環境を快
+        適にする、天井埋込タイプの業
+        務用エアコンです
+      </p>
+    </li>
+    <li>
+      <img src="../../wp-content/themes/theme/img/product/test1.jpg" alt="" width="290" height="200" fetchpriority="high" decoding="async">
+      <h3>店舗にオフィスの空調環境</h3>
+      <p>
+        店舗にオフィスの空調環境を快
+        適にする、天井埋込タイプの業
+        務用エアコンです
+      </p>
+    </li>
+  </ul>
+</section>
