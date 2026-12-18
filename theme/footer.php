@@ -47,6 +47,10 @@
       <ul role="navigation" aria-label="フッターナビゲーション">
         <li><a href="<?php echo esc_url(home_url('/business/')); ?>">事業内容</a></li>
         <li><a href="<?php echo esc_url(home_url('/service/')); ?>">サービス</a></li>
+        <?php $ts_product_archive = get_post_type_archive_link('product'); ?>
+        <?php if ($ts_product_archive && !empty(wp_count_posts('product')->publish)) : ?>
+          <li><a href="<?php echo esc_url($ts_product_archive); ?>">取り扱い商品</a></li>
+        <?php endif; ?>
         <li><a href="<?php echo esc_url(home_url('/introduction/')); ?>">導入実績</a></li>
         <li><a href="<?php echo esc_url(home_url('/company/')); ?>">会社概要</a></li>
         <li><a href="<?php echo esc_url(home_url('/recruit/')); ?>">採用情報</a></li>

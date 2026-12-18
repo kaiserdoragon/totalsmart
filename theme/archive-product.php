@@ -15,13 +15,18 @@ $ts_archive_url         = is_string($ts_term_url) ? $ts_term_url : $ts_archive_b
 $ts_doc_title           = ($ts_is_tax && $ts_current_term instanceof WP_Term)
   ? $ts_current_term->name . 'の取り扱い商品'
   : $ts_archive_title;
-$ts_archive_description = ($ts_is_tax && $ts_current_term instanceof WP_Term)
-  ? $ts_current_term->name . 'に関する取り扱い商品一覧ページです。'
-  : '取り扱い商品一覧ページです。';
+$ts_intro = $ts_current_term instanceof WP_Term
+  ? wp_strip_all_tags(strip_shortcodes($ts_current_term->description))
+  : '店舗・オフィス向けの取り扱い商品をカテゴリー別にご覧いただけます。設置環境に合わせた商品選びや導入についてご相談ください。';
+$ts_archive_description = ts_normalize_meta_text($ts_intro);
+if ('' === $ts_archive_description) {
+  $ts_archive_description = $ts_doc_title . '一覧です。各商品の詳細や導入についてご相談いただけます。';
+}
 $ts_site_name           = get_bloginfo('name');
 
 $ts_current_paged = max(1, (int) get_query_var('paged'));
 if ($ts_current_paged > 1) {
+  $ts_archive_description = $ts_current_paged . 'ページ目｜' . $ts_archive_description;
   $ts_archive_url = get_pagenum_link($ts_current_paged, false);
 }
 $ts_page_title = $ts_doc_title . ($ts_current_paged > 1 ? ' ' . $ts_current_paged . 'ページ目' : '');
@@ -68,6 +73,9 @@ get_header();
           <?php echo esc_html($ts_doc_title); ?>
           <span><?php echo esc_html(strtoupper($ts_archive_slug)); ?></span>
         </h1>
+        <?php if (1 === $ts_current_paged && '' !== trim($ts_intro)) : ?>
+          <p class="ttl--lead"><?php echo esc_html($ts_intro); ?></p>
+        <?php endif; ?>
 
         <?php
         $ts_product_terms = get_terms([
