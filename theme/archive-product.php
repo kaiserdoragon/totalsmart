@@ -178,6 +178,8 @@ get_header();
                     </div>
                   <?php endif; ?>
                   <h2><?php echo esc_html(get_the_title()); ?></h2>
+
+                  <!--Custom Post Type UIのサポートのの「抜粋」にチェックを入れて発動する-->
                   <?php if (has_excerpt()) : ?>
                     <p class="product_page--excerpt">
                       <?php
