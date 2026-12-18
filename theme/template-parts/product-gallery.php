@@ -3,9 +3,12 @@ defined('ABSPATH') || exit;
 $ids = get_post_meta(get_the_ID(), 'product_gallery', true);
 $ids = is_array($ids) ? $ids : [];
 $cover_id = (int) get_post_thumbnail_id();
+if ($cover_id) {
+  array_unshift($ids, $cover_id);
+}
 $slides = [];
 foreach (wp_parse_id_list($ids) as $id) {
-  if (!$id || $id === $cover_id || !wp_attachment_is_image($id) || 'trash' === get_post_status($id)) {
+  if (!$id || !wp_attachment_is_image($id) || 'trash' === get_post_status($id)) {
     continue;
   }
   $alt = trim((string) get_post_meta($id, '_wp_attachment_image_alt', true));
