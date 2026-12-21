@@ -103,7 +103,8 @@
 
   // .ts-product--ttl
   &--ttl {
-    position: relative;
+    box-sizing: border-box;
+    padding: 5px 20px 10px;
     margin-bottom: 15px;
     font-size: var(--fz40);
     font-weight: 800;
@@ -111,14 +112,8 @@
     text-align: center;
     background: #0052a7;
 
-    &::after {
-      position: absolute;
-      top: 0;
-      left: 25px;
-      width: 7px;
-      height: 100%;
-      content: "";
-      background: #fff;
+    @include max-mq {
+      font-size: var(--fz35);
     }
   }
 
@@ -182,6 +177,7 @@
     ul {
       position: relative;
       display: flex;
+      flex-wrap: wrap;
       gap: 15px;
       align-items: center;
       justify-content: center;
@@ -219,6 +215,87 @@
       color: #0052a7;
       text-align: center;
       border-bottom: 1px solid #b5d9ff;
+    }
+
+    tr {
+      &:first-child {
+        th {
+          border-top: 1px solid #e9e9e9;
+          border-bottom: 1px solid #e9e9e9;
+        }
+      }
+
+      &:last-child {
+        td {
+          border-top: none;
+          border-bottom: 1px solid #e9e9e9;
+        }
+      }
+    }
+
+    th {
+      width: 280px;
+      padding: 25px;
+      font-weight: 800;
+      color: #0052a7;
+      vertical-align: middle;
+      background: #f5faff;
+      border-bottom: 1px solid #e9e9e9;
+      border-left: 1px solid #e9e9e9;
+    }
+
+    td {
+      padding: 25px;
+      border-top: 1px solid #e9e9e9;
+      border-right: 1px solid #e9e9e9;
+    }
+
+    @include max-mq {
+      ul {
+        display: block;
+      }
+
+      li {
+        width: 100%;
+
+        &:not(:last-child) {
+          margin-bottom: 60px;
+        }
+      }
+
+      img {
+        width: 100%;
+        margin: 0 auto 15px;
+      }
+
+      tr {
+        &:first-child {
+          th {
+            border: none;
+          }
+        }
+
+        &:last-child {
+          td {
+            border-top: none;
+            border-bottom: 1px solid #e9e9e9;
+          }
+        }
+      }
+
+      th,
+      td {
+        display: block;
+      }
+
+      th {
+        width: 100%;
+        border: none;
+      }
+
+      td {
+        border: none;
+      }
     }
   }
 }
