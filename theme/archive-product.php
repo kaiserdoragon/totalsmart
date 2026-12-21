@@ -17,7 +17,7 @@ $ts_doc_title           = ($ts_is_tax && $ts_current_term instanceof WP_Term)
   : $ts_archive_title;
 $ts_intro = $ts_current_term instanceof WP_Term
   ? wp_strip_all_tags(strip_shortcodes($ts_current_term->description))
-  : '店舗・オフィス向けの取り扱い商品をカテゴリー別にご覧いただけます。設置環境に合わせた商品選びや導入についてご相談ください。';
+  : '店舗・オフィス向けの取り扱い商品をカテゴリー別にご覧いただけます。<br>設置環境に合わせた商品選びや導入についてご相談ください。';
 $ts_archive_description = ts_normalize_meta_text($ts_intro);
 if ('' === $ts_archive_description) {
   $ts_archive_description = $ts_doc_title . '一覧です。各商品の詳細や導入についてご相談いただけます。';
@@ -74,7 +74,7 @@ get_header();
           <span><?php echo esc_html(strtoupper($ts_archive_slug)); ?></span>
         </h1>
         <?php if (1 === $ts_current_paged && '' !== trim($ts_intro)) : ?>
-          <p class="ttl--lead"><?php echo esc_html($ts_intro); ?></p>
+          <p class="ttl--lead"><?php echo wp_kses($ts_intro, ['br' => ['class' => true]]); ?></p>
         <?php endif; ?>
 
         <?php
