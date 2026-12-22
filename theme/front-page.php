@@ -409,32 +409,7 @@ $home_schema = [
         取り扱い商品
         <span>PRODUCT</span>
       </h2>
-      <?php
-      // トップページの商品取得件数・並び順。
-      $ts_products = new WP_Query([
-        'post_type'      => 'product',
-        'post_status'    => 'publish',
-        'posts_per_page' => 15,
-        'orderby'        => ['date' => 'DESC', 'ID' => 'DESC'],
-        'no_found_rows'  => true,
-      ]);
-      ?>
-      <?php if ($ts_products->have_posts()) : ?>
-        <div class="product-slider" role="region" aria-label="取り扱い商品">
-          <div class="swiper">
-            <ul class="swiper-wrapper">
-              <?php while ($ts_products->have_posts()) : $ts_products->the_post(); ?>
-                <li class="swiper-slide">
-                  <?php get_template_part('template-parts/product-card'); ?>
-                </li>
-              <?php endwhile; ?>
-            </ul>
-          </div>
-          <button type="button" class="swiper-button-prev" aria-label="前の商品" hidden></button>
-          <button type="button" class="swiper-button-next" aria-label="次の商品" hidden></button>
-        </div>
-        <?php wp_reset_postdata(); ?>
-      <?php endif; ?>
+      
       <a class="btn_link" href="<?php echo esc_url(home_url('/product/')); ?>">取り扱い商品一覧を見る</a>
     </div>
   </section>
