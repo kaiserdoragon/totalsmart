@@ -422,7 +422,7 @@ $home_schema = [
       <?php if ($ts_products->have_posts()) : ?>
         <div class="product-slider" role="region" aria-label="取り扱い商品">
           <div class="swiper">
-            <ul class="swiper-wrapper product_page--item">
+            <ul class="swiper-wrapper">
               <?php while ($ts_products->have_posts()) : $ts_products->the_post(); ?>
                 <li class="swiper-slide">
                   <?php get_template_part('template-parts/product-card'); ?>

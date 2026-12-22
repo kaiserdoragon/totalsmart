@@ -1046,13 +1046,6 @@
     padding: 0 calc(clamp(32px, 4vw, 44px) + 4px);
     margin: clamp(24px, 4vw, 48px) 0;
 
-    .product_page--item {
-      display: flex;
-      gap: 0;
-      padding: 0;
-      margin: 0;
-    }
-
     .swiper-slide {
       display: flex;
       min-width: 0;
@@ -1064,8 +1057,17 @@
         flex-direction: column;
         width: 100%;
         padding: clamp(12px, 1.4vw, 25px);
+        background: #f6f6f6;
+        border: 3px solid #000;
         overflow-wrap: anywhere;
       }
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #00458d;
     }
 
     .product_page--cat {
