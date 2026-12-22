@@ -41,7 +41,9 @@
       allowTouchMove: movable,
       navigation: { prevEl, nextEl },
       a11y: { prevSlideMessage: '前の商品', nextSlideMessage: '次の商品' },
-      autoplay: movable && !reducedMotion.matches ? {
+      // 動きを減らす設定では横移動の演出だけを省き、商品は自動で切り替える。
+      autoplay: movable ? {
+        waitForTransition: !reducedMotion.matches,
         delay: settings.delay,
         disableOnInteraction: false,
       } : false,
