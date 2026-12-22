@@ -481,6 +481,7 @@ $home_schema = [
           </div>
           <button type="button" class="swiper-button-prev" aria-label="前の商品"></button>
           <button type="button" class="swiper-button-next" aria-label="次の商品"></button>
+          <div class="swiper-pagination"></div>
         </div>
         <?php wp_reset_postdata(); ?>
       <?php else : ?>

@@ -52,9 +52,16 @@ const productslider = new Swiper(".product .swiper", {
     nextEl: ".product .swiper-button-next",
   },
 
+  // スライダー下の点
+  pagination: {
+    el: ".product .swiper-pagination",
+    clickable: true,
+  },
+
   a11y: {
     prevSlideMessage: "前の商品",
     nextSlideMessage: "次の商品",
+    paginationBulletMessage: "{{index}}番目の商品を表示",
   },
 
   breakpoints: {
