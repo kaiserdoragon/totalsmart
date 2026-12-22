@@ -397,6 +397,25 @@ $home_schema = [
   </section>
 
 
+
+    <?php
+  /**
+   * 取り扱い商品
+   */
+  ?>
+  <section class="product sec bg_white">
+    <div class="product--inner">
+      <h2 class="ttl">
+        取り扱い商品
+        <span>PRODUCT</span>
+      </h2>
+      
+      <a class="btn_link" href="<?php echo esc_url(home_url('/product/')); ?>">取り扱い商品一覧を見る</a>
+    </div>
+  </section>
+
+
+
   <?php
   /**
    * 注目情報
