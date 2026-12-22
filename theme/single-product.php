@@ -5,8 +5,7 @@ $ts_product_name = wp_strip_all_tags(get_the_title($ts_product_id));
 $ts_product_public = !post_password_required($ts_product_id);
 if ($ts_product_public) {
   // 管理画面のSEO設定は共通ヘッダーで優先される。
-  $ts_product_excerpt = get_the_excerpt($ts_product_id);
-  $ts_summary = ts_normalize_meta_text($ts_product_excerpt);
+  $ts_summary = ts_normalize_meta_text(get_the_excerpt($ts_product_id));
   $GLOBALS['ts_meta_description_override'] = $ts_summary ?: $ts_product_name . 'の詳細ページです。商品選びや導入についてトータルスマートにご相談ください。';
 }
 get_header();
@@ -24,7 +23,6 @@ get_header();
     <article class="ts-product--inner">
       <h1 class="ts-product--ttl"><?php echo esc_html(get_the_title()); ?></h1>
       <?php if ($ts_product_public) : ?>
-        <?php $ts_categories = get_the_term_list($ts_product_id, 'product_item', '', '、'); ?>
         <?php get_template_part('template-parts/product-gallery'); ?>
       <?php endif; ?>
       <div class="ts-product--content">
