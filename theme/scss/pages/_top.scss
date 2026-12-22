@@ -1122,32 +1122,32 @@
   @include max-mq {
     // .product--slider
     &--slider {
-      margin: 0 calc(-1 * min(4vw, 25px)) 100px; // 左右のカードを画面の端で見切れさせる
+      margin: 90px calc(-1 * min(4vw, 25px)) 100px; // 左右のカードを画面の端で見切れさせる
     }
 
     .swiper-slide a {
       padding: 15px;
     }
 
+    // 矢印は見出しの下の中央に並べる
     .swiper-button-prev,
     .swiper-button-next {
-      top: 50%;
-      width: 32px;
-      height: 32px;
-      transform: translateY(-50%);
+      top: -57px;
+      width: 40px;
+      height: 40px;
 
       &::after {
-        font-size: 14px;
+        font-size: 16px;
       }
     }
 
     .swiper-button-prev {
       right: auto;
-      left: 5px;
+      left: calc(50% - 45px);
     }
 
     .swiper-button-next {
-      right: 5px;
+      right: calc(50% - 45px);
     }
   }
 }
