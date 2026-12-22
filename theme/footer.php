@@ -47,7 +47,7 @@
       <ul role="navigation" aria-label="フッターナビゲーション">
         <li><a href="<?php echo esc_url(home_url('/business/')); ?>">事業内容</a></li>
         <li><a href="<?php echo esc_url(home_url('/service/')); ?>">サービス一覧</a></li>
-        <li><a href="<?php echo esc_url(home_url('/product/')); ?>">取り扱い商品</a></li>
+        <!-- <li><a href="<?php echo esc_url(home_url('/product/')); ?>">取り扱い商品</a></li> -->
         <li><a href="<?php echo esc_url(home_url('/introduction/')); ?>">導入実績</a></li>
         <li><a href="<?php echo esc_url(home_url('/company/')); ?>">会社概要</a></li>
         <li><a href="<?php echo esc_url(home_url('/recruit/')); ?>">採用情報</a></li>

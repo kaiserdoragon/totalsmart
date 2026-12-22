@@ -67,7 +67,7 @@ get_header();
   </div>
 
   <div class="archive_page">
-    <div class="container -lg">
+    <div class="product_page--inner">
       <section>
         <h1 class="ttl">
           <?php echo esc_html($ts_doc_title); ?>
@@ -121,7 +121,7 @@ get_header();
         ?>
 
         <?php if (have_posts()) : ?>
-          <ul class="<?php echo esc_attr($ts_archive_slug . '_page--inner'); ?>">
+          <ul class="<?php echo esc_attr($ts_archive_slug . '_page--item'); ?>">
             <?php while (have_posts()) : the_post(); ?>
               <?php
               $terms = get_the_terms(get_the_ID(), $ts_taxonomy_slug);
