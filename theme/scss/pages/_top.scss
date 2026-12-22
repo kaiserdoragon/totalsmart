@@ -1032,6 +1032,82 @@
   }
 }
 
+.product {
+  // .product--inner
+  &--inner {
+    box-sizing: border-box;
+    width: min(1650px, 100%);
+    padding: 0 min(4vw, 25px);
+    margin: auto;
+  }
+
+  // .product--slider
+  &--slider {
+    position: relative;
+    margin-bottom: 60px;
+  }
+
+  .swiper-slide {
+    height: auto; // カードの高さを揃える
+
+    a {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 25px;
+      background: #f6f6f6;
+      border: 3px solid #000;
+    }
+  }
+
+  h3 {
+    margin-bottom: 15px;
+    font-size: var(--fz20);
+    font-weight: 800;
+    color: #00458d;
+  }
+
+  .product_page--cat {
+    align-self: flex-start;
+  }
+
+  .product_page--btn {
+    margin: auto auto 0;
+  }
+
+  // スライダーの矢印
+  .swiper-button-prev,
+  .swiper-button-next {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: #fff;
+    cursor: pointer;
+    background: #0052a7;
+    border: 0;
+    border-radius: 50%;
+
+    &::after {
+      font-size: 18px;
+    }
+  }
+
+  .swiper-button-prev {
+    left: -15px;
+  }
+
+  .swiper-button-next {
+    right: -15px;
+  }
+
+  @include max-mq {
+    .swiper-slide a {
+      padding: 15px;
+    }
+  }
+}
+
 .works {
   background: url(../img/top/works_bg.jpg) no-repeat center center / cover;
 

@@ -398,9 +398,9 @@ $home_schema = [
 
 
 
-    <?php
+  <?php
   /**
-   * 取り扱い商品
+   * 取り扱い商品スライダー
    */
   ?>
   <section class="product sec bg_white">
@@ -409,7 +409,75 @@ $home_schema = [
         取り扱い商品
         <span>PRODUCT</span>
       </h2>
-      
+
+      <?php
+      $product_query = new WP_Query([
+        'post_type'              => 'product',
+        'post_status'            => 'publish',
+        'posts_per_page'         => 10, // スライダーに出力する商品数
+        'orderby'                => 'date',
+        'order'                  => 'DESC',
+        'no_found_rows'          => true,
+        'update_post_term_cache' => true,
+      ]);
+      ?>
+
+      <?php if ($product_query->have_posts()) : ?>
+        <div class="product--slider">
+          <div class="swiper">
+            <div class="swiper-wrapper">
+              <?php while ($product_query->have_posts()) : $product_query->the_post(); ?>
+                <?php
+                // 一覧ページと同じく、最上位のカテゴリー名を表示する。
+                $product_terms    = get_the_terms(get_the_ID(), 'product_item');
+                $product_cat_name = '';
+
+                if ($product_terms && !is_wp_error($product_terms)) {
+                  $product_term      = $product_terms[0];
+                  $product_ancestors = get_ancestors($product_term->term_id, 'product_item', 'taxonomy');
+                  $product_root      = $product_ancestors ? get_term(end($product_ancestors), 'product_item') : $product_term;
+                  $product_cat_name  = $product_root instanceof WP_Term ? $product_root->name : $product_term->name;
+                }
+                ?>
+                <article class="swiper-slide">
+                  <a href="<?php echo esc_url(get_permalink()); ?>">
+                    <?php if ('' !== $product_cat_name) : ?>
+                      <span class="product_page--cat"><?php echo esc_html($product_cat_name); ?></span>
+                    <?php endif; ?>
+                    <div class="product_page--image">
+                      <?php if (has_post_thumbnail()) : ?>
+                        <?php
+                        the_post_thumbnail('medium_large', [
+                          'alt'      => '',
+                          'loading'  => 'lazy',
+                          'decoding' => 'async',
+                        ]);
+                        ?>
+                      <?php else : ?>
+                        <img
+                          src="<?php echo esc_url(get_theme_file_uri('/img/product/dummy.jpg')); ?>"
+                          alt=""
+                          width="345"
+                          height="220"
+                          loading="lazy"
+                          decoding="async">
+                      <?php endif; ?>
+                    </div>
+                    <h3><?php echo esc_html(get_the_title()); ?></h3>
+                    <span class="product_page--btn">詳細はこちら</span>
+                  </a>
+                </article>
+              <?php endwhile; ?>
+            </div>
+          </div>
+          <button type="button" class="swiper-button-prev" aria-label="前の商品"></button>
+          <button type="button" class="swiper-button-next" aria-label="次の商品"></button>
+        </div>
+        <?php wp_reset_postdata(); ?>
+      <?php else : ?>
+        <p class="u-mb30">表示する商品がありません。</p>
+      <?php endif; ?>
+
       <a class="btn_link" href="<?php echo esc_url(home_url('/product/')); ?>">取り扱い商品一覧を見る</a>
     </div>
   </section>
