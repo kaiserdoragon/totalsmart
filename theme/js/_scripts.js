@@ -256,7 +256,7 @@ document.addEventListener("DOMContentLoaded", function () {
     closebtn.addEventListener("click", function () {
       banner.classList.remove("is-active");
 
-      // 閉じる押すとローカルストレージ保存で一定期間出ない機能⇒現在時刻 + 3時間
+      // 閉じる押すとローカルストレージ保存で一定期間出ない機能⇒現在時刻 + 1時間
       const hideUntil = Date.now() + 1 * 60 * 60 * 1000;
 
       localStorage.setItem("hideBannerUntil", String(hideUntil));
