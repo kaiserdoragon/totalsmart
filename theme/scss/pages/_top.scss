@@ -1044,7 +1044,6 @@
   // .product--slider
   &--slider {
     position: relative;
-    padding: 0 60px; // 左右の矢印を置く余白
     margin-bottom: 100px;
   }
 
@@ -1077,10 +1076,10 @@
     margin: auto auto 0;
   }
 
-  // スライダーの矢印
+  // スライダーの矢印（PCはスライダーの右上に並べる）
   .swiper-button-prev,
   .swiper-button-next {
-    top: 50%;
+    top: -60px;
     width: 44px;
     height: 44px;
     padding: 0;
@@ -1090,7 +1089,6 @@
     background: #0052a7;
     border: 0;
     border-radius: 50%;
-    transform: translateY(-50%);
 
     &::after {
       font-size: 18px;
@@ -1098,7 +1096,8 @@
   }
 
   .swiper-button-prev {
-    left: 0;
+    right: 54px;
+    left: auto;
   }
 
   .swiper-button-next {
@@ -1123,7 +1122,7 @@
   @include max-mq {
     // .product--slider
     &--slider {
-      padding: 0 32px;
+      padding: 0 32px; // 左右の矢印を置く余白
     }
 
     .swiper-slide a {
@@ -1132,8 +1131,10 @@
 
     .swiper-button-prev,
     .swiper-button-next {
+      top: 50%;
       width: 32px;
       height: 32px;
+      transform: translateY(-50%);
 
       &::after {
         font-size: 14px;
@@ -1141,6 +1142,7 @@
     }
 
     .swiper-button-prev {
+      right: auto;
       left: -8px;
     }
 
