@@ -6,7 +6,9 @@ jQuery(function ($) {
   function sync() {
     const items = list.children();
     const ids = items.map(function () { return this.dataset.id; }).get();
-    box.find('[name="ts_gallery_ids"]').val(ids.join(",")).trigger("change");
+    const field = box.find('[name="ts_gallery_ids"]');
+    const value = ids.join(",");
+    if (field.val() !== value) field.val(value).trigger("change");
     items.each(function (i) {
       const buttons = $(this).find("button");
       buttons.eq(0).prop("disabled", i === 0);
@@ -28,7 +30,10 @@ jQuery(function ($) {
         } else {
           if (index === 0) item.insertBefore(item.prev());
           else item.insertAfter(item.next());
-          item.find("button").last().trigger("focus");
+          sync();
+          // 端に到達したときだけ反対の移動ボタンに切り替える。
+          item.find("button").eq(this.disabled ? 1 - index : index).trigger("focus");
+          return;
         }
         sync();
       }).appendTo(item);
