@@ -1122,7 +1122,7 @@
   @include max-mq {
     // .product--slider
     &--slider {
-      padding: 0 32px; // 左右の矢印を置く余白
+      margin: 0 calc(-1 * min(4vw, 25px)) 100px; // 左右のカードを画面の端で見切れさせる
     }
 
     .swiper-slide a {
@@ -1143,11 +1143,11 @@
 
     .swiper-button-prev {
       right: auto;
-      left: -8px;
+      left: 5px;
     }
 
     .swiper-button-next {
-      right: -8px;
+      right: 5px;
     }
   }
 }

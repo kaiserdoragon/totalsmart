@@ -60,8 +60,9 @@ const productslider = new Swiper(".product .swiper", {
   rewind: !isProductLoop,
   speed: 1000,
 
-  // 480px以下
-  slidesPerView: 1,
+  // 480px以下（中央に1枚、左右のカードを見切れさせる）
+  centeredSlides: true,
+  slidesPerView: 1.3,
   spaceBetween: 15,
 
   autoplay: {
@@ -90,15 +91,22 @@ const productslider = new Swiper(".product .swiper", {
   breakpoints: {
     // 481px以上
     481: {
+      slidesPerView: 1.8,
+    },
+    // 768px以上
+    768: {
+      centeredSlides: false,
       slidesPerView: 2,
     },
     // 1025px以上
     1025: {
+      centeredSlides: false,
       slidesPerView: 3,
       spaceBetween: 20,
     },
     // 1481px以上
     1481: {
+      centeredSlides: false,
       slidesPerView: 4,
       spaceBetween: 20,
     },
