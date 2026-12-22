@@ -4,7 +4,6 @@
 \*------------------------------------*/
 
 $ts_archive_title       = '取り扱い商品';
-$ts_archive_slug        = 'product';
 $ts_taxonomy_slug       = 'product_item';
 $ts_archive_img_file    = 'eyecatch_default.jpg';
 $ts_archive_base_url    = get_post_type_archive_link('product') ?: home_url('/product/');
@@ -60,7 +59,7 @@ get_header();
     decoding="async">
 </div>
 
-<main class="<?php echo esc_attr($ts_archive_slug . '_page'); ?>">
+<main class="product_page">
 
   <div class="breadcrumbs--wrap">
     <?php get_template_part('include/common', 'breadcrumb'); ?>
@@ -71,7 +70,7 @@ get_header();
       <section>
         <h1 class="ttl">
           <?php echo esc_html($ts_doc_title); ?>
-          <span><?php echo esc_html(strtoupper($ts_archive_slug)); ?></span>
+          <span>PRODUCT</span>
         </h1>
         <?php if (1 === $ts_current_paged && '' !== trim($ts_intro)) : ?>
           <p class="ttl--lead"><?php echo wp_kses($ts_intro, ['br' => ['class' => true]]); ?></p>
@@ -121,7 +120,7 @@ get_header();
         ?>
 
         <?php if (have_posts()) : ?>
-          <ul class="<?php echo esc_attr($ts_archive_slug . '_page--item'); ?>">
+          <ul class="product_page--item">
             <?php while (have_posts()) : the_post(); ?>
               <?php
               $terms = get_the_terms(get_the_ID(), $ts_taxonomy_slug);
