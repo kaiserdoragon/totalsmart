@@ -62,7 +62,7 @@ const productslider = new Swiper(".product .swiper", {
 
   // 480px以下（中央に1枚、左右のカードを見切れさせる）
   centeredSlides: true,
-  slidesPerView: 1.3,
+  slidesPerView: 1.2,
   spaceBetween: 15,
 
   autoplay: {
