@@ -93,3 +93,52 @@ function ts_gallery_exclude_cover($meta_id, $post_id, $key, $value)
 }
 add_action('added_post_meta', 'ts_gallery_exclude_cover', 10, 4);
 add_action('updated_post_meta', 'ts_gallery_exclude_cover', 10, 4);
+
+// 商品編集画面の抜粋カウンター。公開ページや保存内容には影響しない。
+add_action('admin_print_footer_scripts', static function (): void {
+  $screen = get_current_screen();
+  if (!$screen || 'post' !== $screen->base || 'product' !== $screen->post_type || !post_type_supports('product', 'excerpt')) {
+    return;
+  }
+  ?>
+  <script>
+    (() => {
+      // 商品一覧の mb_strimwidth(..., 0, 80, ...) に合わせた表示幅の目安。
+      const wide = /[\u1100-\u115f\u2329\u232a\u2e80-\u303e\u3040-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe10-\ufe19\ufe30-\ufe6f\uff01-\uff60\uffe0-\uffe6\u{1b000}-\u{1b2ff}\u{1f200}-\u{1f251}\u{20000}-\u{3fffd}]|\p{Emoji_Presentation}/u;
+      function label(value) {
+        let width = 0;
+        for (const char of value.replace(/\r\n?/g, '\n')) {
+          width += wide.test(char) ? 2 : 1;
+        }
+        return '抜粋の全角換算：' + width / 2 + ' / 40文字（一覧表示の目安）';
+      }
+
+      const field = document.querySelector('textarea#excerpt');
+      if (field) {
+        const counter = document.createElement('p');
+        counter.className = 'description';
+        counter.id = 'ts-product-excerpt-count';
+        field.insertAdjacentElement('afterend', counter);
+        const update = () => { counter.textContent = label(field.value); };
+        field.addEventListener('input', update);
+        update();
+        return;
+      }
+
+      // ブロックエディターでは抜粋欄を閉じても投稿設定内で確認できるようにする。
+      const wp = window.wp;
+      const Status = wp?.editor?.PluginPostStatusInfo || wp?.editPost?.PluginPostStatusInfo;
+      if (!Status || !wp.plugins || !wp.data?.useSelect) return;
+
+      wp.plugins.registerPlugin('ts-product-excerpt-count', {
+        render: function ProductExcerptCount() {
+          const excerpt = wp.data.useSelect(
+            select => select('core/editor').getEditedPostAttribute('excerpt'), []
+          );
+          return wp.element.createElement(Status, null, label(excerpt || ''));
+        }
+      });
+    })();
+  </script>
+  <?php
+}, 100);
