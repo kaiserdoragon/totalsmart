@@ -741,9 +741,6 @@ add_action('wp_enqueue_scripts', function () {
     $enqueue('mytheme-scrollhint', 'css/scroll-hint.css',        ['mytheme-reset']);
     $enqueue('mytheme-theme',      'style.css', ['mytheme-reset', 'mytheme-swiper', 'mytheme-scrollhint']);
     $enqueue('mytheme-custom',     'css/style.css', ['mytheme-theme']);
-    if (is_front_page()) {
-      $enqueue('ts-product-slider', 'css/product-slider.css', ['mytheme-custom']);
-    }
     return;
   }
 
