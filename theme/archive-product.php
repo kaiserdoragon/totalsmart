@@ -163,7 +163,7 @@ get_header();
                       ?>
                     <?php else : ?>
                       <img
-                        src="<?php echo esc_url(get_theme_file_uri('/img/top/information.jpg')); ?>"
+                        src="<?php echo esc_url(get_theme_file_uri('/img/product/dummy.jpg')); ?>"
                         alt=""
                         width="345"
                         height="220"
