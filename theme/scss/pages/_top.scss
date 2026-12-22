@@ -1079,7 +1079,7 @@
   // スライダーの矢印
   .swiper-button-prev,
   .swiper-button-next {
-    top: 160px; // 抜粋に重ならないよう画像の高さに合わせる
+    top: 50%;
     width: 44px;
     height: 44px;
     padding: 0;
@@ -1088,6 +1088,7 @@
     background: #0052a7;
     border: 0;
     border-radius: 50%;
+    transform: translateY(-50%);
 
     &::after {
       font-size: 18px;

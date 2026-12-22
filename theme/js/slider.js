@@ -1,1 +1,96 @@
-let swiper=new Swiper(".works .swiper",{centeredSlides:!0,loop:!0,speed:1e3,slidesPerView:1.8,spaceBetween:5,autoplay:{delay:3e3,disableOnInteraction:!1},breakpoints:{481:{slidesPerView:3},1025:{slidesPerView:5},1481:{slidesPerView:7}}}),isProductLoop=8<=document.querySelectorAll(".product .swiper-slide").length,productslider=new Swiper(".product .swiper",{loop:isProductLoop,rewind:!isProductLoop,speed:1e3,slidesPerView:1.2,spaceBetween:15,autoplay:{delay:3e3,disableOnInteraction:!1,pauseOnMouseEnter:!0},navigation:{prevEl:".product .swiper-button-prev",nextEl:".product .swiper-button-next"},a11y:{prevSlideMessage:"前の商品",nextSlideMessage:"次の商品"},breakpoints:{481:{slidesPerView:2},1025:{slidesPerView:3,spaceBetween:20},1481:{slidesPerView:4,spaceBetween:20}}}),recruitslider=new Swiper(".recruit_lead .swiper",{loop:!0,slidesPerView:2.5,speed:6e3,allowTouchMove:!1,autoplay:{delay:0},breakpoints:{481:{slidesPerView:3},1025:{slidesPerView:6}}});
+const swiper = new Swiper(".works .swiper", {
+  centeredSlides: true,
+  loop: true,
+  speed: 1000,
+
+  // 480px以下
+  slidesPerView: 1.8,
+  spaceBetween: 5,
+
+  autoplay: {
+    delay: 3000,
+    disableOnInteraction: false,
+  },
+
+  breakpoints: {
+    // 481px以上
+    481: {
+      slidesPerView: 3,
+    },
+    // 1025px以上
+    1025: {
+      slidesPerView: 5,
+    },
+    // 1481px以上
+    1481: {
+      slidesPerView: 7,
+    },
+  },
+});
+
+// 取り扱い商品
+// 商品が少ないとループ表示が崩れるため、8件未満は最後から最初へ戻す動きにする
+const isProductLoop = document.querySelectorAll(".product .swiper-slide").length >= 8;
+
+const productslider = new Swiper(".product .swiper", {
+  loop: isProductLoop,
+  rewind: !isProductLoop,
+  speed: 1000,
+
+  // 480px以下
+  slidesPerView: 1,
+  spaceBetween: 15,
+
+  autoplay: {
+    delay: 3000,
+    disableOnInteraction: false,
+    pauseOnMouseEnter: true,
+  },
+
+  navigation: {
+    prevEl: ".product .swiper-button-prev",
+    nextEl: ".product .swiper-button-next",
+  },
+
+  a11y: {
+    prevSlideMessage: "前の商品",
+    nextSlideMessage: "次の商品",
+  },
+
+  breakpoints: {
+    // 481px以上
+    481: {
+      slidesPerView: 2,
+    },
+    // 1025px以上
+    1025: {
+      slidesPerView: 3,
+      spaceBetween: 20,
+    },
+    // 1481px以上
+    1481: {
+      slidesPerView: 4,
+      spaceBetween: 20,
+    },
+  },
+});
+
+const recruitslider = new Swiper(".recruit_lead .swiper", {
+  loop: true,
+  slidesPerView: 2.5,
+  speed: 6000,
+  allowTouchMove: false,
+  autoplay: {
+    delay: 0,
+  },
+  breakpoints: {
+    // 481px以上
+    481: {
+      slidesPerView: 3,
+    },
+    // 1025px以上
+    1025: {
+      slidesPerView: 6,
+    },
+  },
+});
