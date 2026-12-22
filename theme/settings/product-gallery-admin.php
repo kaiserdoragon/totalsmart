@@ -51,19 +51,16 @@ add_action('save_post_product', function ($post_id) {
     return;
   }
 
-  $raw = sanitize_text_field(wp_unslash($_POST['ts_gallery_ids']));
-  if ('' === $raw) {
-    delete_post_meta($post_id, 'product_gallery');
-    return;
-  }
-  if (!preg_match('/^[0-9]+(?:,[0-9]+)*$/D', $raw)) {
+  // 不正な値を空欄に変換して既存の画像を削除しない。
+  $raw = wp_unslash($_POST['ts_gallery_ids']);
+  if ('' !== $raw && !preg_match('/^[1-9][0-9]*(?:,[1-9][0-9]*)*$/D', $raw)) {
     return;
   }
 
   $cover = (int) get_post_thumbnail_id($post_id);
   $images = [];
   foreach (wp_parse_id_list($raw) as $id) {
-    if ($id !== $cover && 'attachment' === get_post_type($id) && wp_attachment_is_image($id)
+    if ($id && $id !== $cover && 'attachment' === get_post_type($id) && wp_attachment_is_image($id)
       && 'trash' !== get_post_status($id) && current_user_can('read_post', $id)) {
       $images[] = $id;
     }
