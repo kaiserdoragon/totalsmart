@@ -1079,6 +1079,7 @@
   // スライダーの矢印
   .swiper-button-prev,
   .swiper-button-next {
+    top: 160px; // 抜粋に重ならないよう画像の高さに合わせる
     width: 44px;
     height: 44px;
     padding: 0;
@@ -1104,6 +1105,11 @@
   @include max-mq {
     .swiper-slide a {
       padding: 15px;
+    }
+
+    .swiper-button-prev,
+    .swiper-button-next {
+      top: 105px;
     }
   }
 }

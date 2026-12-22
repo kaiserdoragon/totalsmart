@@ -464,6 +464,15 @@ $home_schema = [
                       <?php endif; ?>
                     </div>
                     <h3><?php echo esc_html(get_the_title()); ?></h3>
+                    <?php if (has_excerpt()) : ?>
+                      <p class="product_page--excerpt">
+                        <?php
+                        // 80 ＝ 全角で約40文字分（一覧ページと同じ文字数）
+                        $product_excerpt = mb_strimwidth(get_the_excerpt(), 0, 80, '', 'UTF-8');
+                        echo nl2br(esc_html($product_excerpt));
+                        ?>
+                      </p>
+                    <?php endif; ?>
                     <span class="product_page--btn">詳細はこちら</span>
                   </a>
                 </article>
