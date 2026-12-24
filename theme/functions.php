@@ -1701,6 +1701,10 @@ add_filter(
 );
 
 
+// -------------------------------------
+// 取り扱い商品（product）のタグ実装
+// -------------------------------------
+
 // 1. product専用のタグ（カスタムタクソノミー）を追加
 add_action('init', function () {
   register_taxonomy('product_tag', 'product', [
