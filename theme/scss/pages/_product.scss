@@ -336,6 +336,11 @@
 //  商品ギャラリー
 // ---------------------------------------------
 
+// 商品ギャラリーの列数と画像間隔
+$gallery-columns-pc: 5;
+$gallery-columns-sp: 4;
+$gallery-gap: 10px;
+
 .ts-gallery {
   margin-bottom: 60px;
 
@@ -421,10 +426,18 @@
 
   // .ts-gallery--thumbs
   &--thumbs {
+    display: grid;
+    grid-template-columns: repeat($gallery-columns-sp, minmax(0, 1fr));
+    gap: $gallery-gap;
     margin-top: clamp(12px, 2vw, 24px);
 
-    .swiper-slide {
-      align-self: flex-start;
+    @media (min-width: 768px) {
+      grid-template-columns: repeat($gallery-columns-pc, minmax(0, 1fr));
+    }
+
+    button {
+      min-width: 0;
+      width: 100%;
       height: auto;
       aspect-ratio: 16 / 9;
 

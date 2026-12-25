@@ -45,14 +45,12 @@ $count = count($slides);
       <?php endif; ?>
     </div>
     <?php if ($count > 1) : ?>
-      <div class="swiper ts-gallery--thumbs">
-        <div class="swiper-wrapper">
-          <?php foreach (array_keys($slides) as $index => $id) : ?>
-            <button class="swiper-slide" type="button" aria-label="商品画像<?php echo $index + 1; ?>を表示">
-              <?php echo wp_get_attachment_image($id, 'medium', false, ['alt' => '', 'loading' => 'lazy']); ?>
-            </button>
-          <?php endforeach; ?>
-        </div>
+      <div class="ts-gallery--thumbs">
+        <?php foreach (array_keys($slides) as $index => $id) : ?>
+          <button type="button" aria-label="商品画像<?php echo $index + 1; ?>を表示">
+            <?php echo wp_get_attachment_image($id, 'medium', false, ['alt' => '', 'loading' => 'lazy']); ?>
+          </button>
+        <?php endforeach; ?>
       </div>
     <?php endif; ?>
   <?php endif; ?>

@@ -1,1 +1,34 @@
-"undefined"!=typeof Swiper&&document.querySelectorAll(".ts-gallery").forEach(t=>{var s=t.querySelector(".ts-gallery--thumbs");if(s&&!s.swiper){let e=s.querySelectorAll("button");let r=new Swiper(s,{slidesPerView:4,spaceBetween:10,watchSlidesProgress:!0,speed:650,breakpoints:{768:{slidesPerView:5}},a11y:{enabled:!1}}),i=new Swiper(t.querySelector(".ts-gallery--main"),{speed:650,effect:"fade",fadeEffect:{crossFade:!0},rewind:!0,autoplay:{delay:4e3,disableOnInteraction:!1},thumbs:{swiper:r},navigation:{prevEl:t.querySelector(".ts-prev"),nextEl:t.querySelector(".ts-next")},a11y:{prevSlideMessage:"前の画像",nextSlideMessage:"次の画像"}});function l(){e.forEach((e,t)=>{e.setAttribute("aria-current",String(i.activeIndex===t)),i.slides[t].setAttribute("aria-hidden",String(i.activeIndex!==t))})}e.forEach((e,t)=>{e.addEventListener("click",()=>i.slideTo(t)),e.addEventListener("focus",()=>{r.visibleSlidesIndexes.includes(t)||r.slideTo(t)})}),i.on("slideChange",l),l()}});
+if (typeof Swiper !== 'undefined') {
+  document.querySelectorAll('.ts-gallery').forEach(gallery => {
+    const main = gallery.querySelector('.ts-gallery--main');
+    const buttons = gallery.querySelectorAll('.ts-gallery--thumbs button');
+    if (!main || main.swiper || !buttons.length) return;
+
+    const slider = new Swiper(main, {
+      speed: 650,
+      effect: 'fade',
+      fadeEffect: { crossFade: true },
+      rewind: true,
+      autoplay: { delay: 4000, disableOnInteraction: false },
+      navigation: {
+        prevEl: gallery.querySelector('.ts-prev'),
+        nextEl: gallery.querySelector('.ts-next'),
+      },
+      a11y: { prevSlideMessage: '前の画像', nextSlideMessage: '次の画像' },
+    });
+
+    function syncSelection() {
+      buttons.forEach((button, index) => {
+        const selected = slider.activeIndex === index;
+        button.setAttribute('aria-current', String(selected));
+        slider.slides[index].setAttribute('aria-hidden', String(!selected));
+      });
+    }
+
+    buttons.forEach((button, index) => {
+      button.addEventListener('click', () => slider.slideTo(index));
+    });
+    slider.on('slideChange', syncSelection);
+    syncSelection();
+  });
+}
