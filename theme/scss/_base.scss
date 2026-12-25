@@ -638,15 +638,21 @@ main {
 // ---------------------------------------------
 
 .footer {
-  padding: 120px 0 0;
   color: #fff;
   background: url(../img/common/footer_bg.jpg) no-repeat center /cover;
 
   small {
     display: block;
-    padding-bottom: 30px;
     margin-top: 80px;
     text-align: center;
+  }
+
+  // .footer--container
+  &--container {
+    box-sizing: border-box;
+    width: min(1350px, 100%);
+    padding: 120px min(4vw, 25px);
+    margin: auto;
   }
 
   // .footer--txt

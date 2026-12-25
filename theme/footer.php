@@ -22,7 +22,7 @@
 </div>
 
 <footer class="footer">
-  <div class="container">
+  <div class="footer--container">
     <p class="footer--lead">
       名古屋市を中心に東海エリアで設備工事を依頼するなら、トータルスマート株式会社へ。<br>
       愛知・岐阜・三重・静岡で、業務用エアコンのクリーニング・修理・交換・取り換え、防犯カメラ、LED照明、光回線、OA機器など、オフィス・店舗に必要な設備工事をワンストップで提供しています。<br>

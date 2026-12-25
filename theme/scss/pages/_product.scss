@@ -436,8 +436,8 @@ $gallery-gap: 10px;
     }
 
     button {
-      min-width: 0;
       width: 100%;
+      min-width: 0;
       height: auto;
       aspect-ratio: 16 / 9;
 
@@ -468,6 +468,36 @@ $gallery-gap: 10px;
 
     .swiper-slide {
       scroll-snap-align: start;
+    }
+  }
+
+  @include max-mq {
+    // スライダーの矢印
+    .ts-prev,
+    .ts-next {
+      width: 30px;
+      height: 30px;
+
+      &::before {
+        box-sizing: border-box;
+        width: 10px;
+        height: 10px;
+        content: "";
+        border-top: 2px solid currentcolor;
+        border-right: 2px solid currentcolor;
+      }
+    }
+
+    .ts-prev {
+      &::before {
+        transform: translateX(2.5px) rotate(-135deg);
+      }
+    }
+
+    .ts-next {
+      &::before {
+        transform: translateX(-2.5px) rotate(45deg);
+      }
     }
   }
 }
