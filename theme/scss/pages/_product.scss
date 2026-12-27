@@ -158,6 +158,34 @@
   &--content {
     margin-bottom: 80px;
 
+    .wp-block-paragraph {
+      margin-bottom: 15px;
+    }
+
+    .wp-block-list {
+      margin-bottom: 15px;
+
+      li {
+        position: relative;
+        padding-left: 20px;
+
+        &::before {
+          position: absolute;
+          top: 50%;
+          left: 0;
+          display: inline-block;
+          width: 10px;
+          height: 10px;
+          content: "";
+          background: #0054a4;
+          border-radius: 5px;
+          transform: translateY(-50%);
+        }
+      }
+    }
+
+
+
     // 製品仕様
     .wp-block-table {
       width: 100%;
