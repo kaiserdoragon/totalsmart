@@ -133,8 +133,9 @@ get_header();
                 $top_term_name = $root instanceof WP_Term ? $root->name : $term->name;
               }
 
-              $ts_product_url = get_permalink();
+              $ts_product_url   = get_permalink();
               $ts_product_title = get_the_title();
+              $ts_product_tags  = get_the_terms(get_the_ID(), 'product_tag');
               $ts_item_list_elements[] = [
                 '@type'    => 'ListItem',
                 'position' => count($ts_item_list_elements) + 1,
@@ -170,20 +171,16 @@ get_header();
                         decoding="async">
                     <?php endif; ?>
                   </div>
-                  <?php
-                  $terms = get_the_terms(get_the_ID(), 'product_tag');
-                  ?>
                   <div>
-                  <?php
-                  if ($terms && ! is_wp_error($terms)) : ?>
-                    <div class="product_page--tag">
-                      <?php foreach ($terms as $term) : ?>
-                        <span><?php echo esc_html($term->name); ?></span>
-                      <?php endforeach; ?>
-                    </div>
-                  <?php endif; ?>
-                  <h2><?php echo esc_html($ts_product_title); ?></h2>
-                </div>
+                    <?php if (is_array($ts_product_tags) && !empty($ts_product_tags)) : ?>
+                      <div class="product_page--tag">
+                        <?php foreach ($ts_product_tags as $tag) : ?>
+                          <span><?php echo esc_html($tag->name); ?></span>
+                        <?php endforeach; ?>
+                      </div>
+                    <?php endif; ?>
+                    <h2><?php echo esc_html($ts_product_title); ?></h2>
+                  </div>
                   <?php if (has_excerpt()) : ?>
                     <p class="product_page--excerpt">
                       <?php
