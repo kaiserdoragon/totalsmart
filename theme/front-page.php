@@ -411,6 +411,7 @@ $home_schema = [
       </h2>
 
       <?php
+      $ts_taxonomy_slug = 'product_item';
       $product_query = new WP_Query([
         'post_type'              => 'product',
         'post_status'            => 'publish',
@@ -428,21 +429,26 @@ $home_schema = [
             <div class="swiper-wrapper">
               <?php while ($product_query->have_posts()) : $product_query->the_post(); ?>
                 <?php
-                // 一覧ページと同じく、最上位のカテゴリー名を表示する。
-                $product_terms    = get_the_terms(get_the_ID(), 'product_item');
-                $product_cat_name = '';
+                $terms = get_the_terms(get_the_ID(), $ts_taxonomy_slug);
+                $top_term_name = '';
 
-                if ($product_terms && !is_wp_error($product_terms)) {
-                  $product_term      = $product_terms[0];
-                  $product_ancestors = get_ancestors($product_term->term_id, 'product_item', 'taxonomy');
-                  $product_root      = $product_ancestors ? get_term(end($product_ancestors), 'product_item') : $product_term;
-                  $product_cat_name  = $product_root instanceof WP_Term ? $product_root->name : $product_term->name;
+                if (is_array($terms) && !empty($terms)) {
+                  $term = $terms[0];
+                  $ancestors = get_ancestors($term->term_id, $ts_taxonomy_slug, 'taxonomy');
+                  $root = $ancestors ? get_term(end($ancestors), $ts_taxonomy_slug) : $term;
+                  $top_term_name = $root instanceof WP_Term ? $root->name : $term->name;
                 }
+
+                $ts_product_url   = get_permalink();
+                $ts_product_title = get_the_title();
+                $ts_product_tags  = get_the_terms(get_the_ID(), 'product_tag');
                 ?>
                 <article class="swiper-slide">
-                  <a href="<?php echo esc_url(get_permalink()); ?>">
-                    <?php if ('' !== $product_cat_name) : ?>
-                      <span class="product_page--cat"><?php echo esc_html($product_cat_name); ?></span>
+                  <a href="<?php echo esc_url($ts_product_url); ?>">
+                    <?php if ('' !== $top_term_name) : ?>
+                      <span class="product_page--cat">
+                        <?php echo esc_html($top_term_name); ?>
+                      </span>
                     <?php endif; ?>
                     <div class="product_page--image">
                       <?php if (has_post_thumbnail()) : ?>
@@ -463,13 +469,22 @@ $home_schema = [
                           decoding="async">
                       <?php endif; ?>
                     </div>
-                    <h3><?php echo esc_html(get_the_title()); ?></h3>
+                    <div>
+                      <?php if (is_array($ts_product_tags) && !empty($ts_product_tags)) : ?>
+                        <div class="product_page--tag">
+                          <?php foreach ($ts_product_tags as $tag) : ?>
+                            <span><?php echo esc_html($tag->name); ?></span>
+                          <?php endforeach; ?>
+                        </div>
+                      <?php endif; ?>
+                      <h3><?php echo esc_html($ts_product_title); ?></h3>
+                    </div>
                     <?php if (has_excerpt()) : ?>
                       <p class="product_page--excerpt">
                         <?php
-                        // 160 ＝ 全角で約80文字分（一覧ページと同じ文字数）
-                        $product_excerpt = mb_strimwidth(get_the_excerpt(), 0, 160, '', 'UTF-8');
-                        echo nl2br(esc_html($product_excerpt));
+                        // 160 ＝ 全角で約80文字分（半角は1、全角は2でカウントされます）
+                        $excerpt = mb_strimwidth(get_the_excerpt(), 0, 160, '', 'UTF-8');
+                        echo nl2br(esc_html($excerpt));
                         ?>
                       </p>
                     <?php endif; ?>
