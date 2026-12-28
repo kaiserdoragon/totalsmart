@@ -53,6 +53,7 @@ img {
 
     @include max-mq {
       margin-bottom: 40px;
+      font-size: var(--fz20);
     }
   }
 

@@ -403,7 +403,7 @@ $home_schema = [
    * 取り扱い商品スライダー
    */
   ?>
-  <section class="product sec bg_white">
+  <section class="product bg_white">
     <div class="product--inner">
       <h2 class="ttl">
         取り扱い商品
