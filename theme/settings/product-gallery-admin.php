@@ -100,14 +100,14 @@ add_action('admin_print_footer_scripts', static function (): void {
   ?>
   <script>
     (() => {
-      // 商品一覧の mb_strimwidth(..., 0, 80, ...) に合わせた表示幅の目安。
+      // 商品一覧の mb_strimwidth(..., 0, 160, ...) に合わせた表示幅の目安。
       const wide = /[\u1100-\u115f\u2329\u232a\u2e80-\u303e\u3040-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe10-\ufe19\ufe30-\ufe6f\uff01-\uff60\uffe0-\uffe6\u{1b000}-\u{1b2ff}\u{1f200}-\u{1f251}\u{20000}-\u{3fffd}]|\p{Emoji_Presentation}/u;
       function label(value) {
         let width = 0;
         for (const char of value.replace(/\r\n?/g, '\n')) {
           width += wide.test(char) ? 2 : 1;
         }
-        return '抜粋の全角換算：' + width / 2 + ' / 40文字（一覧表示の目安）';
+        return '抜粋の全角換算：' + width / 2 + ' / 80文字（一覧表示の目安）';
       }
 
       const field = document.querySelector('textarea#excerpt');

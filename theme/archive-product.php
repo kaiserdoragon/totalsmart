@@ -185,8 +185,8 @@ get_header();
                   <?php if (has_excerpt()) : ?>
                     <p class="product_page--excerpt">
                       <?php
-                      // 80 ＝ 全角で約40文字分（半角は1、全角は2でカウントされます）
-                      $excerpt = mb_strimwidth(get_the_excerpt(), 0, 80, '', 'UTF-8');
+                      // 160 ＝ 全角で約80文字分（半角は1、全角は2でカウントされます）
+                      $excerpt = mb_strimwidth(get_the_excerpt(), 0, 160, '', 'UTF-8');
                       echo nl2br(esc_html($excerpt));
                       ?>
                     </p>
