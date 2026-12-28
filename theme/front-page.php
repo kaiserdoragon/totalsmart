@@ -403,7 +403,7 @@ $home_schema = [
    * 取り扱い商品スライダー
    */
   ?>
-  <!-- <section class="product sec bg_white">
+  <section class="product sec bg_white">
     <div class="product--inner">
       <h2 class="ttl">
         取り扱い商品
@@ -490,7 +490,7 @@ $home_schema = [
 
       <a class="btn_link" href="<?php echo esc_url(home_url('/product/')); ?>">取り扱い商品一覧を見る</a>
     </div>
-  </section> -->
+  </section>
 
 
 

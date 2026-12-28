@@ -172,7 +172,9 @@ get_header();
                   </div>
                   <?php
                   $terms = get_the_terms(get_the_ID(), 'product_tag');
-
+                  ?>
+                  <div>
+                  <?php
                   if ($terms && ! is_wp_error($terms)) : ?>
                     <div class="product_page--tag">
                       <?php foreach ($terms as $term) : ?>
@@ -181,7 +183,7 @@ get_header();
                     </div>
                   <?php endif; ?>
                   <h2><?php echo esc_html($ts_product_title); ?></h2>
-
+                </div>
                   <?php if (has_excerpt()) : ?>
                     <p class="product_page--excerpt">
                       <?php

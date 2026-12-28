@@ -91,12 +91,12 @@ const productslider = new Swiper(".product .swiper", {
   breakpoints: {
     // 481px以上
     481: {
-      slidesPerView: 1.8,
+      slidesPerView: 1.3,
     },
     // 768px以上
     768: {
       centeredSlides: false,
-      slidesPerView: 2,
+      slidesPerView: 1.1,
     },
     // 1025px以上
     1025: {
